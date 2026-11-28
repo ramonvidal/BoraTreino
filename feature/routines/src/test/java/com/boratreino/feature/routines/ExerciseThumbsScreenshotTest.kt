@@ -52,7 +52,7 @@ class ExerciseThumbsScreenshotTest {
     private val machines = listOf(
         machine(1L, "Leg press", MuscleGroup.LEGS),
         machine(2L, "Barbell bench press", MuscleGroup.CHEST),
-        machine(3L, "Lat pulldown", MuscleGroup.BACK),
+        machine(3L, "Shrugs", MuscleGroup.BACK),
         machine(4L, "Dumbbell curl", MuscleGroup.ARMS),
         machine(5L, "My own machine", MuscleGroup.CORE),
     )
