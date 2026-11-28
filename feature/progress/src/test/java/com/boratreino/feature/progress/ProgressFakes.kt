@@ -14,6 +14,7 @@ import com.boratreino.core.model.RoutinePlan
 import com.boratreino.core.model.RoutinePlanWithRoutines
 import com.boratreino.core.model.ScheduleMode
 import com.boratreino.core.model.SessionDetail
+import com.boratreino.core.model.SessionSets
 import com.boratreino.core.model.StatsReport
 import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.settings.BodySettings
@@ -41,12 +42,14 @@ internal fun statsViewModel(
     answering<BodySettings>(
         "profile" to flowOf<BodyProfile?>(null),
         "weights" to flowOf(emptyList<WeightEntry>()),
+        "showEnergyEstimate" to flowOf(true),
     ),
     handle,
     answering<MeasurementRepository>("observeAll" to flowOf(emptyList<BodyMeasurement>())),
     answering<HistoryRepository>(
         "observeTrainingDates" to flowOf(emptySet<LocalDate>()),
         "observeDay" to flowOf(emptyList<SessionDetail>()),
+        "observeSessionSets" to flowOf(emptyMap<LocalDate, List<SessionSets>>()),
     ),
     answering<MachineRepository>("observeMachines" to flowOf(emptyList<Machine>())),
     answering<RoutineRepository>(

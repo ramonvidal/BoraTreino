@@ -197,8 +197,8 @@ class TodayViewModelMidnightTest {
     fun `a session logged yesterday no longer makes today trained`() = runTest {
         history.day(day1).value = listOf(SessionDetail(yesterdaySession(), null, listOf(SessionMachine(sample.legPress, listOf(yesterdaySet())))))
         start()
-        // half an hour of training: 2100 + 4 * 80 * 0.5 = 2260
-        assertEquals(DayEnergyUi(2260, DayKind.TRAINED), energy)
+        // half an hour of training, net of the baseline: 2100 + (4 - 1) * 80 * 0.5 = 2220
+        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy)
 
         passMidnight("2026-11-06T00:00:05Z", firstWakeMs)
 
