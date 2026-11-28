@@ -48,15 +48,38 @@ class StarterMachineImagesTest {
 
     @Test
     fun `starters without a good picture have none`() {
-        assertNull(StarterMachines.imageFor("Lat pulldown"))
         assertNull(StarterMachines.imageFor("Shrugs"))
         assertNull(StarterMachines.imageFor("Hip thrust"))
-        assertNull(StarterMachines.imageFor("Puxada frontal"))
     }
 
     @Test
-    fun `exactly 57 starters have a picture`() {
-        assertEquals(57, StarterMachines.all.count { it.image != null })
+    fun `calf raise has the standing calf raise picture in English and Portuguese`() {
+        assertEquals("standing-calf-raises-using-machine", StarterMachines.imageFor("Calf raise"))
+        assertEquals("standing-calf-raises-using-machine", StarterMachines.imageFor("Panturrilha"))
+    }
+
+    @Test
+    fun `lat pulldown has the v-bar pull down picture in English and Portuguese`() {
+        assertEquals("v-bar-pull-down", StarterMachines.imageFor("Lat pulldown"))
+        assertEquals("v-bar-pull-down", StarterMachines.imageFor("Puxada frontal"))
+    }
+
+    @Test
+    fun `machine row has the seated cable row picture in English and Portuguese`() {
+        assertEquals("seated-cable-rows", StarterMachines.imageFor("Machine row"))
+        assertEquals("seated-cable-rows", StarterMachines.imageFor("Remada máquina"))
+        assertEquals("seated-cable-rows", StarterMachines.imageFor("remada maquina"))
+    }
+
+    @Test
+    fun `ab crunch machine has the seated ab crunch picture in English and Portuguese`() {
+        assertEquals("seated-ab-crunch-with-cable", StarterMachines.imageFor("Ab crunch machine"))
+        assertEquals("seated-ab-crunch-with-cable", StarterMachines.imageFor("Abdominal máquina"))
+    }
+
+    @Test
+    fun `exactly 61 starters have a picture`() {
+        assertEquals(61, StarterMachines.all.count { it.image != null })
     }
 
     @Test

@@ -29,6 +29,7 @@ from a clone of the Everkinetic data.
 | Seated leg curl | Seated Leg Curl | `seated-leg-curl` |
 | Hip abductor | Thigh Abductor | `thigh-abductor` |
 | Hip adductor | Thigh Adductor | `thigh-adductor` |
+| Calf raise | Standing Calf Raises using Machine | `standing-calf-raises-using-machine` |
 | Hack squat | Hack Squat: Machine | `hack-squat-machine` |
 | Smith machine squat | Squats: Smith Machine | `smith-machine-squats` |
 | Glute kickback | One Legged Cable Kickback | `one-legged-cable-kickback` |
@@ -52,12 +53,14 @@ from a clone of the Everkinetic data.
 | Incline dumbbell press | Incline Dumbbell Press | `incline-dumbbell-press` |
 | Dumbbell fly | Dumbbell Flys | `dumbbell-flys` |
 | Push-ups | Push Up: Body Weight | `push-ups` |
+| Lat pulldown | Pull Down: V Bar | `v-bar-pull-down` |
 | Seated row | Seated Cable Rows | `seated-cable-rows` |
 | Back extension | Hyperextensions | `hyperextensions` |
 | Pull-ups | Pull Ups | `pull-ups` |
 | Close-grip pulldown | Pull Down: V Bar | `v-bar-pull-down` |
 | Straight-arm pulldown | Straight Arm Push Down | `straight-arm-push-down` |
 | T-bar row | T-Bar Rows | `t-bar-rows` |
+| Machine row | Seated Cable Rows | `seated-cable-rows` |
 | Deadlift | Dead Lifts: Barbell | `barbell-dead-lifts` |
 | Good morning | Good Mornings: Barbell | `barbell-good-mornings` |
 | Dumbbell lateral raise | Lateral Dumbbell Raises | `lateral-dumbbell-raises` |
@@ -79,4 +82,5 @@ from a clone of the Everkinetic data.
 | Skull crusher | Lying Triceps Press with Barbell | `lying-triceps-press-with-barbell` |
 | Close-grip bench press | Bench Press: Barbell (Close Grip) | `close-grip-barbell-bench-press` |
 | Bench dips | Bench Dips | `bench-dips` |
+| Ab crunch machine | Seated Ab Crunch with Cable | `seated-ab-crunch-with-cable` |
 | Crunch | Crunches | `crunches` |

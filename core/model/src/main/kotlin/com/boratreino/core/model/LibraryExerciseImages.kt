@@ -13,6 +13,7 @@ object LibraryExerciseImages {
     fun slugFor(libraryId: String): String? = slugs[libraryId]
 
     private const val RAW = """
+Ab_Crunch_Machine seated-ab-crunch-with-cable
 Air_Bike air-bike
 Alternate_Hammer_Curl alternating-hammer-curl-with-dumbbell
 Alternate_Incline_Dumbbell_Curl alternating-incline-curl-with-dumbbell

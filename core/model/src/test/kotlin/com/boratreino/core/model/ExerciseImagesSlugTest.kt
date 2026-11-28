@@ -24,8 +24,14 @@ class ExerciseImagesSlugTest {
 
     @Test
     fun `the library picture is used when the starter with that name has none`() {
-        assertNull(StarterMachines.imageFor("Lat pulldown"))
-        assertEquals("air-bike", ExerciseImages.slugFor("Lat pulldown", "Air_Bike"))
+        assertNull(StarterMachines.imageFor("Shrugs"))
+        assertEquals("air-bike", ExerciseImages.slugFor("Shrugs", "Air_Bike"))
+    }
+
+    @Test
+    fun `a close-variant starter name gives its picture even when the library id has one`() {
+        assertEquals("v-bar-pull-down", ExerciseImages.slugFor("Lat pulldown", "Air_Bike"))
+        assertEquals("seated-ab-crunch-with-cable", ExerciseImages.slugFor("Abdominal máquina", "Air_Bike"))
     }
 
     @Test

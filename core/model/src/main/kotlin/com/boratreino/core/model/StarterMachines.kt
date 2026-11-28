@@ -55,6 +55,11 @@ object StarterMachines {
         "Romanian deadlift" to "romanian-dead-lift",
         "Glute bridge" to "bridging",
         "Standing calf raise" to "standing-calf-raises-using-machine",
+        // Close variants, accepted by the owner: same movement and position, the equipment differs slightly.
+        "Calf raise" to "standing-calf-raises-using-machine",
+        "Lat pulldown" to "v-bar-pull-down",
+        "Machine row" to "seated-cable-rows",
+        "Ab crunch machine" to "seated-ab-crunch-with-cable",
         "Seated calf raise" to "seated-calf-raise-using-machine",
         "Chest press" to "machine-bench-press",
         "Cable crossover" to "cable-crossover",

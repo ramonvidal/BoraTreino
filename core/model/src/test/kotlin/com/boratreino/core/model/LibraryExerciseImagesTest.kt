@@ -15,6 +15,11 @@ class LibraryExerciseImagesTest {
     }
 
     @Test
+    fun `ab crunch machine in the library has the seated ab crunch picture`() {
+        assertEquals("seated-ab-crunch-with-cable", LibraryExerciseImages.slugFor("Ab_Crunch_Machine"))
+    }
+
+    @Test
     fun `ids with dashes and underscores in the name resolve`() {
         assertEquals("bench-press", LibraryExerciseImages.slugFor("Barbell_Bench_Press_-_Medium_Grip"))
         assertEquals("ab-rollout-on-knees-with-barbell", LibraryExerciseImages.slugFor("Barbell_Ab_Rollout_-_On_Knees"))
