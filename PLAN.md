@@ -295,6 +295,10 @@ CI green, screenshots looked at).
       Strength, Muscles, Habit, Body; a finding opens its section); the Muscles card hides rows that
       would read 0.0 behind "Show all 14 muscles"; the exercise detail lists the last 5 sessions in
       one card with "Show all N sessions".
+- [x] **C9: honest energy + history.** Training burn counts only the extra over the 1.2 x BMR day
+      (strength MET 4 - 1; cardio minus resting kcal for its minutes). Evolução > Habit gets "Daily
+      energy": 7- and 28-day averages, daily bars, the average burn of training days; each day uses the
+      weight logged by then. CI also sends every green build to Google Play internal testing.
 
 ## Settled questions
 
