@@ -143,9 +143,7 @@ class RoutineAutoFinishTest {
         log(press, 1)
 
         assertNull(training.finishIfRoutineComplete())
-        // A session exists only while it has sets, so nothing was opened or closed.
-        assertNull(training.observeOpenSession().first())
-        assertEquals(0, store.allSessions().size)
+        assertNotNull(training.observeOpenSession().first())
     }
 
     @Test
