@@ -1,5 +1,6 @@
 package com.boratreino.core.data
 
+import com.boratreino.core.model.CardioDraft
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
 import com.boratreino.core.model.MuscleGroup
@@ -45,6 +46,14 @@ class RoutineAutoFinishTest {
         Routine(0, 0, "Treino A", "A", 0, emptySet()),
         machineIds.mapIndexed { i, id -> RoutineItem(0, id, i, targetSets, 8, 12) },
     )
+
+    private suspend fun cardioMachine(name: String): Long =
+        machines.save(Machine(0, name, MuscleGroup.CARDIO, MachineKind.CARDIO, 1.0, null, null, false))
+
+    private suspend fun logCardio(machineId: Long) {
+        clock.advance(Duration.ofMinutes(2))
+        training.logCardio(machineId, CardioDraft(20, 100, 0))
+    }
 
     private suspend fun log(machineId: Long, times: Int) {
         repeat(times) {
@@ -163,6 +172,48 @@ class RoutineAutoFinishTest {
 
         assertEquals(summary.sessionId, manual?.sessionId)
         assertNotNull(store.allSessions().single().endedAt)
+    }
+
+    @Test
+    fun `a cardio-only routine finishes after one cardio entry`() = runTest {
+        val bike = cardioMachine("Bike")
+        ficha(3, bike)
+        logCardio(bike)
+
+        val summary = training.finishIfRoutineComplete()
+
+        assertNotNull(summary)
+        assertEquals(1, summary!!.machineCount)
+        assertEquals(1, summary.setCount)
+        assertNull(training.observeOpenSession().first())
+    }
+
+    @Test
+    fun `a cardio-only routine does nothing before its cardio entry`() = runTest {
+        val bike = cardioMachine("Bike")
+        ficha(3, bike)
+
+        assertNull(training.finishIfRoutineComplete())
+        assertNotNull(training.observeOpenSession().first())
+    }
+
+    @Test
+    fun `a mixed routine waits for its strength sets after a cardio entry`() = runTest {
+        val press = machine("Leg press")
+        val bike = cardioMachine("Bike")
+        ficha(2, press, bike)
+        logCardio(bike)
+        log(press, 1)
+
+        assertNull(training.finishIfRoutineComplete())
+        assertNotNull(training.observeOpenSession().first())
+
+        log(press, 1)
+        val summary = training.finishIfRoutineComplete()
+
+        assertNotNull(summary)
+        assertEquals(2, summary!!.machineCount)
+        assertEquals(3, summary.setCount)
     }
 
     // pendingSummarySessionId

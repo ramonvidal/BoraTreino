@@ -129,4 +129,58 @@ class RoutineCompletionRulesTest {
 
         assertFalse(RoutineCompletionRules.isComplete(items, logged, emptySet()))
     }
+
+    @Test
+    fun `a cardio-only routine is complete after one cardio entry`() {
+        val items = listOf(item(7L, 3))
+        val logged = listOf(set(1L, 7L, seconds = 1200))
+
+        assertTrue(RoutineCompletionRules.isComplete(items, logged, emptySet(), setOf(7L)))
+    }
+
+    @Test
+    fun `a cardio-only routine is not complete with no cardio entry`() {
+        val items = listOf(item(7L, 3))
+
+        assertFalse(RoutineCompletionRules.isComplete(items, emptyList(), emptySet(), setOf(7L)))
+    }
+
+    @Test
+    fun `a cardio warm-up entry does not complete a cardio item`() {
+        val items = listOf(item(7L, 3))
+        val logged = listOf(set(1L, 7L, SetType.WARMUP, seconds = 300))
+
+        assertFalse(RoutineCompletionRules.isComplete(items, logged, emptySet(), setOf(7L)))
+    }
+
+    @Test
+    fun `a mixed routine needs the strength targets as well as one cardio entry`() {
+        val items = listOf(item(1L, 3), item(7L, 3))
+        val cardioOnly = listOf(set(1L, 7L, seconds = 1200))
+
+        assertFalse(RoutineCompletionRules.isComplete(items, cardioOnly, emptySet(), setOf(7L)))
+
+        val oneStrengthShort = cardioOnly + sets(1L, 2)
+        assertFalse(RoutineCompletionRules.isComplete(items, oneStrengthShort, emptySet(), setOf(7L)))
+
+        val done = cardioOnly + sets(1L, 3)
+        assertTrue(RoutineCompletionRules.isComplete(items, done, emptySet(), setOf(7L)))
+    }
+
+    @Test
+    fun `a skipped cardio machine counts as done without any entry`() {
+        val items = listOf(item(7L, 3), item(1L, 2))
+        val logged = sets(1L, 2)
+
+        assertTrue(RoutineCompletionRules.isComplete(items, logged, setOf(7L), setOf(7L)))
+    }
+
+    @Test
+    fun `without the cardio ids the cardio item keeps its stored target`() {
+        val items = listOf(item(7L, 2))
+        val logged = listOf(set(1L, 7L, seconds = 1200))
+
+        assertFalse(RoutineCompletionRules.isComplete(items, logged, emptySet()))
+        assertFalse(RoutineCompletionRules.isComplete(items, logged, emptySet(), emptySet()))
+    }
 }

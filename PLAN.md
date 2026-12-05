@@ -299,6 +299,8 @@ CI green, screenshots looked at).
       (strength MET 4 - 1; cardio minus resting kcal for its minutes). Evolução > Habit gets "Daily
       energy": 7- and 28-day averages, daily bars, the average burn of training days; each day uses the
       weight logged by then. CI also sends every green build to Google Play internal testing.
+- [x] **C10: cardio in a routine is done with one entry.** Its stored sets target is ignored: Today marks
+      it done, a cardio-only routine finishes by itself, the exercise screen shows no "Set 2 of 3" or target.
 
 ## Settled questions
 

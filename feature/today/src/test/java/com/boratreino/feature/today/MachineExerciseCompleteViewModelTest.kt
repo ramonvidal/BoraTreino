@@ -302,14 +302,15 @@ class MachineExerciseCompleteViewModelTest {
     }
 
     @Test
-    fun `a cardio set before the last programmed one does not stop the rest timer`() = runTest {
+    fun `one cardio entry is the whole exercise even when the routine stores two sets`() = runTest {
         open(machine = treadmill, routine = listOf(item(treadmill, 0, 2)), thisSession = emptyList())
 
         viewModel.logCardio()
         runCurrent()
 
         assertEquals(1, training.cardioLogged.size)
-        assertEquals(0, rest.skips)
+        assertEquals(1, rest.skips)
+        assertTrue(rest.started.isEmpty())
     }
 
     // Counts
@@ -339,6 +340,24 @@ class MachineExerciseCompleteViewModelTest {
         assertTrue(state.exerciseComplete)
         assertEquals(3, state.doneSets)
         assertEquals(3, state.programmedSets)
+    }
+
+    @Test
+    fun `a cardio exercise has one programmed set whatever the routine stores`() = runTest {
+        open(machine = treadmill, routine = listOf(item(treadmill, 0, 3)))
+
+        assertEquals(1, state.programmedSets)
+        assertEquals(0, state.doneSets)
+        assertFalse(state.exerciseComplete)
+    }
+
+    @Test
+    fun `one cardio entry completes a cardio exercise`() = runTest {
+        open(machine = treadmill, routine = listOf(item(treadmill, 0, 3)), thisSession = listOf(cardioSet(1, treadmill, 0)))
+
+        assertEquals(1, state.programmedSets)
+        assertEquals(1, state.doneSets)
+        assertTrue(state.exerciseComplete)
     }
 
     // Next exercises
@@ -384,6 +403,27 @@ class MachineExerciseCompleteViewModelTest {
         )
 
         assertEquals(listOf("Seated row", "Chest press"), state.nextExercises.map { it.machine.name })
+    }
+
+    @Test
+    fun `a cardio exercise with no entry today is a next exercise`() = runTest {
+        open(
+            routine = listOf(item(legPress, 0, 3), item(treadmill, 1, 3), item(pullUps, 2, 3)),
+            thisSession = legSets(3),
+        )
+
+        assertEquals(listOf("Treadmill", "Pull-ups"), state.nextExercises.map { it.machine.name })
+    }
+
+    @Test
+    fun `a cardio exercise with one entry today is not a next exercise`() = runTest {
+        open(
+            routine = listOf(item(legPress, 0, 3), item(treadmill, 1, 3), item(pullUps, 2, 3)),
+            thisSession = legSets(3),
+            others = listOf(SessionMachine(treadmill, listOf(cardioSet(40L, treadmill, 0)))),
+        )
+
+        assertEquals(listOf("Pull-ups"), state.nextExercises.map { it.machine.name })
     }
 
     // Extra set

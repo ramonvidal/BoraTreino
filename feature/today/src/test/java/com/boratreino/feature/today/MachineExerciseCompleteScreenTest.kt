@@ -64,19 +64,18 @@ class MachineExerciseCompleteScreenTest {
 
     private val cardioTarget = RoutineItem(7L, treadmill.id, 0, 2, 1, 1)
 
-    /** Two of two programmed cardio sets done; leg press is still to do. */
+    /** The one cardio entry is the whole exercise, so it is complete; leg press is still to do. */
     private val cardioComplete = MachineUiState(
         loaded = true,
         machine = treadmill,
         sets = listOf(
             CardioRules.toSet(1L, 1L, treadmill.id, 0, CardioDraft(20, 100, 0), at),
-            CardioRules.toSet(2L, 1L, treadmill.id, 1, CardioDraft(20, 100, 0), at),
         ),
         cardio = CardioDraft(20, 100, 0),
         cardioSameAgain = CardioDraft(20, 100, 0),
         target = cardioTarget,
-        programmedSets = 2,
-        doneSets = 2,
+        programmedSets = 1,
+        doneSets = 1,
         nextExercises = listOf(NextExerciseUi(legPress, RoutineItem(7L, legPress.id, 1, 3, 8, 12))),
     )
 
@@ -184,7 +183,7 @@ class MachineExerciseCompleteScreenTest {
         setContent(cardioComplete)
 
         compose.onNodeWithText("Exercise complete").assertExists()
-        compose.onNodeWithText("2 of 2 sets").assertExists()
+        compose.onNodeWithText("1 of 1 sets").assertExists()
         compose.onNodeWithText("Leg press").assertExists()
         compose.onNodeWithText("Back to the list").assertExists()
         compose.onNodeWithText("Log 20 min · 100 kcal").assertDoesNotExist()
@@ -193,7 +192,7 @@ class MachineExerciseCompleteScreenTest {
 
     @Test
     fun `a cardio exercise still to do keeps its Log panel`() {
-        setContent(cardioComplete.copy(doneSets = 1))
+        setContent(cardioComplete.copy(sets = emptyList(), doneSets = 0))
 
         compose.onNodeWithText("Log 20 min · 100 kcal").assertExists()
         compose.onNodeWithText("Exercise complete").assertDoesNotExist()
