@@ -26,7 +26,11 @@ class BodyInsightScreenshotTest {
     fun `stats body map`() = card("stats-body-map") { BodyMapCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
-    fun `stats body map with every shade`() = card("stats-body-map-shades") { BodyMapCard(BodyInsightSamples.shadeReport) }
+    fun `stats body map with shades 1 to 4`() = card("stats-body-map-shades") { BodyMapCard(BodyInsightSamples.shadeReport) }
+
+    @Test
+    fun `stats body map with all five shades`() =
+        card("stats-body-map-all-shades") { BodyMapCard(BodyInsightSamples.allShadesReport) }
 
     @Test
     fun `stats body map with a muscle selected`() {

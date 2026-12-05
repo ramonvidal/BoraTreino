@@ -61,10 +61,17 @@ class BodyMapCardTest {
     }
 
     @Test
-    fun `the legend names the four weekly shades`() {
+    fun `the legend names all six shades, from no sets to 10 or more a week`() {
         showCard(report)
 
-        listOf("No sets", "Under 3 a week", "3 to 5 a week", "6 or more a week").forEach {
+        listOf(
+            "No sets",
+            "Under 2 a week",
+            "2 to 3 a week",
+            "4 to 5 a week",
+            "6 to 9 a week",
+            "10 or more a week",
+        ).forEach {
             compose.onNodeWithText(it).assertIsDisplayed()
         }
     }

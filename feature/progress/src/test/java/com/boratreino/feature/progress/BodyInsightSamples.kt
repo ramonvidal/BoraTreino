@@ -56,7 +56,7 @@ internal object BodyInsightSamples {
             "Hips: 2.0 sets a week (2.0 direct), Upper back: 0.3 sets a week (0.3 direct), " +
             "Traps and neck: 0.3 sets a week (0.3 direct), Lower back: 0.3 sets a week (0.3 direct)"
 
-    /** Averages per block that reach every shade of the map: 6 or more, 3 to 5, under 3, and none (abs). */
+    /** Averages per block for shades 1 to 4 (6 to 9, 4 to 5, 2 to 3, under 2) and none (abs). */
     private val shadeSets: Map<Muscle, Double> = mapOf(
         Muscle.CHEST to 8.0,
         Muscle.BICEPS to 6.0,
@@ -65,13 +65,27 @@ internal object BodyInsightSamples {
         Muscle.QUADRICEPS to 1.0,
     )
 
-    /** Thirteen blocks of the same sets per muscle, so each muscle's average is the number above. Abs has none. */
-    val shadeReport: StatsReport = full.copy(
+    /** Averages per block for all five filled shades: 10 or more, 6 to 9, 4 to 5, 2 to 3, under 2, and none (abs). */
+    private val allShadeSets: Map<Muscle, Double> = mapOf(
+        Muscle.CHEST to 10.0,
+        Muscle.BICEPS to 6.0,
+        Muscle.SHOULDERS to 4.0,
+        Muscle.TRICEPS to 2.0,
+        Muscle.QUADRICEPS to 1.0,
+    )
+
+    /** [sets] per muscle in every one of the 13 blocks, so each muscle's average is its number. */
+    private fun blocksOf(sets: Map<Muscle, Double>): StatsReport = full.copy(
         muscleWeeks = emptyList(),
         detailWeeks = (0 until 13).flatMap { i ->
-            shadeSets.map { (muscle, sets) -> MuscleDetailWeek(weekStart(i), muscle, sets, 0.0) }
+            sets.map { (muscle, count) -> MuscleDetailWeek(weekStart(i), muscle, count, 0.0) }
         }.sortedWith(compareBy({ it.weekStart }, { it.muscle })),
     )
+
+    val shadeReport: StatsReport = blocksOf(shadeSets)
+
+    /** Reaches every filled shade of the map, 1 to 5. Abs has none. */
+    val allShadesReport: StatsReport = blocksOf(allShadeSets)
 
     private fun machine(id: Long, name: String, group: MuscleGroup = MuscleGroup.LEGS, kind: MachineKind = MachineKind.WEIGHT_REPS) =
         Machine(id, name, group, kind, 2.5, null, null, false)

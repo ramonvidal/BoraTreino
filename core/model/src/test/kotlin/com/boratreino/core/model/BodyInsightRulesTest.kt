@@ -384,20 +384,32 @@ class BodyInsightRulesTest {
     }
 
     @Test
-    fun `shade for a muscle is 0 for no sets, 1 under 3 a week, 2 from 3 to under 6 and 3 from 6 a week`() {
+    fun `shade for a muscle is 0 for no sets and steps up at 2, 4, 6 and 10 sets a week`() {
         assertEquals(0, BodyInsightRules.shadeMuscle(0.0))
         assertEquals(0, BodyInsightRules.shadeMuscle(-1.0))
         assertEquals(1, BodyInsightRules.shadeMuscle(0.1))
-        assertEquals(1, BodyInsightRules.shadeMuscle(2.99))
-        assertEquals(2, BodyInsightRules.shadeMuscle(3.0))
-        assertEquals(2, BodyInsightRules.shadeMuscle(5.99))
-        assertEquals(3, BodyInsightRules.shadeMuscle(6.0))
-        assertEquals(3, BodyInsightRules.shadeMuscle(12.0))
+        assertEquals(1, BodyInsightRules.shadeMuscle(1.99))
+        assertEquals(2, BodyInsightRules.shadeMuscle(2.0))
+        assertEquals(2, BodyInsightRules.shadeMuscle(3.99))
+        assertEquals(3, BodyInsightRules.shadeMuscle(4.0))
+        assertEquals(3, BodyInsightRules.shadeMuscle(5.99))
+        assertEquals(4, BodyInsightRules.shadeMuscle(6.0))
+        assertEquals(4, BodyInsightRules.shadeMuscle(9.99))
+        assertEquals(5, BodyInsightRules.shadeMuscle(10.0))
+        assertEquals(5, BodyInsightRules.shadeMuscle(25.0))
     }
 
     @Test
-    fun `the muscle shade thresholds are three and six sets a week`() {
-        assertEquals(3.0, BodyInsightRules.MUSCLE_SHADE_2_FROM, 0.0)
-        assertEquals(6.0, BodyInsightRules.MUSCLE_SHADE_3_FROM, 0.0)
+    fun `the muscle shades are five, the highest shade is reached at 10 sets a week`() {
+        assertEquals(5, BodyInsightRules.MUSCLE_SHADES)
+        assertEquals(BodyInsightRules.MUSCLE_SHADES, BodyInsightRules.shadeMuscle(1000.0))
+    }
+
+    @Test
+    fun `the muscle shade thresholds are two, four, six and ten sets a week`() {
+        assertEquals(2.0, BodyInsightRules.MUSCLE_SHADE_2_FROM, 0.0)
+        assertEquals(4.0, BodyInsightRules.MUSCLE_SHADE_3_FROM, 0.0)
+        assertEquals(6.0, BodyInsightRules.MUSCLE_SHADE_4_FROM, 0.0)
+        assertEquals(10.0, BodyInsightRules.MUSCLE_SHADE_5_FROM, 0.0)
     }
 }
