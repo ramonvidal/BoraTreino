@@ -143,7 +143,9 @@ class RoutineAutoFinishTest {
         log(press, 1)
 
         assertNull(training.finishIfRoutineComplete())
-        assertNotNull(training.observeOpenSession().first())
+        // A session exists only while it has sets, so nothing was opened or closed.
+        assertNull(training.observeOpenSession().first())
+        assertEquals(0, store.allSessions().size)
     }
 
     @Test
@@ -194,7 +196,9 @@ class RoutineAutoFinishTest {
         ficha(3, bike)
 
         assertNull(training.finishIfRoutineComplete())
-        assertNotNull(training.observeOpenSession().first())
+        // A session exists only while it has sets, so nothing was opened or closed.
+        assertNull(training.observeOpenSession().first())
+        assertEquals(0, store.allSessions().size)
     }
 
     @Test
