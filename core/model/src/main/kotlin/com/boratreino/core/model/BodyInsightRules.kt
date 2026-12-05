@@ -77,9 +77,14 @@ object BodyInsightRules {
         }
     }
 
-    /** Average sets per week at which a specific muscle's shade steps up (a muscle gets less work than a group). */
-    const val MUSCLE_SHADE_2_FROM = 3.0
-    const val MUSCLE_SHADE_3_FROM = 6.0
+    /** Number of filled shades [shadeMuscle] can return (1 to this); 0 means no sets. */
+    const val MUSCLE_SHADES = 5
+
+    /** Average sets per week at which a specific muscle's shade steps up to 2, 3, 4 and 5 (10 to 20 is the usual weekly guideline). */
+    const val MUSCLE_SHADE_2_FROM = 2.0
+    const val MUSCLE_SHADE_3_FROM = 4.0
+    const val MUSCLE_SHADE_4_FROM = 6.0
+    const val MUSCLE_SHADE_5_FROM = 10.0
 
     /**
      * Average effective sets per block over all blocks of [report] for each of the 14 [Muscle]s:
@@ -102,12 +107,14 @@ object BodyInsightRules {
         }
     }
 
-    /** 0 for none, 1 under 3 sets a week, 2 for 3 up to 6, 3 for 6 or more. */
+    /** 0 for none, 1 under 2 sets a week, 2 for 2 up to 4, 3 for 4 up to 6, 4 for 6 up to 10, 5 for 10 or more. */
     fun shadeMuscle(setsPerWeek: Double): Int = when {
         setsPerWeek <= 0.0 -> 0
         setsPerWeek < MUSCLE_SHADE_2_FROM -> 1
         setsPerWeek < MUSCLE_SHADE_3_FROM -> 2
-        else -> 3
+        setsPerWeek < MUSCLE_SHADE_4_FROM -> 3
+        setsPerWeek < MUSCLE_SHADE_5_FROM -> 4
+        else -> MUSCLE_SHADES
     }
 
     /** 0 for none, 1 under 5 sets a week, 2 for 5 up to 10, 3 for 10 or more. */

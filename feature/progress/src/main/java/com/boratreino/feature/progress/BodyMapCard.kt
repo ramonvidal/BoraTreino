@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,7 +42,8 @@ import com.boratreino.core.ui.label
 import com.boratreino.core.ui.theme.Sunny
 
 private const val MIN_SHADE = 1
-private const val MAX_SHADE = 3
+private const val MAX_SHADE = BodyInsightRules.MUSCLE_SHADES
+private const val MAX_OUTLINED_SHADE = 2
 
 /**
  * Average effective sets a week over the period per specific muscle, drawn on a front and a back figure.
@@ -136,12 +138,11 @@ internal fun NoteLine(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Index 0 is "no sets" (drawn as an outline only); 1 to 3 are the filled steps: light yellow, yellow, dark yellow. */
-@Composable
-private fun bodyShadeColors(): List<Color> {
-    val c = MaterialTheme.colorScheme
-    return listOf(Color.Transparent, Sunny.BrandSoft, c.primaryContainer, Sunny.BrandDeep)
-}
+/** Index 0 is "no sets" (drawn as an outline only); 1 to 5 are the filled steps, evenly from light yellow to dark yellow. */
+private fun bodyShadeColors(): List<Color> =
+    listOf(Color.Transparent) + (1..MAX_SHADE).map { step ->
+        lerp(Sunny.BrandSoft, Sunny.BrandDeep, (step - 1) / (MAX_SHADE - 1).toFloat())
+    }
 
 @Composable
 private fun BodyFigure(
@@ -194,7 +195,7 @@ private fun BodyFigure(
                     shade >= MIN_SHADE -> {
                         drawPath(path, fills[shade], style = Fill)
                         // A thin outline keeps light shades visible against the white card.
-                        drawPath(path, outline.copy(alpha = 0.6f), style = thin)
+                        if (shade <= MAX_OUTLINED_SHADE) drawPath(path, outline.copy(alpha = 0.6f), style = thin)
                     }
                     else -> drawPath(path, Sunny.Muted.copy(alpha = 0.55f), style = thick)
                 }
@@ -214,6 +215,8 @@ private fun BodyMapLegend() {
         stringResource(R.string.stats_body_legend_1),
         stringResource(R.string.stats_body_legend_2),
         stringResource(R.string.stats_body_legend_3),
+        stringResource(R.string.stats_body_legend_4),
+        stringResource(R.string.stats_body_legend_5),
     )
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         labels.chunked(2).forEachIndexed { rowIndex, pair ->
