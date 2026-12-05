@@ -27,6 +27,7 @@ import com.boratreino.core.model.SetType
 import com.boratreino.core.model.WarmupRules
 import com.boratreino.core.model.WorkoutSet
 import com.boratreino.core.model.measure
+import com.boratreino.core.model.targetFor
 import com.boratreino.core.model.working
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
@@ -231,7 +232,9 @@ class MachineViewModel @Inject constructor(
         val byId = all.associateBy { it.id }
         plan.active?.items.orEmpty()
             .sortedBy { it.position }
-            .filter { it.machineId != machineId && it.machineId !in plan.skipped && (done[it.machineId] ?: 0) < it.targetSets }
+            .filter { it.machineId != machineId && it.machineId !in plan.skipped &&
+                    (done[it.machineId] ?: 0) < it.targetFor(byId[it.machineId]?.kind ?: MachineKind.WEIGHT_REPS)
+            }
             .mapNotNull { item -> byId[item.machineId]?.let { NextExerciseUi(it, item) } }
             .take(NEXT_EXERCISES_SHOWN)
     }
@@ -300,7 +303,7 @@ class MachineViewModel @Inject constructor(
             )
         }
         base.copy(
-            programmedSets = log?.target?.targetSets,
+            programmedSets = log?.target?.targetFor(log.machine.kind),
             doneSets = log?.thisSession.orEmpty().working().size,
             nextExercises = if (log?.target != null) next else emptyList(),
             extraSet = toggle.extraSet,

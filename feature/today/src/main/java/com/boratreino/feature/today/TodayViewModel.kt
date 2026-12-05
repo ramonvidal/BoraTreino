@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.boratreino.core.model.SessionSummary
 import com.boratreino.core.notify.RestTimer
 import com.boratreino.core.model.SetSummary
+import com.boratreino.core.model.targetFor
 import com.boratreino.core.model.working
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -289,7 +290,7 @@ class TodayViewModel @Inject constructor(
             val rows = active?.items.orEmpty().mapNotNull { item ->
                 val machine = byId[item.machineId] ?: return@mapNotNull null
                 val count = setCounts[item.machineId] ?: 0
-                val done = count >= item.targetSets
+                val done = count >= item.targetFor(machine.kind)
                 val highlight = !done && !highlightedGiven
                 if (highlight) highlightedGiven = true
                 RoutineMachineUi(

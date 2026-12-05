@@ -463,7 +463,10 @@ private fun InfoChips(machine: Machine, state: MachineUiState, onApplySuggestion
             },
             muted = true,
         )
-        state.target?.let { InfoChip(stringResource(R.string.today_target, targetText(it, machine.kind)), muted = true) }
+        // Cardio has no sets x reps target: one entry is the whole exercise.
+        state.target?.takeIf { machine.kind != MachineKind.CARDIO }?.let {
+            InfoChip(stringResource(R.string.today_target, targetText(it, machine.kind)), muted = true)
+        }
         state.suggestion?.let { suggestion ->
             BoraChip(label = suggestionText(suggestion), selected = true, onClick = onApplySuggestion)
         }
@@ -855,11 +858,13 @@ private fun CompletePanel(state: MachineUiState, actions: MachineActions) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            targetText(next.target, next.machine.kind),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (next.machine.kind != MachineKind.CARDIO) {
+                            Text(
+                                targetText(next.target, next.machine.kind),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

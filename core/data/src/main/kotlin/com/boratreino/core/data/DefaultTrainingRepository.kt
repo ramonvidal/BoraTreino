@@ -496,8 +496,9 @@ internal class DefaultTrainingRepository @Inject constructor(
             val open = store.openSession() ?: return@inTransaction null to null
             val routineId = open.routineId ?: return@inTransaction null to null
             if (open.id in noAutoFinish) return@inTransaction null to null
+            val cardioIds = store.machines().filter { it.kind == MachineKind.CARDIO }.map { it.id }.toSet()
             val complete = RoutineCompletionRules.isComplete(
-                store.routineItems(routineId), store.sessionSets(open.id), skipped.value,
+                store.routineItems(routineId), store.sessionSets(open.id), skipped.value, cardioIds,
             )
             if (!complete) return@inTransaction null to null
             finishOpenSession()

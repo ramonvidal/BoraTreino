@@ -15,3 +15,9 @@ data class RoutineItem(
         require(repsMin <= repsMax) { "repsMin must not exceed repsMax" }
     }
 }
+
+/**
+ * How many working sets make this item done for a machine of [kind]: one entry for cardio (whatever
+ * the stored `targetSets` says), `targetSets` otherwise. The stored value is not changed.
+ */
+fun RoutineItem.targetFor(kind: MachineKind): Int = if (kind == MachineKind.CARDIO) 1 else targetSets
