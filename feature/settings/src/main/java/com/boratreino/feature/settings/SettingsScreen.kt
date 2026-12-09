@@ -559,14 +559,14 @@ private fun RestAlarmWarning(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun RestAlarmWarningRow(text: String, button: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // Stacked, not side by side: BoraButton fills the width, which squeezed the text into one letter per line.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.weight(1f).padding(end = 8.dp),
         )
-        BoraButton(text = button, onClick = onClick, style = BoraButtonStyle.Tonal)
+        BoraButton(text = button, onClick = onClick, style = BoraButtonStyle.Tonal, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -605,18 +605,17 @@ private fun HealthSection(health: HealthCardState, actions: SettingsActions) {
 @Composable
 private fun NotificationsSection(actions: SettingsActions) {
     SectionCard(stringResource(R.string.settings_notifications_title)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.settings_notifications_off),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            BoraButton(
-                text = stringResource(R.string.settings_notifications_allow),
-                onClick = actions.onAllowNotifications,
-                style = BoraButtonStyle.Tonal,
-            )
-        }
+        // Stacked: BoraButton fills the width, so side by side the text got one letter per line.
+        Text(
+            stringResource(R.string.settings_notifications_off),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        BoraButton(
+            text = stringResource(R.string.settings_notifications_allow),
+            onClick = actions.onAllowNotifications,
+            style = BoraButtonStyle.Tonal,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
