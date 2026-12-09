@@ -20,12 +20,22 @@ import com.boratreino.core.settings.TrainingSettings
 import com.boratreino.core.testing.StubBackupRepository
 import com.boratreino.core.testing.StubHealthSettings
 import com.boratreino.core.testing.StubTrainingSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
@@ -78,8 +88,18 @@ class SettingsViewModelRestTest {
 
     private val context: Context = RuntimeEnvironment.getApplication()
 
-    private fun viewModel(timer: RestTimer): SettingsViewModel = SettingsViewModel(
-        FakeTrainingSettings(),
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun viewModel(timer: RestTimer, training: FakeTrainingSettings = FakeTrainingSettings()): SettingsViewModel = SettingsViewModel(
+        training,
         FakeBackup(),
         FakeScheduler(),
         FakeHealthSettings(),
@@ -124,5 +144,49 @@ class SettingsViewModelRestTest {
         )
 
         model.testRestAlarm()
+    }
+
+    @Test
+    fun `the rest alarm warning is hidden when the rest timer is off, even with both problems`() = runTest {
+        val training = FakeTrainingSettings().apply { rest.value = RestTimerSettings(enabled = false) }
+        val model = viewModel(FakeRestTimer(), training)
+        model.setRestAlarmAccess(exactAllowed = false, restricted = true)
+
+        assertFalse(model.state.first { it.loaded }.showRestAlarmWarning)
+    }
+
+    @Test
+    fun `the rest alarm warning shows when exact alarms are off`() = runTest {
+        val model = viewModel(FakeRestTimer())
+        model.setRestAlarmAccess(exactAllowed = false, restricted = false)
+
+        assertTrue(model.state.first { it.loaded }.showRestAlarmWarning)
+    }
+
+    @Test
+    fun `the rest alarm warning shows when the app is background restricted`() = runTest {
+        val model = viewModel(FakeRestTimer())
+        model.setRestAlarmAccess(exactAllowed = true, restricted = true)
+
+        assertTrue(model.state.first { it.loaded }.showRestAlarmWarning)
+    }
+
+    @Test
+    fun `the rest alarm warning is hidden when exact alarms are allowed and the app is not restricted`() = runTest {
+        val model = viewModel(FakeRestTimer())
+        model.setRestAlarmAccess(exactAllowed = true, restricted = false)
+
+        assertFalse(model.state.first { it.loaded }.showRestAlarmWarning)
+    }
+
+    @Test
+    fun `setting the rest alarm access updates the state`() = runTest {
+        val model = viewModel(FakeRestTimer())
+        model.setRestAlarmAccess(exactAllowed = false, restricted = true)
+
+        val state = model.state.first { it.loaded }
+
+        assertFalse(state.exactAlarmsAllowed)
+        assertTrue(state.backgroundRestricted)
     }
 }

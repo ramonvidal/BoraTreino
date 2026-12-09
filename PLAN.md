@@ -301,6 +301,8 @@ CI green, screenshots looked at).
       weight logged by then. CI also sends every green build to Google Play internal testing.
 - [x] **C10: cardio in a routine is done with one entry.** Its stored sets target is ignored: Today marks
       it done, a cardio-only routine finishes by itself, the exercise screen shows no "Set 2 of 3" or target.
+- [x] **C11: body map with five shades.** Sets a week: under 2, 2 to 3, 4 to 5, 6 to 9, 10 or more, from light to deep.
+- [x] **C12: rest alarm rings with the screen off.** SCHEDULE_EXACT_ALARM, inexact fallback, Settings warns when exact alarms are off or the app is background-restricted.
 
 ## Settled questions
 

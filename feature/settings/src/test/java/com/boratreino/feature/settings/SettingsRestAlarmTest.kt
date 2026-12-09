@@ -26,9 +26,15 @@ class SettingsRestAlarmTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun state(restEnabled: Boolean) = SettingsUiState(
+    private fun state(
+        restEnabled: Boolean,
+        exactAlarmsAllowed: Boolean = true,
+        backgroundRestricted: Boolean = false,
+    ) = SettingsUiState(
         loaded = true,
         restTimer = RestTimerSettings(enabled = restEnabled, defaultSeconds = 90),
+        exactAlarmsAllowed = exactAlarmsAllowed,
+        backgroundRestricted = backgroundRestricted,
         notificationsGranted = true,
         is24Hour = true,
         installedVersion = "0.40",
@@ -92,5 +98,62 @@ class SettingsRestAlarmTest {
         compose.onNodeWithText("Rest alarm check").assertDoesNotExist()
         compose.onNodeWithText("Test the alarm (15 s)").assertDoesNotExist()
         compose.onNodeWithText("Battery settings").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the exact alarm warning shows with an Allow button that reports one tap`() {
+        var taps = 0
+        setContent(
+            state(restEnabled = true, exactAlarmsAllowed = false),
+            SettingsActions(onAllowExactAlarms = { taps++ }),
+        )
+
+        compose.onNodeWithText("The rest alarm can't ring with the screen off or in another app.").assertExists()
+        compose.onNodeWithText("Allow").performClick()
+
+        assertEquals(1, taps)
+    }
+
+    @Test
+    fun `the background restriction warning shows with an Open settings button that reports one tap`() {
+        var taps = 0
+        setContent(
+            state(restEnabled = true, backgroundRestricted = true),
+            SettingsActions(onOpenAppSettings = { taps++ }),
+        )
+
+        compose.onNodeWithText(
+            "Android is restricting this app in the background, so the rest alarm may not ring.",
+        ).assertExists()
+        compose.onNodeWithText("Open settings").performClick()
+
+        assertEquals(1, taps)
+    }
+
+    @Test
+    fun `no rest alarm warning shows when exact alarms are allowed and the app is not restricted`() {
+        setContent(state(restEnabled = true), SettingsActions())
+
+        compose.onNodeWithText("The rest alarm can't ring with the screen off or in another app.").assertDoesNotExist()
+        compose.onNodeWithText("Allow").assertDoesNotExist()
+        compose.onNodeWithText(
+            "Android is restricting this app in the background, so the rest alarm may not ring.",
+        ).assertDoesNotExist()
+        compose.onNodeWithText("Open settings").assertDoesNotExist()
+    }
+
+    @Test
+    fun `no rest alarm warning shows when the rest timer is off, even with both problems`() {
+        setContent(
+            state(restEnabled = false, exactAlarmsAllowed = false, backgroundRestricted = true),
+            SettingsActions(),
+        )
+
+        compose.onNodeWithText("The rest alarm can't ring with the screen off or in another app.").assertDoesNotExist()
+        compose.onNodeWithText("Allow").assertDoesNotExist()
+        compose.onNodeWithText(
+            "Android is restricting this app in the background, so the rest alarm may not ring.",
+        ).assertDoesNotExist()
+        compose.onNodeWithText("Open settings").assertDoesNotExist()
     }
 }
