@@ -66,6 +66,7 @@ import com.boratreino.core.model.BackupSummary
 import com.boratreino.core.model.RestTimerRules
 import com.boratreino.core.model.Sex
 import com.boratreino.core.notify.NotificationPermission
+import com.boratreino.core.notify.RestAlarmAccess
 import com.boratreino.core.settings.AppLanguage
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
@@ -113,6 +114,8 @@ internal data class SettingsActions(
     val onShowEnergyEstimate: (Boolean) -> Unit = {},
     val onTestRestAlarm: () -> Unit = {},
     val onOpenBatterySettings: () -> Unit = {},
+    val onAllowExactAlarms: () -> Unit = {},
+    val onOpenAppSettings: () -> Unit = {},
 )
 
 @Composable
@@ -168,6 +171,18 @@ internal fun SettingsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refreshHealth()
         viewModel.setNotificationsGranted(NotificationPermission.isGranted(context))
+        viewModel.setRestAlarmAccess(
+            RestAlarmAccess.exactAlarmsAllowed(context),
+            RestAlarmAccess.backgroundRestricted(context),
+        )
+    }
+
+    // The first composition does not wait for a resume.
+    LaunchedEffect(viewModel) {
+        viewModel.setRestAlarmAccess(
+            RestAlarmAccess.exactAlarmsAllowed(context),
+            RestAlarmAccess.backgroundRestricted(context),
+        )
     }
 
     SettingsContent(
@@ -204,6 +219,20 @@ internal fun SettingsScreen(
             onBodyGoalStep = viewModel::stepBodyGoal,
             onShowEnergyEstimate = viewModel::setShowEnergyEstimate,
             onTestRestAlarm = viewModel::testRestAlarm,
+            onAllowExactAlarms = {
+                try {
+                    context.startActivity(RestAlarmAccess.exactAlarmSettingsIntent(context))
+                } catch (e: ActivityNotFoundException) {
+                    // No settings app: nothing to open.
+                }
+            },
+            onOpenAppSettings = {
+                try {
+                    context.startActivity(RestAlarmAccess.appDetailsIntent(context))
+                } catch (e: ActivityNotFoundException) {
+                    // No settings app: nothing to open.
+                }
+            },
             onOpenBatterySettings = {
                 try {
                     context.startActivity(
@@ -487,6 +516,7 @@ private fun RestTimerSection(state: SettingsUiState, actions: SettingsActions) {
                     ) { actions.onRestSeconds(seconds) }
                 }
             }
+            if (state.showRestAlarmWarning) RestAlarmWarning(state, actions)
             Text(
                 stringResource(R.string.settings_rest_check),
                 style = MaterialTheme.typography.labelLarge,
@@ -504,6 +534,39 @@ private fun RestTimerSection(state: SettingsUiState, actions: SettingsActions) {
             Hint(stringResource(R.string.settings_rest_battery_hint))
         }
         Hint(stringResource(R.string.settings_rest_hint))
+    }
+}
+
+@Composable
+private fun RestAlarmWarning(state: SettingsUiState, actions: SettingsActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!state.exactAlarmsAllowed) {
+            RestAlarmWarningRow(
+                stringResource(R.string.settings_rest_exact_off),
+                stringResource(R.string.settings_rest_exact_allow),
+                actions.onAllowExactAlarms,
+            )
+        }
+        if (state.backgroundRestricted) {
+            RestAlarmWarningRow(
+                stringResource(R.string.settings_rest_restricted),
+                stringResource(R.string.settings_rest_restricted_open),
+                actions.onOpenAppSettings,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RestAlarmWarningRow(text: String, button: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+        )
+        BoraButton(text = button, onClick = onClick, style = BoraButtonStyle.Tonal)
     }
 }
 

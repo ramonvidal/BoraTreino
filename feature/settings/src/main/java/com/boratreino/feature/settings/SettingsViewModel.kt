@@ -64,6 +64,8 @@ internal data class SettingsUiState(
     val restTimer: RestTimerSettings = RestTimerSettings(),
     val warmupCalculator: Boolean = true,
     val notificationsGranted: Boolean = true,
+    val exactAlarmsAllowed: Boolean = true,
+    val backgroundRestricted: Boolean = false,
     val timePickerOpen: Boolean = false,
     val is24Hour: Boolean = true,
     val importConfirm: BackupSummary? = null,
@@ -74,6 +76,10 @@ internal data class SettingsUiState(
 ) {
     val showNotificationsSection: Boolean
         get() = (reminders.enabled || restTimer.enabled) && !notificationsGranted
+
+    /** The rest alarm is on but the phone would stop it ringing with the screen off. */
+    val showRestAlarmWarning: Boolean
+        get() = restTimer.enabled && (!exactAlarmsAllowed || backgroundRestricted)
 }
 
 /** What the Health Connect card shows. */
@@ -105,6 +111,8 @@ internal sealed interface SettingsEvent {
 /** Things only the screen owns, merged into the state next to the stored settings. */
 private data class Overlay(
     val notificationsGranted: Boolean = true,
+    val exactAlarmsAllowed: Boolean = true,
+    val backgroundRestricted: Boolean = false,
     val timePickerOpen: Boolean = false,
     val importConfirm: BackupSummary? = null,
     val language: AppLanguage = AppLanguage.current(),
@@ -177,6 +185,8 @@ class SettingsViewModel @Inject constructor(
             restTimer = restTimer,
             warmupCalculator = warmupCalculator,
             notificationsGranted = overlay.notificationsGranted,
+            exactAlarmsAllowed = overlay.exactAlarmsAllowed,
+            backgroundRestricted = overlay.backgroundRestricted,
             timePickerOpen = overlay.timePickerOpen,
             importConfirm = overlay.importConfirm,
             installedVersion = installedVersion,
@@ -291,6 +301,11 @@ class SettingsViewModel @Inject constructor(
 
     fun setNotificationsGranted(granted: Boolean) {
         overlay.update { it.copy(notificationsGranted = granted) }
+    }
+
+    /** What the phone says about the rest alarm right now; the screen reads it on resume. */
+    fun setRestAlarmAccess(exactAllowed: Boolean, restricted: Boolean) {
+        overlay.update { it.copy(exactAlarmsAllowed = exactAllowed, backgroundRestricted = restricted) }
     }
 
     fun stepGoal(up: Boolean) = save {

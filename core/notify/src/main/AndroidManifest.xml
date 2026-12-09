@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- The rest alarm is an exact alarm; from Android 12 that needs this (off by default from Android 14). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application>
         <!-- Fired by AlarmManager when a rest ends; swaps the countdown for "Rest over". -->

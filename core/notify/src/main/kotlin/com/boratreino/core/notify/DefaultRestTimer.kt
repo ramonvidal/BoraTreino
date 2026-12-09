@@ -127,14 +127,20 @@ internal class DefaultRestTimer internal constructor(
         Intent(context, RestAlarmReceiver::class.java).setAction(RestAlarmReceiver.ACTION_REST_OVER)
 
     /**
-     * An alarm-clock alarm: exact, it wakes the phone even in Doze and needs no special permission. An inexact
+     * An alarm-clock alarm: exact, it wakes the phone even in Doze and needs the exact alarm permission (RestAlarmAccess), else an inexact alarm is set. An inexact
      * alarm (setAndAllowWhileIdle) can be held back for minutes with the screen off, which made the rest end late.
      */
     private fun setAlarm(endsAt: Instant) {
         try {
             val alarms = context.getSystemService(AlarmManager::class.java) ?: return
             val info = AlarmManager.AlarmClockInfo(endsAt.toEpochMilli(), Notifications.openAppIntent(context))
-            alarms.setAlarmClock(info, alarmIntent(endsAt.toEpochMilli()))
+            val operation = alarmIntent(endsAt.toEpochMilli())
+            if (RestAlarmAccess.exactAlarmsAllowed(context)) {
+                alarms.setAlarmClock(info, operation)
+            } else {
+                // Without the exact alarm permission setAlarmClock throws; an inexact alarm is better than none.
+                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endsAt.toEpochMilli(), operation)
+            }
         } catch (e: RuntimeException) {
             // No alarm service or not allowed: the in-process timer still runs.
         }
