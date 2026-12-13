@@ -9,6 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.settings)
+    implementation(projects.core.backup)
     implementation(projects.core.notify)
     implementation(projects.core.health)
     implementation(libs.androidx.activity.compose)

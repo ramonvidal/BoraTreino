@@ -16,7 +16,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.boratreino.core.testing.StubBackupRepository
+import com.boratreino.core.testing.StubBackupSettings
 import com.boratreino.core.testing.StubHealthSettings
 import com.boratreino.core.testing.StubTrainingSettings
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +74,7 @@ class SettingsViewModelTest {
         }
     }
 
-    private class FakeBackup : StubBackupRepository() {
+    private class FakeBackup : StubFullBackup() {
         override fun suggestedFileName(): String = "boratreino-backup-2026-11-02.json"
     }
 
@@ -124,7 +124,7 @@ class SettingsViewModelTest {
         health = FakeHealthSettings()
         access = FakeHealthAccess()
         context = RuntimeEnvironment.getApplication()
-        viewModel = SettingsViewModel(settings, FakeBackup(), scheduler, health, access, FakeBodySettings(), context, Clock.systemUTC())
+        viewModel = SettingsViewModel(settings, FakeBackup(), scheduler, health, access, FakeBodySettings(), StubBackupSettings(), StubAutoBackupScheduler(), context, Clock.systemUTC())
     }
 
     @After

@@ -2,6 +2,7 @@ package com.boratreino.core.notify
 
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.provider.Settings
 import androidx.core.app.NotificationChannelCompat
@@ -59,18 +60,69 @@ internal object Notifications {
     const val REMINDER_ID = 2_001
     val REST_VIBRATION = longArrayOf(0, 250, 120, 250)
 
+    /** How long the "Set logged" note stays when no rest follows it. */
+    private const val NOTE_TIMEOUT_MS = 20_000L
+
+    // Request codes of the notification actions: unique per action (0 is the open-app activity, 1 the rest alarm).
+    private const val REQUEST_LOG = 10
+    private const val REQUEST_UNDO = 11
+
+    private fun logActionIntent(context: Context, machineId: Long): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_LOG,
+            Intent(context, RestActionReceiver::class.java)
+                .setAction(RestActionReceiver.ACTION_LOG_SET)
+                .putExtra(RestActionReceiver.EXTRA_MACHINE_ID, machineId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun undoActionIntent(context: Context, machineId: Long, setId: Long): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            REQUEST_UNDO,
+            Intent(context, RestActionReceiver::class.java)
+                .setAction(RestActionReceiver.ACTION_UNDO)
+                .putExtra(RestActionReceiver.EXTRA_MACHINE_ID, machineId)
+                .putExtra(RestActionReceiver.EXTRA_SET_ID, setId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun NotificationCompat.Builder.addLogAction(
+        context: Context,
+        machineId: Long?,
+        logLabel: String?,
+    ): NotificationCompat.Builder {
+        if (machineId != null && logLabel != null) addAction(0, logLabel, logActionIntent(context, machineId))
+        return this
+    }
+
+    private fun NotificationCompat.Builder.addUndoAction(context: Context, note: RestNote): NotificationCompat.Builder {
+        val setId = note.setId ?: return this
+        return addAction(0, context.getString(R.string.notify_undo), undoActionIntent(context, note.machineId, setId))
+    }
+
     /** Opens the app without this module having to know its activity. */
     fun openAppIntent(context: Context): PendingIntent? =
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
-    /** Silent, ongoing, with a system chronometer counting down to [endsAt]. */
-    fun postRestOngoing(context: Context, endsAt: Instant) {
-        val notification = NotificationCompat.Builder(context, REST_CHANNEL_ID)
+    /**
+     * Silent, ongoing, with a system chronometer counting down to [endsAt]. [logLabel] adds the "Log ..." action for
+     * [machineId]; a [note] (a set the action just logged) replaces the text and offers Undo instead.
+     */
+    fun postRestOngoing(
+        context: Context,
+        endsAt: Instant,
+        machineId: Long? = null,
+        logLabel: String? = null,
+        note: RestNote? = null,
+    ) {
+        val builder = NotificationCompat.Builder(context, REST_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notify_rest))
-            .setContentText(context.getString(R.string.notify_next_set))
+            .setContentText(note?.text ?: context.getString(R.string.notify_next_set))
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -80,17 +132,33 @@ internal object Notifications {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setContentIntent(openAppIntent(context))
-            .build()
-        post(context, REST_ONGOING_ID, notification)
+        if (note != null) builder.addUndoAction(context, note) else builder.addLogAction(context, machineId, logLabel)
+        post(context, REST_ONGOING_ID, builder.build())
+    }
+
+    /** After the action logged a set and no rest follows: a short-lived note with the set and Undo. */
+    fun postSetLogged(context: Context, note: RestNote) {
+        val builder = NotificationCompat.Builder(context, REST_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.notify_rest))
+            .setContentText(note.text)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setAutoCancel(true)
+            .setTimeoutAfter(NOTE_TIMEOUT_MS)
+            .setContentIntent(openAppIntent(context))
+        builder.addUndoAction(context, note)
+        post(context, REST_ONGOING_ID, builder.build())
     }
 
     /**
      * Swaps the countdown for the alert. Alert-once, so the alarm and the in-process timer can both
      * call it and the phone buzzes once.
      */
-    fun postRestOver(context: Context) {
+    fun postRestOver(context: Context, machineId: Long? = null, logLabel: String? = null) {
         cancel(context, REST_ONGOING_ID)
-        val notification = NotificationCompat.Builder(context, REST_OVER_CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, REST_OVER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notify_rest_over))
             .setContentText(context.getString(R.string.notify_next_set))
@@ -100,8 +168,8 @@ internal object Notifications {
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
-            .build()
-        post(context, REST_OVER_ID, notification)
+        builder.addLogAction(context, machineId, logLabel)
+        post(context, REST_OVER_ID, builder.build())
     }
 
     fun postReminder(context: Context, title: String, text: String?) {

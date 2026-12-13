@@ -45,6 +45,8 @@ def check(path, is_test):
                     imp.endswith("." + fn) or imp.endswith(".*") and "compose.ui.test" in imp for imp in imports
                 ):
                     report(path, i, f"'{fn}(' used without import androidx.compose.ui.test.{fn}")
+            if re.search(r"\.config\.getOrNull\(", code) and "import androidx.compose.ui.semantics.getOrNull" not in imports:
+                report(path, i, "SemanticsConfiguration.getOrNull is an extension: import androidx.compose.ui.semantics.getOrNull")
     # stringResource inside non-inline lambdas (tests and main)
     for i, l in enumerate(lines, 1):
         if not NON_INLINE.search(l):

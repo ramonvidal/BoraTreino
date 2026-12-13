@@ -17,7 +17,7 @@ import com.boratreino.core.notify.RestTimer
 import com.boratreino.core.notify.RestTimerState
 import com.boratreino.core.settings.HealthSettings
 import com.boratreino.core.settings.TrainingSettings
-import com.boratreino.core.testing.StubBackupRepository
+import com.boratreino.core.testing.StubBackupSettings
 import com.boratreino.core.testing.StubHealthSettings
 import com.boratreino.core.testing.StubTrainingSettings
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +50,7 @@ class SettingsViewModelRestTest {
         override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
         override val finished: SharedFlow<Unit> = MutableSharedFlow()
         val starts = mutableListOf<Int>()
-        override fun start(seconds: Int) {
+        override fun start(seconds: Int, machineId: Long?) {
             starts += seconds
         }
         override fun extend(seconds: Int) = Unit
@@ -69,7 +69,7 @@ class SettingsViewModelRestTest {
         override fun reschedule() = Unit
     }
 
-    private class FakeBackup : StubBackupRepository()
+    private class FakeBackup : StubFullBackup()
 
     private class FakeHealthSettings : StubHealthSettings()
 
@@ -105,6 +105,8 @@ class SettingsViewModelRestTest {
         FakeHealthSettings(),
         FakeHealthAccess(),
         FakeBodySettings(),
+        StubBackupSettings(),
+        StubAutoBackupScheduler(),
         context,
         Clock.systemUTC(),
         timer,
@@ -139,6 +141,8 @@ class SettingsViewModelRestTest {
             FakeHealthSettings(),
             FakeHealthAccess(),
             FakeBodySettings(),
+            StubBackupSettings(),
+            StubAutoBackupScheduler(),
             context,
             Clock.systemUTC(),
         )

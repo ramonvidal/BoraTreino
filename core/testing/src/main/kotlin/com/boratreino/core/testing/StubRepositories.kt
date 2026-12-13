@@ -42,6 +42,11 @@ open class StubProgressRepository : ProgressRepository {
 /** A [BackupRepository] for tests: exports "", every file previews as invalid, [import] changes nothing. */
 open class StubBackupRepository : BackupRepository {
     override suspend fun export(): String = ""
+    override suspend fun exportData(): BackupData = BackupData(
+        machines = emptyList(), plans = emptyList(), routines = emptyList(),
+        items = emptyList(), sessions = emptyList(), sets = emptyList(),
+    )
+    override fun encode(data: BackupData): String = ""
     override fun suggestedFileName(): String = "boratreino-backup.json"
     override fun preview(text: String): BackupPreview = BackupPreview.Invalid("")
     override suspend fun import(data: BackupData) = Unit

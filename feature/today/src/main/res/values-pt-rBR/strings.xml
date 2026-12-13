@@ -5,6 +5,8 @@
     <string name="today_open_settings">Ajustes</string>
     <string name="today_energy_day">Cerca de %1$s kcal hoje</string>
     <string name="today_energy_rest">Dia de descanso: cerca de %1$s kcal</string>
+    <string name="today_protein">Proteína: uns %1$d g</string>
+    <string name="today_energy_with_protein">%1$s · %2$s</string>
     <string name="today_pick_to_start">Escolha um exercício para começar</string>
     <string name="today_setup">Configure em 3 passos</string>
     <string name="today_all_machines">Todos os exercícios</string>

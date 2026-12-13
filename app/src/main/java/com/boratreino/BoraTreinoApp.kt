@@ -3,6 +3,7 @@ package com.boratreino
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.boratreino.core.backup.AutoBackupScheduler
 import com.boratreino.core.health.HealthSync
 import com.boratreino.core.notify.ReminderScheduler
 import com.boratreino.core.notify.createNotificationChannels
@@ -20,6 +21,8 @@ class BoraTreinoApp : Application(), Configuration.Provider {
 
     @Inject lateinit var reminderScheduler: ReminderScheduler
 
+    @Inject lateinit var autoBackupScheduler: AutoBackupScheduler
+
     @Inject lateinit var healthSync: HealthSync
 
     @Inject lateinit var widgetUpdater: NextWorkoutWidgetUpdater
@@ -35,6 +38,8 @@ class BoraTreinoApp : Application(), Configuration.Provider {
         createNotificationChannels(this)
         // Re-arms the next reminder (or cancels it when reminders are off) on every start.
         reminderScheduler.reschedule()
+        // Re-arms the weekly automatic backup (or cancels it when it is off).
+        autoBackupScheduler.reschedule()
         // Sends finished trainings to Health Connect when the user turned that on.
         healthSync.start(applicationScope)
         // Keeps the home-screen widget fresh while the process lives (only draws when one is placed).

@@ -27,6 +27,17 @@ core/notify,notify_reminders_channel_description,,A nudge on your training days,
 core/notify,notify_rest,,Rest,Descanso
 core/notify,notify_rest_over,,Rest over,Descanso acabou
 core/notify,notify_next_set,,Next set,Próxima série
+core/notify,notify_log_set,,Log %1$s,Registrar %1$s
+core/notify,notify_set_logged,,Set logged: %1$s,Série registrada: %1$s
+core/notify,notify_record,,New record: %1$s,Recorde novo: %1$s
+core/notify,notify_undo,,Undo,Desfazer
+core/notify,notify_set_text,,%1$s kg × %2$d,%1$s kg × %2$d
+core/notify,notify_set_text_seconds,,%1$s kg · %2$d s,%1$s kg · %2$d s
+core/notify,notify_set_text_metres,,%1$s kg · %2$d m,%1$s kg · %2$d m
+core/notify,notify_set_seconds,,%1$d s,%1$d s
+core/notify,notify_set_metres,,%1$d m,%1$d m
+core/notify,notify_reps_only,one,%d rep,%d repetição
+core/notify,notify_reps_only,other,%d reps,%d repetições
 core/notify,notify_reminder_next_up,,Gym today? Next up: %1$s,Academia hoje? Próxima: %1$s
 core/notify,notify_reminder_time_to_train,,Gym today? Time to train.,Academia hoje? Bora treinar.
 core/notify,notify_reminder_behind_goal,,"Gym today? %1$d of %2$d this week, train today to stay on your goal.","Academia hoje? %1$d de %2$d na semana, treine hoje pra bater a meta."
@@ -443,6 +454,23 @@ feature/progress,stats_trend_u2_needs_measurements,,Not enough data: needs %1$d 
 feature/progress,stats_trend_u2_needs_sessions,,Not enough data: needs %1$d sessions (you have %2$d),Dados insuficientes: precisa de %1$d treinos (você tem %2$d)
 feature/progress,stats_trend_u2_needs_span,,Not enough data: the entries must cover at least %1$d days,Dados insuficientes: os registros precisam cobrir pelo menos %1$d dias
 feature/progress,stats_measure_smooth,,Smooth,Suavizar
+feature/progress,finding_performance_drop_title,,Performance dropped this week,Desempenho caiu esta semana
+feature/progress,finding_performance_drop_hint,,"Lower in %1$d exercises: %2$s. Sleep, food or too much failure? A lighter week can help.","Caiu em %1$d exercícios: %2$s. Sono, comida ou falha demais? Uma semana mais leve pode ajudar."
+feature/progress,stats_body_comp_title,,Body composition,Composição corporal
+feature/progress,stats_body_comp_fat,,%1$s%% body fat,%1$s%% de gordura
+feature/progress,stats_body_comp_masses,,"Lean mass %1$s kg, fat %2$s kg","Massa magra %1$s kg, gordura %2$s kg"
+feature/progress,stats_body_comp_date,,From your measurements of %1$s,Pelas suas medidas de %1$s
+feature/progress,stats_body_comp_chart,,%1$s: %2$s%% to %3$s%%,%1$s: de %2$s%% a %3$s%%
+feature/progress,stats_body_comp_name,,Body fat,Gordura corporal
+feature/progress,stats_body_comp_no_profile,,Add your height and weight in Settings to estimate body fat.,Coloque sua altura e seu peso em Ajustes pra estimar a gordura corporal.
+feature/progress,stats_body_comp_missing,,"To estimate body fat, log: %1$s.","Pra estimar a gordura, registre: %1$s."
+feature/progress,stats_body_comp_note,,Estimate from tape measurements (US Navy formula); not a medical result.,Estimativa pelas medidas com fita (fórmula da Marinha americana); não é resultado médico.
+feature/progress,stats_protein_target,,Protein: about %1$d g a day (%2$d–%3$d g),Proteína: uns %1$d g por dia (%2$d–%3$d g)
+feature/progress,stats_protein_from_lean,,From lean mass.,Pela massa magra.
+feature/progress,stats_protein_from_weight,,From body weight. Add waist and neck for a better estimate.,Pelo peso do corpo. Registre cintura e pescoço pra uma estimativa melhor.
+feature/progress,stats_measure_unlikely_title,,Save this value?,Salvar esse valor?
+feature/progress,stats_measure_unlikely_with_previous,,Save %1$s for %2$s? Your last was %3$s.,Salvar %1$s em %2$s? A última foi %3$s.
+feature/progress,stats_measure_unlikely_no_previous,,Save %1$s for %2$s?,Salvar %1$s em %2$s?
 feature/progress,stats_proportions_title,,Waist to hip ratio,Razão cintura/quadril
 feature/progress,stats_proportions_note,,"Waist divided by hips, for days with both measurements","Cintura dividida pelo quadril, nos dias com as duas medidas."
 feature/progress,stats_proportions_chart,,%1$s: %2$s to %3$s,%1$s: %2$s a %3$s
@@ -812,6 +840,17 @@ feature/settings,settings_backup_saved,,Backup saved,Backup salvo
 feature/settings,settings_backup_imported,,Backup imported,Backup importado
 feature/settings,settings_backup_invalid,,That file isn't a Bora pro Treino backup,Esse arquivo não é um backup do Bora pro Treino!
 feature/settings,settings_backup_too_new,,That backup is from a newer version of the app,Esse backup é de uma versão mais nova do app
+feature/settings,settings_auto_backup_title,,Automatic backup,Backup automático
+feature/settings,settings_auto_backup_switch,,Back up every week,Fazer backup toda semana
+feature/settings,settings_auto_backup_hint,,"Saves a backup file to a folder you pick, once a week, and keeps the last four.","Salva um arquivo de backup numa pasta que você escolher, uma vez por semana, e guarda os últimos quatro."
+feature/settings,settings_auto_backup_folder,,Folder: %1$s,Pasta: %1$s
+feature/settings,settings_auto_backup_last,,Last: %1$s,Último: %1$s
+feature/settings,settings_auto_backup_never,,Not yet,Ainda não
+feature/settings,settings_auto_backup_failed,,Couldn't write to the folder. Pick it again.,Não deu pra gravar na pasta. Escolha ela de novo.
+feature/settings,settings_auto_backup_pick,,Pick the folder again,Escolher a pasta de novo
+feature/settings,settings_auto_backup_now,,Back up now,Fazer backup agora
+feature/settings,settings_weight_confirm_message,,Save %1$s kg? Your last weight was %2$s kg.,Salvar %1$s kg? Seu último peso foi %2$s kg.
+feature/settings,settings_weight_confirm_message_first,,Save %1$s kg?,Salvar %1$s kg?
 feature/settings,settings_import_title,,Import backup,Importar backup
 feature/settings,settings_import_message,,Replace everything on this phone with this backup? %1$s.,Trocar tudo neste celular por este backup? %1$s.
 feature/settings,settings_import_message_dates,,Replace everything on this phone with this backup? %1$s (%2$s).,Trocar tudo neste celular por este backup? %1$s (%2$s).
@@ -874,6 +913,8 @@ feature/today,today_app_name,,Bora pro Treino!,Bora pro Treino!
 feature/today,today_open_settings,,Settings,Ajustes
 feature/today,today_energy_day,,About %1$s kcal today,Cerca de %1$s kcal hoje
 feature/today,today_energy_rest,,Rest day: about %1$s kcal,Dia de descanso: cerca de %1$s kcal
+feature/today,today_protein,,Protein: about %1$d g,Proteína: uns %1$d g
+feature/today,today_energy_with_protein,,%1$s · %2$s,%1$s · %2$s
 feature/today,today_pick_to_start,,Pick an exercise to start,Escolha um exercício para começar
 feature/today,today_setup,,Set up in 3 steps,Configure em 3 passos
 feature/today,today_all_machines,,All exercises,Todos os exercícios

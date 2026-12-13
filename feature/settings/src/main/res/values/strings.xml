@@ -65,6 +65,17 @@
     <string name="settings_backup_imported">Backup imported</string>
     <string name="settings_backup_invalid">That file isn\'t a Bora pro Treino backup</string>
     <string name="settings_backup_too_new">That backup is from a newer version of the app</string>
+    <string name="settings_auto_backup_title">Automatic backup</string>
+    <string name="settings_auto_backup_switch">Back up every week</string>
+    <string name="settings_auto_backup_hint">Saves a backup file to a folder you pick, once a week, and keeps the last four.</string>
+    <string name="settings_auto_backup_folder">Folder: %1$s</string>
+    <string name="settings_auto_backup_last">Last: %1$s</string>
+    <string name="settings_auto_backup_never">Not yet</string>
+    <string name="settings_auto_backup_failed">Couldn\'t write to the folder. Pick it again.</string>
+    <string name="settings_auto_backup_pick">Pick the folder again</string>
+    <string name="settings_auto_backup_now">Back up now</string>
+    <string name="settings_weight_confirm_message">Save %1$s kg? Your last weight was %2$s kg.</string>
+    <string name="settings_weight_confirm_message_first">Save %1$s kg?</string>
     <string name="settings_import_title">Import backup</string>
     <string name="settings_import_message">Replace everything on this phone with this backup? %1$s.</string>
     <string name="settings_import_message_dates">Replace everything on this phone with this backup? %1$s (%2$s).</string>

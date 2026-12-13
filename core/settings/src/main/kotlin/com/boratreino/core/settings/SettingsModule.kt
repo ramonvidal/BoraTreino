@@ -36,4 +36,9 @@ internal object SettingsModule {
     @Singleton
     fun provideBodySettings(dataStore: DataStore<Preferences>): BodySettings =
         DataStoreBodySettings(dataStore)
+
+    @Provides
+    @Singleton
+    fun provideBackupSettings(dataStore: DataStore<Preferences>): BackupSettings =
+        DataStoreBackupSettings(dataStore)
 }

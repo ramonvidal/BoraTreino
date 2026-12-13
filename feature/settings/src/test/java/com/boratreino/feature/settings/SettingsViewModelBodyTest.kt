@@ -18,7 +18,7 @@ import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.notify.ReminderScheduler
 import com.boratreino.core.settings.HealthSettings
 import com.boratreino.core.settings.TrainingSettings
-import com.boratreino.core.testing.StubBackupRepository
+import com.boratreino.core.testing.StubBackupSettings
 import com.boratreino.core.testing.StubHealthSettings
 import com.boratreino.core.testing.StubTrainingSettings
 import java.time.Clock
@@ -58,7 +58,7 @@ class SettingsViewModelBodyTest {
         override fun reschedule() = Unit
     }
 
-    private class QuietBackup : StubBackupRepository() {
+    private class QuietBackup : StubFullBackup() {
         override fun suggestedFileName(): String = "backup.json"
     }
 
@@ -97,7 +97,7 @@ class SettingsViewModelBodyTest {
     private fun TestScope.start() {
         viewModel = SettingsViewModel(
             QuietSettings(), QuietBackup(), QuietScheduler(), QuietHealth(), QuietAccess(),
-            fake, RuntimeEnvironment.getApplication(), clock,
+            fake, StubBackupSettings(), StubAutoBackupScheduler(), RuntimeEnvironment.getApplication(), clock,
         )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()

@@ -5,12 +5,14 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boratreino.core.backup.AutoBackupScheduler
+import com.boratreino.core.backup.FullBackup
 import com.boratreino.core.data.BackupPreview
-import com.boratreino.core.data.BackupRepository
 import com.boratreino.core.model.BackupData
 import com.boratreino.core.model.BackupSummary
 import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.EnergyRules
+import com.boratreino.core.model.MeasurementSanityRules
 import com.boratreino.core.model.Sex
 import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.model.ReminderSettings
@@ -23,6 +25,7 @@ import com.boratreino.core.notify.ReminderScheduler
 import com.boratreino.core.notify.RestTimer
 import com.boratreino.core.notify.RestTimerState
 import com.boratreino.core.settings.AppLanguage
+import com.boratreino.core.settings.BackupSettings
 import com.boratreino.core.settings.BodySettings
 import com.boratreino.core.settings.HealthSettings
 import com.boratreino.core.settings.TrainingSettings
@@ -30,6 +33,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.Intent
 import java.time.Clock
+import java.time.Instant
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -45,6 +49,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -73,6 +79,9 @@ internal data class SettingsUiState(
     val language: AppLanguage = AppLanguage.ENGLISH,
     val health: HealthCardState = HealthCardState.Hidden,
     val body: BodyCardState = BodyCardState(),
+    val autoBackup: AutoBackupCardState = AutoBackupCardState(),
+    /** A body weight that looks unlikely, waiting for the owner's OK (null = closed). */
+    val weightConfirm: WeightConfirm? = null,
 ) {
     val showNotificationsSection: Boolean
         get() = (reminders.enabled || restTimer.enabled) && !notificationsGranted
@@ -81,6 +90,17 @@ internal data class SettingsUiState(
     val showRestAlarmWarning: Boolean
         get() = restTimer.enabled && (!exactAlarmsAllowed || backgroundRestricted)
 }
+
+/** What the automatic backup card shows. [lastBackup] is the day of the last one, null when there was none. */
+internal data class AutoBackupCardState(
+    val enabled: Boolean = false,
+    val folderName: String? = null,
+    val lastBackup: LocalDate? = null,
+    val failed: Boolean = false,
+)
+
+/** A weight of [kg] that [MeasurementSanityRules.isUnlikelyWeight] flagged; [previousKg] is the newest one before it, null when there is none. */
+internal data class WeightConfirm(val kg: Double, val previousKg: Double?)
 
 /** What the Health Connect card shows. */
 internal sealed interface HealthCardState {
@@ -122,6 +142,8 @@ private data class Overlay(
     val bodyDraft: BodyDraft? = null,
     val bodyDialog: BodyField? = null,
     val bodyDialogError: Boolean = false,
+    /** The weight waiting for the OK, with the draft that goes with it. */
+    val weightPending: Pair<WeightConfirm, BodyDraft>? = null,
 )
 
 /** The body flows, merged so the main combine stays at five. */
@@ -134,11 +156,13 @@ private data class BodyStored(
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: TrainingSettings,
-    private val backup: BackupRepository,
+    private val backup: FullBackup,
     private val reminderScheduler: ReminderScheduler,
     private val healthSettings: HealthSettings,
     private val healthAccess: HealthConnectAccess,
     private val bodySettings: BodySettings,
+    private val backupSettings: BackupSettings,
+    private val autoBackup: AutoBackupScheduler,
     @ApplicationContext private val context: Context,
     private val clock: Clock,
     private val restTimer: RestTimer = NoRestTimer,
@@ -175,8 +199,9 @@ class SettingsViewModel @Inject constructor(
         ) { health: Boolean, warmup: Boolean, body: BodyStored ->
             Triple(health, warmup, body)
         },
-        overlay,
-    ) { goal, reminders, restTimer, toggles, overlay ->
+        combine(overlay, autoBackupCard()) { overlay: Overlay, card: AutoBackupCardState -> overlay to card },
+    ) { goal, reminders, restTimer, toggles, overlayAndCard ->
+        val (overlay, autoBackupCard) = overlayAndCard
         val (healthEnabled, warmupCalculator, bodyStored) = toggles
         SettingsUiState(
             loaded = true,
@@ -193,8 +218,25 @@ class SettingsViewModel @Inject constructor(
             language = overlay.language,
             health = healthCardState(overlay.healthAvailability, healthEnabled, overlay.healthDenied),
             body = bodyCardState(bodyStored, overlay, LocalDate.now(clock)),
+            autoBackup = autoBackupCard,
+            weightConfirm = overlay.weightPending?.first,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    /** Read off the main thread: the folder name comes from the document provider. */
+    private fun autoBackupCard(): Flow<AutoBackupCardState> = combine(
+        backupSettings.autoBackupEnabled,
+        backupSettings.autoBackupFolderUri,
+        backupSettings.lastAutoBackup,
+        backupSettings.lastAutoBackupFailed,
+    ) { enabled: Boolean, folder: String?, last: Instant?, failed: Boolean ->
+        AutoBackupCardState(
+            enabled = enabled,
+            folderName = folder?.let { autoBackup.folderName(it) },
+            lastBackup = last?.atZone(clock.zone)?.toLocalDate(),
+            failed = failed,
+        )
+    }.flowOn(Dispatchers.IO)
 
     private fun bodyCardState(stored: BodyStored, overlay: Overlay, today: LocalDate): BodyCardState {
         val draft = overlay.bodyDraft ?: BodyDraft.from(stored.profile)
@@ -236,17 +278,46 @@ class SettingsViewModel @Inject constructor(
             overlay.update { it.copy(bodyDialogError = true) }
             return
         }
-        overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
         if (field == BodyField.LOG_WEIGHT) {
-            val kg = draft.weightKg ?: return
-            save {
-                bodySettings.addWeight(today, kg)
-                // addWeight only touches an existing profile; this one may just have become complete.
-                draft.toProfile()?.let { bodySettings.setProfile(it) }
+            val kg = draft.weightKg
+            if (kg == null) {
+                overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
+                return
             }
+            // The newest weight on another day: today's entry is the one being replaced.
+            val previous = state.value.body.weights.firstOrNull { it.date != today }?.kg
+            if (MeasurementSanityRules.isUnlikelyWeight(kg, previous)) {
+                // Asks first; the draft is kept out of the card until the owner says yes.
+                overlay.update {
+                    it.copy(
+                        bodyDialog = null,
+                        bodyDialogError = false,
+                        weightPending = WeightConfirm(kg, previous) to draft,
+                    )
+                }
+                return
+            }
+            overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
+            saveWeight(today, kg, draft)
         } else {
+            overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
             saveProfile(draft)
         }
+    }
+
+    /** The owner confirmed the unlikely weight. */
+    fun confirmUnlikelyWeight() {
+        val (confirm, draft) = overlay.value.weightPending ?: return
+        overlay.update { it.copy(weightPending = null, bodyDraft = draft) }
+        saveWeight(LocalDate.now(clock), confirm.kg, draft)
+    }
+
+    fun dismissUnlikelyWeight() = overlay.update { it.copy(weightPending = null) }
+
+    private fun saveWeight(date: LocalDate, kg: Double, draft: BodyDraft) = save {
+        bodySettings.addWeight(date, kg)
+        // addWeight only touches an existing profile; this one may just have become complete.
+        draft.toProfile()?.let { bodySettings.setProfile(it) }
     }
 
     private fun changeDraft(draft: BodyDraft) {
@@ -296,6 +367,24 @@ class SettingsViewModel @Inject constructor(
         overlay.update { it.copy(healthDenied = false) }
         save { healthSettings.setEnabled(false) }
     }
+
+    /** The owner picked the backup folder and the system granted it: take it for good and turn the backup on. */
+    fun enableAutoBackup(resolver: ContentResolver, folder: Uri) {
+        try {
+            resolver.takePersistableUriPermission(
+                folder,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (e: Exception) {
+            eventChannel.trySend(SettingsEvent.Failed)
+            return
+        }
+        autoBackup.enable(folder.toString())
+    }
+
+    fun disableAutoBackup() = autoBackup.disable()
+
+    fun backUpNow() = autoBackup.runNow()
 
     fun suggestedFileName(): String = backup.suggestedFileName()
 
@@ -440,7 +529,7 @@ private const val RECENT_WEIGHTS = 5
 private object NoRestTimer : RestTimer {
     override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
     override val finished: SharedFlow<Unit> = MutableSharedFlow()
-    override fun start(seconds: Int) = Unit
+    override fun start(seconds: Int, machineId: Long?) = Unit
     override fun extend(seconds: Int) = Unit
     override fun skip() = Unit
 }

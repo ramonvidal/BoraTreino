@@ -14,6 +14,7 @@ class ModuleRulesTest {
         ":core:settings" to setOf(":core:model"),
         ":core:notify" to setOf(":core:model", ":core:data", ":core:settings"),
         ":core:health" to setOf(":core:model", ":core:data", ":core:settings"),
+        ":core:backup" to setOf(":core:model", ":core:data", ":core:settings"),
         ":core:ui" to setOf(":core:model"),
         ":core:update" to setOf(":core:model"),
         ":core:testing" to setOf(":core:model", ":core:data", ":core:settings"),

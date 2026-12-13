@@ -116,6 +116,12 @@ internal data class SettingsActions(
     val onOpenBatterySettings: () -> Unit = {},
     val onAllowExactAlarms: () -> Unit = {},
     val onOpenAppSettings: () -> Unit = {},
+    /** The switch: on asks for a folder first, off stops the backup. */
+    val onAutoBackupChange: (Boolean) -> Unit = {},
+    val onAutoBackupPickFolder: () -> Unit = {},
+    val onAutoBackupNow: () -> Unit = {},
+    val onConfirmWeight: () -> Unit = {},
+    val onDismissWeight: () -> Unit = {},
 )
 
 @Composable
@@ -159,6 +165,9 @@ internal fun SettingsScreen(
     val openDocument = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) viewModel.readBackup(resolver, uri) }
+    val pickBackupFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri -> if (uri != null) viewModel.enableAutoBackup(resolver, uri) }
     val requestPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { viewModel.setNotificationsGranted(NotificationPermission.isGranted(context)) }
@@ -209,6 +218,13 @@ internal fun SettingsScreen(
             onConfirmImport = viewModel::confirmImport,
             onDismissImport = viewModel::dismissImport,
             onChooseLanguage = viewModel::chooseLanguage,
+            onAutoBackupChange = { on ->
+                if (on) pickBackupFolder.launch(null) else viewModel.disableAutoBackup()
+            },
+            onAutoBackupPickFolder = { pickBackupFolder.launch(null) },
+            onAutoBackupNow = viewModel::backUpNow,
+            onConfirmWeight = viewModel::confirmUnlikelyWeight,
+            onDismissWeight = viewModel::dismissUnlikelyWeight,
             onHealthChange = { on ->
                 if (on) healthPermission.launch(viewModel.healthPermissions) else viewModel.turnHealthOff()
             },
@@ -322,6 +338,7 @@ internal fun SettingsContent(
                     SettingsPage.BODY -> item { BodySection(state.body, actions) }
                     SettingsPage.DATA -> {
                         item { BackupSection(actions) }
+                        item { AutoBackupSection(state.autoBackup, actions) }
                         if (state.health != HealthCardState.Hidden) item { HealthSection(state.health, actions) }
                     }
                     SettingsPage.APP -> {
@@ -337,6 +354,7 @@ internal fun SettingsContent(
     if (state.timePickerOpen) TimeDialog(state, actions)
     if (state.body.dialog != null) BodyDialog(state.body, state.body.dialog, actions)
     if (state.importConfirm != null) ImportDialog(state.importConfirm, actions)
+    if (state.weightConfirm != null) WeightConfirmDialog(state.weightConfirm, actions)
 }
 
 private fun SettingsPage.titleRes(): Int = when (this) {
@@ -636,6 +654,68 @@ private fun BackupSection(actions: SettingsActions) {
             style = BoraButtonStyle.Tonal,
         )
     }
+}
+
+@Composable
+private fun AutoBackupSection(card: AutoBackupCardState, actions: SettingsActions) {
+    SectionCard(stringResource(R.string.settings_auto_backup_title)) {
+        SwitchRow(stringResource(R.string.settings_auto_backup_switch), card.enabled, actions.onAutoBackupChange)
+        if (card.enabled) {
+            card.folderName?.let { Hint(stringResource(R.string.settings_auto_backup_folder, it)) }
+            val last = card.lastBackup
+            Hint(
+                if (last == null) {
+                    stringResource(R.string.settings_auto_backup_never)
+                } else {
+                    stringResource(R.string.settings_auto_backup_last, last.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)))
+                },
+            )
+            if (card.failed) {
+                Text(
+                    stringResource(R.string.settings_auto_backup_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                BoraButton(
+                    text = stringResource(R.string.settings_auto_backup_pick),
+                    onClick = actions.onAutoBackupPickFolder,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            BoraButton(
+                text = stringResource(R.string.settings_auto_backup_now),
+                onClick = actions.onAutoBackupNow,
+                modifier = Modifier.fillMaxWidth(),
+                style = BoraButtonStyle.Tonal,
+            )
+        } else {
+            Hint(stringResource(R.string.settings_auto_backup_hint))
+        }
+    }
+}
+
+@Composable
+private fun WeightConfirmDialog(confirm: WeightConfirm, actions: SettingsActions) {
+    val previous = confirm.previousKg
+    val message = if (previous == null) {
+        stringResource(R.string.settings_weight_confirm_message_first, confirm.kg.plain())
+    } else {
+        stringResource(R.string.settings_weight_confirm_message, confirm.kg.plain(), previous.plain())
+    }
+    AlertDialog(
+        onDismissRequest = actions.onDismissWeight,
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = actions.onConfirmWeight, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(CoreUiR.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = actions.onDismissWeight, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stringResource(CoreUiR.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable

@@ -26,6 +26,7 @@ in the way and what you propose, before writing the code.
 | `:core:data` | Repositories over the database, backup export / import | `:core:model`, `:core:database` |
 | `:core:settings` | This phone's choices (DataStore) | `:core:model` |
 | `:core:notify` | Rest timer notification, training-day reminders | `:core:model`, `:core:data`, `:core:settings` |
+| `:core:backup` | Full backup (database plus body settings) and the weekly automatic backup to a folder the owner picks | `:core:model`, `:core:data`, `:core:settings` |
 | `:core:ui` | Theme, shared composables, strings used by more than one feature, icons | `:core:model` |
 | `:core:update` | Updating the app itself from the GitHub release page | `:core:model` |
 | `:core:testing` | Shared test fakes; tests only (`testImplementation`, never main code): `Stub...` repositories and settings, `answering<T>()`, `TestClock` | `:core:model`, `:core:data`, `:core:settings` |

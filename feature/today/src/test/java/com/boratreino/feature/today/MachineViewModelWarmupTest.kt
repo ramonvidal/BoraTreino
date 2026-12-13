@@ -106,7 +106,7 @@ class MachineViewModelWarmupTest {
         val started = mutableListOf<Int>()
         override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
         override val finished: SharedFlow<Unit> = MutableSharedFlow()
-        override fun start(seconds: Int) {
+        override fun start(seconds: Int, machineId: Long?) {
             started += seconds
         }
         override fun extend(seconds: Int) = Unit

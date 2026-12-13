@@ -10,8 +10,21 @@
     <string name="notify_rest">Descanso</string>
     <string name="notify_rest_over">Descanso acabou</string>
     <string name="notify_next_set">Próxima série</string>
+    <string name="notify_log_set">Registrar %1$s</string>
+    <string name="notify_set_logged">Série registrada: %1$s</string>
+    <string name="notify_record">Recorde novo: %1$s</string>
+    <string name="notify_undo">Desfazer</string>
+    <string name="notify_set_text">%1$s kg × %2$d</string>
+    <string name="notify_set_text_seconds">%1$s kg · %2$d s</string>
+    <string name="notify_set_text_metres">%1$s kg · %2$d m</string>
+    <string name="notify_set_seconds">%1$d s</string>
+    <string name="notify_set_metres">%1$d m</string>
     <string name="notify_reminder_next_up">Academia hoje? Próxima: %1$s</string>
     <string name="notify_reminder_time_to_train">Academia hoje? Bora treinar.</string>
     <string name="notify_reminder_behind_goal">Academia hoje? %1$d de %2$d na semana, treine hoje pra bater a meta.</string>
     <string name="notify_reminder_next_routine">Próxima: %1$s</string>
+    <plurals name="notify_reps_only">
+        <item quantity="one">%d repetição</item>
+        <item quantity="other">%d repetições</item>
+    </plurals>
 </resources>

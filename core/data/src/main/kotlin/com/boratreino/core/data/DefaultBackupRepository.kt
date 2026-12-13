@@ -15,7 +15,11 @@ internal class DefaultBackupRepository @Inject constructor(
     private val clock: Clock,
     private val training: DefaultTrainingRepository,
 ) : BackupRepository {
-    override suspend fun export(): String = BackupCodec.encode(store.exportAll(), clock.instant())
+    override suspend fun export(): String = encode(exportData())
+
+    override suspend fun exportData(): BackupData = store.exportAll()
+
+    override fun encode(data: BackupData): String = BackupCodec.encode(data, clock.instant())
 
     override fun suggestedFileName(): String = "boratreino-backup-${LocalDate.now(clock)}.json"
 

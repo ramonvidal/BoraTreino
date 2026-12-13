@@ -4,9 +4,11 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.boratreino.core.data.TrainingRepository
 import com.boratreino.core.model.RestTimerRules
 import com.boratreino.core.settings.TrainingSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,11 +35,17 @@ internal class DefaultRestTimer internal constructor(
     private val clock: Clock,
     private val scope: CoroutineScope,
     private val settings: TrainingSettings? = null,
+    /** Reads the machine's log for the "Log ..." notification action; null = no action. */
+    private val training: TrainingRepository? = null,
 ) : RestTimer {
 
     @Inject
-    constructor(@ApplicationContext context: Context, clock: Clock, settings: TrainingSettings) :
-        this(context, clock, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), settings)
+    constructor(
+        @ApplicationContext context: Context,
+        clock: Clock,
+        settings: TrainingSettings,
+        training: TrainingRepository,
+    ) : this(context, clock, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate), settings, training)
 
     private val _state = MutableStateFlow(RestTimerState())
     override val state: StateFlow<RestTimerState> = _state.asStateFlow()
@@ -47,11 +55,15 @@ internal class DefaultRestTimer internal constructor(
 
     private var job: Job? = null
 
+    /** The set the notification action just logged, shown in the ongoing notification until the rest ends or is replaced. */
+    private var note: RestNote? = null
+
     @Synchronized
-    override fun start(seconds: Int) {
+    override fun start(seconds: Int, machineId: Long?) {
         val clamped = seconds.coerceIn(RestTimerRules.MIN_SECONDS, RestTimerRules.MAX_SECONDS)
         Notifications.cancel(context, Notifications.REST_OVER_ID)
-        run(clock.instant().plusSeconds(clamped.toLong()), clamped)
+        note = PendingRestNote.take()?.takeIf { it.machineId == machineId }
+        run(clock.instant().plusSeconds(clamped.toLong()), clamped, machineId)
     }
 
     @Synchronized
@@ -61,24 +73,26 @@ internal class DefaultRestTimer internal constructor(
         val longest = clock.instant().plusSeconds(RestTimerRules.MAX_SECONDS.toLong())
         val newEnd = if (extended.isAfter(longest)) longest else extended
         val added = (newEnd.epochSecond - endsAt.epochSecond).toInt().coerceAtLeast(0)
-        run(newEnd, _state.value.durationSeconds + added)
+        run(newEnd, _state.value.durationSeconds + added, _state.value.machineId)
     }
 
     @Synchronized
     override fun skip() {
         job?.cancel()
         job = null
+        note = null
         _state.value = RestTimerState()
         cancelAlarm()
         Notifications.cancel(context, Notifications.REST_ONGOING_ID)
         Notifications.cancel(context, Notifications.REST_OVER_ID)
     }
 
-    private fun run(endsAt: Instant, durationSeconds: Int) {
+    private fun run(endsAt: Instant, durationSeconds: Int, machineId: Long?) {
         job?.cancel()
-        _state.value = RestTimerState(endsAt, durationSeconds)
-        Notifications.postRestOngoing(context, endsAt)
-        setAlarm(endsAt)
+        _state.value = RestTimerState(endsAt, durationSeconds, machineId)
+        Notifications.postRestOngoing(context, endsAt, machineId, note = note)
+        if (note == null) addLogAction(machineId, endsAt) { label -> Notifications.postRestOngoing(context, endsAt, machineId, label) }
+        setAlarm(endsAt, machineId)
         val wait = (endsAt.toEpochMilli() - clock.millis()).coerceAtLeast(0L)
         job = scope.launch {
             // delay() only counts time the device is awake, so one long delay would fire late after the screen
@@ -99,9 +113,12 @@ internal class DefaultRestTimer internal constructor(
         // A newer start/extend replaced this run while the coroutine was waking up.
         if (_state.value.endsAt != endsAt) return
         job = null
+        val machineId = _state.value.machineId
+        note = null
         _state.value = RestTimerState()
         cancelAlarm()
-        Notifications.postRestOver(context)
+        Notifications.postRestOver(context, machineId)
+        addLogAction(machineId, null) { label -> Notifications.postRestOver(context, machineId, label) }
         _finished.tryEmit(Unit)
         // The alarm may have fired first (screen off): then it already buzzed and beeped for this rest.
         val first = RestSignal.claim(endsAt.toEpochMilli())
@@ -116,10 +133,37 @@ internal class DefaultRestTimer internal constructor(
         }
     }
 
-    private fun alarmIntent(endsAtMillis: Long): PendingIntent = PendingIntent.getBroadcast(
+    /**
+     * Reads the log off the main path, then lets [post] repost the notification with the "Log ..." action. The first
+     * [runningUntil] is the end of the rest the notification is for (null = the rest is over and none runs). The first
+     * post is already up without it, so a slow read never delays the countdown. A failure leaves the plain notification.
+     */
+    private fun addLogAction(machineId: Long?, runningUntil: Instant?, post: (String) -> Unit) {
+        val repository = training
+        if (machineId == null || repository == null) return
+        scope.launch {
+            val label = try {
+                RestLogAction.label(context, repository, machineId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (label == null) return@launch
+            // Only while the rest it was read for is still the current state (a newer rest posts its own).
+            synchronized(this@DefaultRestTimer) {
+                val current = _state.value.endsAt
+                if (current == runningUntil) post(label)
+            }
+        }
+    }
+
+    private fun alarmIntent(endsAtMillis: Long, machineId: Long?): PendingIntent = PendingIntent.getBroadcast(
         context,
         ALARM_REQUEST,
-        alarmBroadcast().putExtra(RestAlarmReceiver.EXTRA_ENDS_AT, endsAtMillis),
+        alarmBroadcast().putExtra(RestAlarmReceiver.EXTRA_ENDS_AT, endsAtMillis).apply {
+            if (machineId != null) putExtra(RestAlarmReceiver.EXTRA_MACHINE_ID, machineId)
+        },
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -130,11 +174,11 @@ internal class DefaultRestTimer internal constructor(
      * An alarm-clock alarm: exact, it wakes the phone even in Doze and needs the exact alarm permission (RestAlarmAccess), else an inexact alarm is set. An inexact
      * alarm (setAndAllowWhileIdle) can be held back for minutes with the screen off, which made the rest end late.
      */
-    private fun setAlarm(endsAt: Instant) {
+    private fun setAlarm(endsAt: Instant, machineId: Long?) {
         try {
             val alarms = context.getSystemService(AlarmManager::class.java) ?: return
             val info = AlarmManager.AlarmClockInfo(endsAt.toEpochMilli(), Notifications.openAppIntent(context))
-            val operation = alarmIntent(endsAt.toEpochMilli())
+            val operation = alarmIntent(endsAt.toEpochMilli(), machineId)
             if (RestAlarmAccess.exactAlarmsAllowed(context)) {
                 alarms.setAlarmClock(info, operation)
             } else {

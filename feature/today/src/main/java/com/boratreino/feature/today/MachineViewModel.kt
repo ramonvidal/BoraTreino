@@ -417,7 +417,7 @@ class MachineViewModel @Inject constructor(
         if (machine == null) return
         try {
             val rest = settings.restTimer.first()
-            if (rest.enabled) restTimer.start(RestTimerRules.durationFor(machine, rest.defaultSeconds))
+            if (rest.enabled) restTimer.start(RestTimerRules.durationFor(machine, rest.defaultSeconds), machineId)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

@@ -11,6 +11,10 @@
         <receiver
             android:name=".RestAlarmReceiver"
             android:exported="false" />
+        <!-- The "Log ..." and "Undo" buttons of the rest notifications. -->
+        <receiver
+            android:name=".RestActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

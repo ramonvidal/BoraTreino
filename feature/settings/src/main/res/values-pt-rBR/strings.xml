@@ -54,6 +54,17 @@
     <string name="settings_backup_imported">Backup importado</string>
     <string name="settings_backup_invalid">Esse arquivo não é um backup do Bora pro Treino!</string>
     <string name="settings_backup_too_new">Esse backup é de uma versão mais nova do app</string>
+    <string name="settings_auto_backup_title">Backup automático</string>
+    <string name="settings_auto_backup_switch">Fazer backup toda semana</string>
+    <string name="settings_auto_backup_hint">Salva um arquivo de backup numa pasta que você escolher, uma vez por semana, e guarda os últimos quatro.</string>
+    <string name="settings_auto_backup_folder">Pasta: %1$s</string>
+    <string name="settings_auto_backup_last">Último: %1$s</string>
+    <string name="settings_auto_backup_never">Ainda não</string>
+    <string name="settings_auto_backup_failed">Não deu pra gravar na pasta. Escolha ela de novo.</string>
+    <string name="settings_auto_backup_pick">Escolher a pasta de novo</string>
+    <string name="settings_auto_backup_now">Fazer backup agora</string>
+    <string name="settings_weight_confirm_message">Salvar %1$s kg? Seu último peso foi %2$s kg.</string>
+    <string name="settings_weight_confirm_message_first">Salvar %1$s kg?</string>
     <string name="settings_import_title">Importar backup</string>
     <string name="settings_import_message">Trocar tudo neste celular por este backup? %1$s.</string>
     <string name="settings_import_message_dates">Trocar tudo neste celular por este backup? %1$s (%2$s).</string>

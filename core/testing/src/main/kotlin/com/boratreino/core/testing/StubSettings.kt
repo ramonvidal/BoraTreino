@@ -4,11 +4,13 @@ import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.ReminderSettings
 import com.boratreino.core.model.RestTimerSettings
 import com.boratreino.core.model.WeightEntry
+import com.boratreino.core.settings.BackupSettings
 import com.boratreino.core.settings.BodySettings
 import com.boratreino.core.settings.HealthSettings
 import com.boratreino.core.settings.TrainingSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -57,4 +59,20 @@ open class StubBodySettings(
     override suspend fun addWeight(date: LocalDate, kg: Double) = Unit
     override val showEnergyEstimate: Flow<Boolean> = MutableStateFlow(showEnergyEstimate)
     override suspend fun setShowEnergyEstimate(show: Boolean) = Unit
+}
+
+/** [BackupSettings] for tests, fixed at the given values (automatic backup off, never run); the setters change nothing. */
+open class StubBackupSettings(
+    enabled: Boolean = false,
+    folderUri: String? = null,
+    lastBackup: Instant? = null,
+    lastFailed: Boolean = false,
+) : BackupSettings {
+    override val autoBackupEnabled: Flow<Boolean> = MutableStateFlow(enabled)
+    override val autoBackupFolderUri: Flow<String?> = MutableStateFlow(folderUri)
+    override val lastAutoBackup: Flow<Instant?> = MutableStateFlow(lastBackup)
+    override val lastAutoBackupFailed: Flow<Boolean> = MutableStateFlow(lastFailed)
+    override suspend fun setAutoBackup(enabled: Boolean, folderUri: String?) = Unit
+    override suspend fun setLastAutoBackup(at: Instant) = Unit
+    override suspend fun setLastAutoBackupFailed(failed: Boolean) = Unit
 }

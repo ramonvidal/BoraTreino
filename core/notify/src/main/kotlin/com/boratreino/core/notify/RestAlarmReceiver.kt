@@ -3,11 +3,13 @@ package com.boratreino.core.notify
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.boratreino.core.data.TrainingRepository
 import com.boratreino.core.settings.TrainingSettings
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +28,8 @@ internal class RestAlarmReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     internal interface SettingsEntryPoint {
         fun trainingSettings(): TrainingSettings
+
+        fun trainingRepository(): TrainingRepository
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -36,7 +40,8 @@ internal class RestAlarmReceiver : BroadcastReceiver() {
         // Keep the broadcast open first: finishing it lets the system freeze the process, which cut the beep.
         // goAsync() is null when onReceive is called outside a real broadcast dispatch (tests), hence the null-safe calls.
         val pending: PendingResult? = goAsync()
-        Notifications.postRestOver(context)
+        val machineId = if (intent.hasExtra(EXTRA_MACHINE_ID)) intent.getLongExtra(EXTRA_MACHINE_ID, 0L) else null
+        Notifications.postRestOver(context, machineId)
         // One signal per rest: if the in-process timer already ended this rest, it buzzed and beeped.
         if (!RestSignal.claim(endsAt)) {
             pending?.finish()
@@ -48,8 +53,9 @@ internal class RestAlarmReceiver : BroadcastReceiver() {
             try {
                 // Well under the ~10 s limit of a broadcast.
                 withTimeoutOrNull(WAIT_LIMIT_MS) {
-                    val settings = EntryPointAccessors.fromApplication(app, SettingsEntryPoint::class.java).trainingSettings()
-                    if (settings.restTimer.first().beep) RestBeep.playAndWait()
+                    val entry = EntryPointAccessors.fromApplication(app, SettingsEntryPoint::class.java)
+                    if (machineId != null) addLogAction(app, entry, machineId)
+                    if (entry.trainingSettings().restTimer.first().beep) RestBeep.playAndWait()
                 }
             } catch (e: Exception) {
                 // Settings unreadable: no beep.
@@ -59,9 +65,22 @@ internal class RestAlarmReceiver : BroadcastReceiver() {
         }
     }
 
+    /** Reposts "Rest over" with the "Log ..." action (alert-once, so silent). A failure keeps the plain notification. */
+    private suspend fun addLogAction(context: Context, entry: SettingsEntryPoint, machineId: Long) {
+        try {
+            val label = RestLogAction.label(context, entry.trainingRepository(), machineId) ?: return
+            Notifications.postRestOver(context, machineId, label)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // No action; the plain notification stays.
+        }
+    }
+
     companion object {
         const val ACTION_REST_OVER = "com.boratreino.core.notify.REST_OVER"
         const val EXTRA_ENDS_AT = "ends_at_millis"
+        const val EXTRA_MACHINE_ID = "machine_id"
         private const val WAIT_LIMIT_MS = 5_000L
     }
 }

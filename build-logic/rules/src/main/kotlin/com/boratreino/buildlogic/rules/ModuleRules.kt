@@ -29,6 +29,8 @@ object ModuleRules {
         ":core:notify" to setOf(":core:model", ":core:data", ":core:settings"),
         // Writing finished trainings to Health Connect (optional, write-only).
         ":core:health" to setOf(":core:model", ":core:data", ":core:settings"),
+        // Automatic and full backups: database plus body settings.
+        ":core:backup" to setOf(":core:model", ":core:data", ":core:settings"),
         // Theme, shared composables, strings used by more than one feature, icons.
         ":core:ui" to setOf(":core:model"),
         // Updating the app itself from the GitHub release page.
