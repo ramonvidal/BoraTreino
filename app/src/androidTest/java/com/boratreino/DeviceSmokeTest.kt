@@ -2,6 +2,7 @@ package com.boratreino
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
@@ -12,7 +13,11 @@ import org.junit.After
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import java.io.ByteArrayOutputStream
 
 /**
  * Smoke tests against the real installed app (no Hilt test setup, no fakes), driven with UiAutomator.
@@ -24,6 +29,26 @@ class DeviceSmokeTest {
     private val context: Context = instrumentation.targetContext
     private val pkg = context.packageName
 
+    // The instrumentation runs inside the app's own process, so nothing here may force-stop, kill or
+    // clear the package under test; launching uses CLEAR_TASK instead.
+
+    /** On failure, prints what the screen showed: the CI text log is the only thing we can read. */
+    @get:Rule
+    val dumpOnFailure = object : TestWatcher() {
+        override fun failed(e: Throwable?, description: Description?) {
+            runCatching {
+                val out = ByteArrayOutputStream()
+                device.dumpWindowHierarchy(out)
+                val xml = out.toString("UTF-8")
+                val texts = Regex("""text="([^"]+)"""").findAll(xml).map { it.groupValues[1] }.toList()
+                Log.e(TAG, "FAILED ${description?.methodName}: ${e?.message}")
+                Log.e(TAG, "Visible texts: $texts")
+                Log.e(TAG, "Window hierarchy:\n$xml")
+                println("FAILED ${description?.methodName}: ${e?.message}\nVisible texts: $texts")
+            }
+        }
+    }
+
     @Before
     fun setUp() {
         device.wakeUp()
@@ -32,7 +57,6 @@ class DeviceSmokeTest {
         // Rest alarm needs both; the shell identity of UiAutomation is allowed to grant them.
         device.executeShellCommand("pm grant $pkg android.permission.POST_NOTIFICATIONS")
         device.executeShellCommand("appops set $pkg SCHEDULE_EXACT_ALARM allow")
-        device.executeShellCommand("am force-stop $pkg")
         clearNotifications()
     }
 
@@ -118,6 +142,7 @@ class DeviceSmokeTest {
     }
 
     private companion object {
+        const val TAG = "DeviceSmokeTest"
         // Strings from app, feature/settings and core/notify (English).
         const val TODAY = "Today"
         const val SETTINGS = "Settings"
