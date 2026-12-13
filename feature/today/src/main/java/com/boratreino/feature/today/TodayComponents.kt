@@ -38,7 +38,7 @@ import com.boratreino.core.model.Machine
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.MachineThumb
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 import com.boratreino.core.ui.R as CoreUiR
 
 /** "3 exercises · 9 sets", with the right singular forms. */
@@ -128,18 +128,18 @@ internal fun QuietTextButton(
 ) {
     TextButton(onClick = onClick, modifier = modifier.heightIn(min = 40.dp)) {
         if (leadingIcon != null) {
-            Icon(painterResource(leadingIcon), contentDescription = null, Modifier.size(18.dp), tint = Sunny.Ink)
+            Icon(painterResource(leadingIcon), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Sunny.Ink)
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Monolito.Ink)
         if (trailingIcon != null) {
             Spacer(Modifier.width(4.dp))
-            Icon(painterResource(trailingIcon), contentDescription = null, Modifier.size(18.dp), tint = Sunny.Ink)
+            Icon(painterResource(trailingIcon), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
         }
     }
 }
 
-/** Set dots: one per target set (filled green when done); more than [MAX_DOTS] targets show "n/m" instead. */
+/** Set dots: one per target set (filled lime when done); more than [MAX_DOTS] targets show "n/m" instead. */
 @Composable
 internal fun SetDots(done: Int, target: Int, modifier: Modifier = Modifier) {
     if (target > MAX_DOTS) {
@@ -153,7 +153,7 @@ internal fun SetDots(done: Int, target: Int, modifier: Modifier = Modifier) {
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(target) { index ->
-            val dot by animateColorAsState(if (index < done) Sunny.Ok else Sunny.Outline, tween(150), label = "setDot")
+            val dot by animateColorAsState(if (index < done) Monolito.Ok else Monolito.Outline, tween(150), label = "setDot")
             Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
         }
     }
@@ -161,18 +161,18 @@ internal fun SetDots(done: Int, target: Int, modifier: Modifier = Modifier) {
 
 private const val MAX_DOTS = 6
 
-/** The green round check of a finished exercise. */
+/** The lime round check of a finished exercise. */
 @Composable
 internal fun DoneCheck(contentDescription: String?) {
     Box(
-        Modifier.size(26.dp).clip(CircleShape).background(Sunny.Ok),
+        Modifier.size(26.dp).clip(CircleShape).background(Monolito.Ok),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painterResource(CoreUiR.drawable.ic_check),
             contentDescription = contentDescription,
             modifier = Modifier.size(16.dp),
-            tint = androidx.compose.ui.graphics.Color.White,
+            tint = Monolito.OnBrand,
         )
     }
 }
@@ -180,13 +180,13 @@ internal fun DoneCheck(contentDescription: String?) {
 /** A thin line between two rows of the same card. */
 @Composable
 internal fun RowDivider() {
-    HorizontalDivider(color = Sunny.Line, thickness = 1.dp)
+    HorizontalDivider(color = Monolito.Line, thickness = 1.dp)
 }
 
 /** The hero's progress ring: ink arc on a translucent ink track, the percentage inside. */
 @Composable
 internal fun ProgressRing(fraction: Float, modifier: Modifier = Modifier) {
-    val ink = Sunny.Ink
+    val ink = Monolito.Ink
     val target = fraction.coerceIn(0f, 1f)
     val clamped by animateFloatAsState(target, tween(400), label = "ring")
     Box(modifier.size(74.dp), contentAlignment = Alignment.Center) {

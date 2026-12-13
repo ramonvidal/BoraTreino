@@ -36,7 +36,7 @@ import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.MoveButtons
 import com.boratreino.core.ui.RoutineBadge
 import com.boratreino.core.ui.summaryLabel
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -46,7 +46,7 @@ import com.boratreino.core.ui.R as CoreUiR
 /** A hairline between rows of one card. */
 @Composable
 private fun Hairline() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(Sunny.Line))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(Monolito.Line))
 }
 
 /** The selected day: a heading, then the action first (plan / add), the sessions and the plans. */

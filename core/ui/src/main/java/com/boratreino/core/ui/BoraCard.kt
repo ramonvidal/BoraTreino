@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * The ONE card style: 20 dp rounded, white (or [tint]), no border, no shadow, content padded 16 dp
+ * The ONE card style: 20 dp rounded, Card colour (or [tint]), no border, no shadow, content padded 16 dp
  * horizontally and 14 dp vertically. With [onClick] the whole card is clickable with a ripple.
  */
 @Composable

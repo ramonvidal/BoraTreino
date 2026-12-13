@@ -1,7 +1,8 @@
 <resources>
-    <!-- Window colour before Compose draws: the Sunny page colour (see core/ui theme). -->
-    <color name="window_background">#FAF7F0</color>
-    <!-- Home-screen widget: Sunny Brand and Ink (see core/ui theme). -->
-    <color name="widget_brand">#FEC204</color>
-    <color name="widget_ink">#1F1B16</color>
+    <!-- Window colour before Compose draws: the Monolito page colour (see core/ui theme). -->
+    <color name="window_background">#0E0F0C</color>
+    <!-- Home-screen widget: Monolito Page, Ink and Brand (see core/ui theme). -->
+    <color name="widget_page">#0E0F0C</color>
+    <color name="widget_brand">#D4FF3A</color>
+    <color name="widget_ink">#F2F2EC</color>
 </resources>

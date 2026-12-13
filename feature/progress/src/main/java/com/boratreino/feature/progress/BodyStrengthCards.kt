@@ -110,7 +110,7 @@ internal fun StrengthVsWeightCard(state: StatsUiState, modifier: Modifier = Modi
     val weightName = stringResource(R.string.stats_vs_weight_body)
     val description = stringResource(R.string.stats_vs_weight_description, report.weeks.size, summary)
     val accent = MaterialTheme.colorScheme.secondary
-    val grey = MaterialTheme.colorScheme.primary
+    val grey = MaterialTheme.colorScheme.onSurfaceVariant
     StatsCard(stringResource(R.string.stats_vs_weight_title), modifier) {
         Column(
             Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },

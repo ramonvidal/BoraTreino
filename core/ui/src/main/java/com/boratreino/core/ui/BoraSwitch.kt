@@ -6,13 +6,13 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Switch colours: on = green track with a white thumb, off = Line track with a white thumb (no outline). */
+/** Switch colours: on = lime track with a dark (OnBrand) thumb, off = Tile track with a Muted thumb and an Outline border. */
 @Composable
 fun BoraSwitchColors(): SwitchColors = SwitchDefaults.colors(
-    checkedThumbColor = Color.White,
-    checkedTrackColor = MaterialTheme.colorScheme.secondary,
+    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+    checkedTrackColor = MaterialTheme.colorScheme.primary,
     checkedBorderColor = Color.Transparent,
-    uncheckedThumbColor = Color.White,
-    uncheckedTrackColor = MaterialTheme.colorScheme.outlineVariant,
-    uncheckedBorderColor = Color.Transparent,
+    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+    uncheckedBorderColor = MaterialTheme.colorScheme.outline,
 )

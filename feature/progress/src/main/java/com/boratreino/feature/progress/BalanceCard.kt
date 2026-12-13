@@ -1,5 +1,6 @@
 package com.boratreino.feature.progress
 
+import com.boratreino.core.ui.theme.Monolito
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,7 @@ internal fun BalanceCard(balance: BalanceStats, modifier: Modifier = Modifier) {
 @Composable
 private fun BalanceBar(pair: BalancePair) {
     val first = MaterialTheme.colorScheme.primary
-    val second = MaterialTheme.colorScheme.primaryContainer
+    val second = Monolito.BrandDeep
     val track = StatsPalette.track()
     val ratio = if (pair.first > 0 && pair.second > 0) {
         stringResource(R.string.stats_balance_ratio, formatOneDecimal(pair.first.toDouble() / pair.second))

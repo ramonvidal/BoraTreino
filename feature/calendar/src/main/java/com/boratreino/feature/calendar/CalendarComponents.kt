@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
@@ -67,7 +67,7 @@ private const val PROJECTED_ALPHA = 0.55f
 
 /**
  * The round mark shared by the week strip and the month grid: [Trained] = filled success green with white [content],
- * [Planned] = dashed Sunny outline, [Rest] = [restFill]. [ring] draws today's ink ring, [selected] the yellow
+ * [Planned] = dashed Monolito outline, [Rest] = [restFill]. [ring] draws today's ink ring, [selected] the yellow
  * circle (behind a planned or rest mark, around a trained one).
  */
 @Composable
@@ -83,15 +83,15 @@ internal fun DayMark(
     val scheme = MaterialTheme.colorScheme
     val fill = when {
         kind == DayMarkKind.Trained -> scheme.secondary
-        selected -> scheme.primaryContainer
+        selected -> scheme.outline
         kind == DayMarkKind.Rest -> restFill
         else -> Color.Transparent
     }
     var mark = modifier.size(size).background(fill, CircleShape)
-    if (kind == DayMarkKind.Planned) mark = mark.dashedCircle(Sunny.Outline)
-    if (kind == DayMarkKind.Projected) mark = mark.dashedCircle(Sunny.Outline.copy(alpha = PROJECTED_ALPHA))
+    if (kind == DayMarkKind.Planned) mark = mark.dashedCircle(Monolito.Outline)
+    if (kind == DayMarkKind.Projected) mark = mark.dashedCircle(Monolito.Outline.copy(alpha = PROJECTED_ALPHA))
     if (selected && kind == DayMarkKind.Trained) mark = mark.drawBehind {
-        drawCircle(color = scheme.primaryContainer, style = Stroke(width = 3.dp.toPx()))
+        drawCircle(color = scheme.onSurface, style = Stroke(width = 3.dp.toPx()))
     }
     if (isToday) mark = mark.drawBehind {
         drawCircle(color = scheme.primary, radius = (this.size.minDimension - 2.dp.toPx()) / 2f, style = Stroke(width = 2.dp.toPx()))
@@ -99,7 +99,7 @@ internal fun DayMark(
     Box(mark, contentAlignment = Alignment.Center) { content() }
 }
 
-/** The text of a trained mark is white, of a projected one muted, of the others ink. */
+/** The text of a trained mark is OnBrand (dark on lime), of a projected one muted, of the others ink. */
 @Composable
 internal fun markContentColor(kind: DayMarkKind): Color = when (kind) {
     DayMarkKind.Trained -> MaterialTheme.colorScheme.onSecondary

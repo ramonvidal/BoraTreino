@@ -39,7 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.boratreino.core.ui.theme.Figtree
+import com.boratreino.core.ui.theme.Numbers
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.withTimeoutOrNull
@@ -94,7 +94,7 @@ fun Stepper(
                     .heightIn(min = buttonSize)
                     .clickable(onClickLabel = valueClickLabel, onClick = onValueClick),
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface,
+                color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Box(Modifier.defaultMinSize(minHeight = buttonSize), contentAlignment = Alignment.Center) {
                     if (compact) {
@@ -103,8 +103,8 @@ fun Stepper(
                         Text(
                             value,
                             style = TextStyle(
-                                fontFamily = Figtree,
-                                fontWeight = FontWeight.SemiBold,
+                                fontFamily = Numbers,
+                                fontWeight = FontWeight.Bold,
                                 fontSize = 32.sp,
                                 color = MaterialTheme.colorScheme.onSurface,
                             ),
@@ -148,7 +148,7 @@ private fun StepperButton(@DrawableRes icon: Int, size: Dp, description: String,
                 }
             },
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.outline,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Icon(
@@ -170,8 +170,8 @@ private fun CompactValue(value: String) {
     Text(
         value,
         style = TextStyle(
-            fontFamily = Figtree,
-            fontWeight = FontWeight.SemiBold,
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Bold,
             fontSize = sizeSp.sp,
             color = MaterialTheme.colorScheme.onSurface,
         ),

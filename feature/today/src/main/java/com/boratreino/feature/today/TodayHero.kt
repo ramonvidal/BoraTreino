@@ -40,10 +40,10 @@ import com.boratreino.core.model.RoutineChoice
 import com.boratreino.core.ui.BoraSwitchColors
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.label
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 import com.boratreino.core.ui.R as CoreUiR
 
-/** The yellow card at the top: date, title, optional subtitle and progress ring, then [content] (switcher and the main button). */
+/** The card at the top (Card colour, was yellow in the Sunny look; stage 2 reworks it): date, title, optional subtitle and progress ring, then [content] (switcher and the main button). */
 @Composable
 internal fun HeroCard(
     date: String?,
@@ -55,7 +55,7 @@ internal fun HeroCard(
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -66,17 +66,17 @@ internal fun HeroCard(
                         date,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = Sunny.Ink.copy(alpha = 0.75f),
+                        color = Monolito.Ink.copy(alpha = 0.75f),
                     )
                 }
                 Text(
                     title,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Sunny.Ink,
+                    color = Monolito.Ink,
                 )
                 if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Sunny.Ink.copy(alpha = 0.85f))
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Monolito.Ink.copy(alpha = 0.85f))
                 }
             }
             if (ringFraction != null) ProgressRing(ringFraction)
@@ -100,14 +100,14 @@ internal fun RoutineSwitcher(routines: RoutineUi, onChoose: (RoutineChoice) -> U
     Row(
         Modifier.heightIn(min = 40.dp)
             .clip(CircleShape)
-            .background(Sunny.Ink.copy(alpha = 0.1f))
+            .background(Monolito.Ink.copy(alpha = 0.1f))
             .clickable(role = Role.Button) { open = true }
             .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Sunny.Ink)
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Monolito.Ink)
         Spacer(Modifier.width(4.dp))
-        Icon(painterResource(CoreUiR.drawable.ic_expand_more), contentDescription = null, Modifier.size(18.dp), tint = Sunny.Ink)
+        Icon(painterResource(CoreUiR.drawable.ic_expand_more), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {

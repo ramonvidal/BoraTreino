@@ -1,6 +1,7 @@
 package com.boratreino.core.ui
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -21,14 +22,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 
-/** The three button levels: one [Filled] per screen, [Tonal] (yellow tint) and [Text] for the rest. */
+/** The three button levels: one [Filled] (lime) per screen, [Tonal] (outlined) and [Text] for the rest. */
 enum class BoraButtonStyle { Filled, Tonal, Text }
 
 /**
- * The app's button. [BoraButtonStyle.Filled] = Ink with white text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
- * BrandSoft with Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 48 dp (the minimum touch target). The button wraps its content: callers pass
+ * The app's button. [BoraButtonStyle.Filled] = Brand (lime) with OnBrand text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
+ * transparent with an Outline border and Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 48 dp (the minimum touch target). The button wraps its content: callers pass
  * `Modifier.fillMaxWidth()` for a full-width button (or `Modifier.weight(1f)` to share a Row). In a wider button the
  * label stays centred.
  * Disabled buttons are drawn at 38 % alpha.
@@ -65,20 +66,21 @@ fun BoraButton(
             modifier = modifier.heightIn(min = 48.dp),
             enabled = enabled,
             colors = ButtonDefaults.textButtonColors(
-                contentColor = Sunny.Ink,
-                disabledContentColor = Sunny.Ink.copy(alpha = DISABLED_ALPHA),
+                contentColor = Monolito.Ink,
+                disabledContentColor = Monolito.Ink.copy(alpha = DISABLED_ALPHA),
             ),
             content = { label() },
         )
         else -> {
             val filled = style == BoraButtonStyle.Filled
-            val container = if (filled) Sunny.Ink else Sunny.BrandSoft
-            val content = if (filled) Color.White else Sunny.Ink
+            val container = if (filled) Monolito.Brand else Color.Transparent
+            val content = if (filled) Monolito.OnBrand else Monolito.Ink
             Button(
                 onClick = onClick,
                 modifier = modifier.heightIn(min = 56.dp),
                 enabled = enabled,
                 shape = RoundedCornerShape(18.dp),
+                border = if (filled) null else BorderStroke(1.dp, if (enabled) Monolito.Outline else Monolito.Outline.copy(alpha = DISABLED_ALPHA)),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = container,
                     contentColor = content,

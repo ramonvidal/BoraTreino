@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.RestTimerRules
+import com.boratreino.core.ui.theme.Numbers
 
 /**
  * The compact rest countdown shown at the top of every screen but the machine screen:
@@ -94,6 +95,7 @@ fun RestCard(
             Text(
                 RestTimerRules.format(remainingSeconds),
                 fontSize = 40.sp,
+                fontFamily = Numbers,
                 fontWeight = FontWeight.Bold,
             )
             LinearProgressIndicator(

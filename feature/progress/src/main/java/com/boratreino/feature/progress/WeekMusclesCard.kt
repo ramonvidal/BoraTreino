@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +29,7 @@ import com.boratreino.core.model.BodyInsightRules
 import com.boratreino.core.model.MuscleGroup
 import com.boratreino.core.model.StatsReport
 import com.boratreino.core.ui.label
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 
 /**
  * The groups the body map and the muscle-groups card show. CARDIO is left out: it has no place
@@ -69,11 +70,11 @@ private fun MuscleSquare(name: String, sets: Double, modifier: Modifier = Modifi
     val shade = BodyInsightRules.shade(sets)
     val fill: Color = when (shade) {
         0 -> Color.Transparent
-        1 -> Sunny.BrandSoft
-        2 -> colors.primaryContainer
-        else -> Sunny.BrandDeep
+        1 -> Monolito.BrandSoft
+        2 -> lerp(Monolito.BrandSoft, Monolito.BrandDeep, 0.5f)
+        else -> Monolito.BrandDeep
     }
-    val numberColor = if (shade >= 3) Color.White else colors.onSurface
+    val numberColor = if (shade >= 3) Monolito.OnBrand else colors.onSurface
     val shape = RoundedCornerShape(10.dp)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(

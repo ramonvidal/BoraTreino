@@ -39,7 +39,7 @@ import com.boratreino.core.model.BodyInsightRules
 import com.boratreino.core.model.Muscle
 import com.boratreino.core.model.StatsReport
 import com.boratreino.core.ui.label
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 
 private const val MIN_SHADE = 1
 private const val MAX_SHADE = BodyInsightRules.MUSCLE_SHADES
@@ -138,10 +138,10 @@ internal fun NoteLine(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Index 0 is "no sets" (drawn as an outline only); 1 to 5 are the filled steps, evenly from light yellow to dark yellow. */
+/** Index 0 is "no sets" (drawn as an outline only); 1 to 5 are the filled steps, evenly from dark olive (BrandSoft) to lime (BrandDeep): the more sets, the brighter, every step a different lightness. */
 private fun bodyShadeColors(): List<Color> =
     listOf(Color.Transparent) + (1..MAX_SHADE).map { step ->
-        lerp(Sunny.BrandSoft, Sunny.BrandDeep, (step - 1) / (MAX_SHADE - 1).toFloat())
+        lerp(Monolito.BrandSoft, Monolito.BrandDeep, (step - 1) / (MAX_SHADE - 1).toFloat())
     }
 
 @Composable
@@ -155,7 +155,7 @@ private fun BodyFigure(
 ) {
     val fills = bodyShadeColors()
     val outline = MaterialTheme.colorScheme.outline
-    val ink = Sunny.Ink
+    val ink = Monolito.Ink
     val neutralFill = MaterialTheme.colorScheme.surfaceContainerHigh
     val shapes = if (front) BodyMapShapes.front else BodyMapShapes.back
     // The tap gesture below is keyed on the shapes only, so it must read the latest onTap (it knows which muscle is selected).
@@ -194,10 +194,10 @@ private fun BodyFigure(
                     }
                     shade >= MIN_SHADE -> {
                         drawPath(path, fills[shade], style = Fill)
-                        // A thin outline keeps light shades visible against the white card.
+                        // A thin outline keeps dark shades visible against the card.
                         if (shade <= MAX_OUTLINED_SHADE) drawPath(path, outline.copy(alpha = 0.6f), style = thin)
                     }
-                    else -> drawPath(path, Sunny.Muted.copy(alpha = 0.55f), style = thick)
+                    else -> drawPath(path, Monolito.Muted.copy(alpha = 0.55f), style = thick)
                 }
                 if (muscle != null && muscle == selected) drawPath(path, ink, style = selectedStroke)
             }

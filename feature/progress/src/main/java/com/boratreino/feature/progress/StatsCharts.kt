@@ -19,8 +19,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -31,24 +29,24 @@ import com.boratreino.core.model.MuscleGroup
 import com.boratreino.core.model.MuscleWeek
 import com.boratreino.core.model.WeekStats
 import com.boratreino.core.ui.label
+import com.boratreino.core.ui.theme.Monolito
 
 /**
- * Colors of the Stats charts, all derived from the theme so they follow light and dark mode:
- * the Sunny trio (Brand yellow = primaryContainer, Ink = primary, Ok green = secondary) and tints of
- * them toward the page colour, plus greys. [amber] is the one fixed hue, tuned per brightness for the recency dots.
+ * Colors of the Stats charts on the always-dark Monolito look. The theme has one accent (lime), so the seven
+ * muscle groups need their own fixed hues: lime, pink, sky, amber, violet, orange and teal, all light enough for the dark page.
+ * Rep ranges step from lime through deep lime to greys. [amber] is the recency-dot colour (Warn).
  */
 internal object StatsPalette {
     @Composable
     fun muscleColors(): Map<MuscleGroup, Color> {
-        val c = MaterialTheme.colorScheme
         return mapOf(
-            MuscleGroup.LEGS to c.primary,
-            MuscleGroup.CHEST to c.primaryContainer,
-            MuscleGroup.BACK to c.secondary,
-            MuscleGroup.SHOULDERS to lerp(c.primary, c.surface, 0.55f),
-            MuscleGroup.ARMS to lerp(c.primaryContainer, c.surface, 0.5f),
-            MuscleGroup.CORE to lerp(c.secondary, c.surface, 0.5f),
-            MuscleGroup.CARDIO to c.outline,
+            MuscleGroup.LEGS to Monolito.Brand,
+            MuscleGroup.CHEST to Monolito.Pink,
+            MuscleGroup.BACK to Color(0xFF7FB8FF),
+            MuscleGroup.SHOULDERS to Color(0xFFFFD36B),
+            MuscleGroup.ARMS to Color(0xFFB79CFF),
+            MuscleGroup.CORE to Color(0xFFFF9E6B),
+            MuscleGroup.CARDIO to Color(0xFF5ED6C4),
         )
     }
 
@@ -56,11 +54,11 @@ internal object StatsPalette {
     @Composable
     fun rangeColors(): List<Color> {
         val c = MaterialTheme.colorScheme
-        return listOf(c.primaryContainer, c.secondary, c.primary, c.outline)
+        return listOf(Monolito.Brand, Monolito.BrandDeep, c.onSurfaceVariant, c.outline)
     }
 
     @Composable
-    fun amber(): Color = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color(0xFF9A6B00) else Color(0xFFE0B04A)
+    fun amber(): Color = Monolito.Warn
 
     @Composable
     fun track(): Color = MaterialTheme.colorScheme.surfaceContainerHigh

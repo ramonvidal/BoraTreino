@@ -42,7 +42,7 @@ import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.MoveButtons
 import com.boratreino.core.ui.summaryLabel
 import com.boratreino.core.ui.targetText
-import com.boratreino.core.ui.theme.Sunny
+import com.boratreino.core.ui.theme.Monolito
 import com.boratreino.core.ui.R as CoreUiR
 
 /** Today with an active routine: the hero, the exercise list, the quiet actions and the energy line. */
@@ -101,7 +101,7 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
             Text(
                 stringResource(R.string.today_edit_hint),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Sunny.Ink,
+                color = Monolito.Ink,
             )
             BoraButton(
                 text = stringResource(R.string.today_done),
@@ -181,7 +181,7 @@ private fun RoutineExerciseRow(
         Row(
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(if (current) Sunny.BrandSoft else androidx.compose.ui.graphics.Color.Transparent)
+                .background(if (current) Monolito.BrandSoft else androidx.compose.ui.graphics.Color.Transparent)
                 .combinedClickable(
                     enabled = !editing,
                     role = Role.Button,

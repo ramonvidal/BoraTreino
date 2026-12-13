@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +28,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -48,6 +46,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.ExerciseImages
 import com.boratreino.core.model.Machine
+import com.boratreino.core.ui.theme.Monolito
 import com.boratreino.core.model.MuscleGroup
 import kotlin.math.roundToInt
 
@@ -86,7 +85,13 @@ private fun decode(context: Context, name: String, sampleSize: Int): Bitmap? =
         null
     }
 
-/** A white square with one frame of an exercise picture; the placeholder icon when there is none. */
+/**
+ * The light tile every Everkinetic drawing sits on (the drawings are dark lines on white, unreadable on the dark
+ * page): the picture is multiplied onto it, so its white becomes this warm light grey and the lines stay dark.
+ */
+private val ExerciseTileColor = Color(0xFFE9E8E1)
+
+/** A light square with one frame of an exercise picture; the placeholder icon when there is none. */
 @Composable
 private fun ExerciseTile(slug: String?, frame: Int, targetSize: Dp, description: String, modifier: Modifier) {
     val context = LocalContext.current
@@ -95,10 +100,14 @@ private fun ExerciseTile(slug: String?, frame: Int, targetSize: Dp, description:
     val bitmap = remember(slug, frame, sampleSize) {
         if (slug == null) null else ExerciseBitmaps.load(context, slug, frame, sampleSize)
     }
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(14.dp)
     if (bitmap != null) {
-        Box(modifier.clip(shape).background(Color.White).semantics { contentDescription = description }) {
-            Image(bitmap = bitmap, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.matchParentSize())
+        Canvas(modifier.clip(shape).background(ExerciseTileColor).semantics { contentDescription = description }) {
+            drawImage(
+                image = bitmap,
+                dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt()),
+                blendMode = BlendMode.Multiply,
+            )
         }
     } else {
         Box(
@@ -129,7 +138,7 @@ private fun MuscleGroup.tileColor(): Color = when (this) {
 
 /**
  * The ONE exercise thumbnail: a 14 dp rounded tile. With a picture ([imageSlug]) the line drawing is multiplied onto
- * the `Tile` colour; without one the tile takes the muscle group's pastel and shows the group glyph in Ink.
+ * the light tile colour (dark lines stay readable on the dark page); without one the tile takes the muscle group's pastel and shows the group glyph in Page (dark).
  * [contentDescription] is optional; it is empty (decorative) by default.
  */
 @Composable
@@ -149,7 +158,7 @@ fun ThumbTile(
     val described = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
     val shape = RoundedCornerShape(14.dp)
     if (bitmap != null) {
-        Canvas(modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).then(described)) {
+        Canvas(modifier.size(size).clip(shape).background(ExerciseTileColor).then(described)) {
             drawImage(
                 image = bitmap,
                 dstSize = IntSize(this.size.width.roundToInt(), this.size.height.roundToInt()),
@@ -164,7 +173,7 @@ fun ThumbTile(
             Icon(
                 painter = painterResource(R.drawable.ic_today),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = Monolito.Page,
                 modifier = Modifier.size(24.dp),
             )
         }

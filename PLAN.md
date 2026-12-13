@@ -55,7 +55,7 @@ and no patience, so:
 | Health Connect | **Yes, optional, later** (Phase 8). Google Fit's own APIs are being shut down; **Health Connect** is Google's replacement and what Fitbit, Samsung Health and Google's apps read from. Free, on the phone, no account. Each session is written as a strength-training exercise session with its exercises and reps; cardio adds calories and distance. Health Connect has no field for the kg of each set, so the weight history stays in the app. Write-only at first; reading (heart rate from a watch during the session) maybe later. Switched on in Settings, with Android's own permission screen. Needs Android 9 or newer, so on Android 8 the switch is hidden |
 | Units | **kg** only |
 | Settings | One **Settings** screen, in sections, as its own tab: weekly goal, reminders, rest timer, language, backup export / import, Health Connect, app updates |
-| Look | **The Sunny design** (`:core:ui`, `Sunny` palette): warm light page, white cards, Ink text, BrandSoft/BrandDeep yellows and browns as accents, Figtree. The app always uses the light look whatever the phone's dark mode says (the owner's choice); dark colours exist only for tests and previews. No dynamic colour. No mascot or playful copy inside the app: plain, calm and quick. (It started as ChoreMe's Soft cards and green; this row was out of date until December 2026.) |
+| Look | **The Monolito design** (`:core:ui`, `Monolito` palette; owner's choice, December 2026): always dark (page #0E0F0C, cards #1A1C17), one lime accent (#D4FF3A) for the main button, selected things, the current item, progress and records, Ink text, big Space Grotesk numbers, Inter for text, few cards. The app always uses this look whatever the phone's dark mode says; the light Sunny look (warm page, yellow, Figtree) is retired. No dynamic colour. No mascot or playful copy inside the app: plain, calm and quick. Stage 1 is the theme and shared components; screen layouts follow in stages 2 and 3. |
 | Routine colours | Routines are told apart by their **letter or short name** in a grey badge ("A", "B", "Push"), so the green stays the accent. The **Calendar** is the one place with a colour per routine, so its days read at a glance |
 | Pictures | **No emoji.** Muscle groups and machines use line drawings from **Tabler Icons** (MIT); controls use Google's **Material Symbols** (Apache 2.0), copied as vector drawables into `:core:ui`, the same sets ChoreMe uses |
 | Languages | **English** by default, with **Baianês** (Brazilian Portuguese with Bahia slang) as an option in Settings or Android's app language settings. Each module's `values-pt-rBR` is made from `translations/baianes.csv` by `translations/i18n.py`, as in ChoreMe |
@@ -118,7 +118,7 @@ core/data/          Repositories over the database, backup export / import (JSON
 core/settings/      This phone's choices (DataStore): weekly goal, reminders, rest timer, language
 core/notify/        Rest timer notification and training-day reminders (WorkManager, AlarmManager)
 core/health/        Health Connect: permission check, writing sessions
-core/ui/            Theme (ChoreMe's), Figtree, steppers, machine row, small charts, shared strings, icons
+core/ui/            Theme (Monolito, always dark), Space Grotesk + Inter, steppers, machine row, small charts, shared strings, icons
 core/update/        Updating the app itself from the release page (ported from PodOuvir)
 feature/
   today/            Next routine, the machine screen with logging, training summary sheet
@@ -311,7 +311,7 @@ CI green, screenshots looked at).
       alarm rings with the app in the background and with the screen off.
 - [x] **C15: BoraButton wraps its content.** Callers ask for full width; a button next to text leaves it room.
       Accessibility checks on one main screen per feature.
-- [x] **C16: PLAN.md matches the app.** Data (Room v13, backup format 13), look (Sunny), rest timer permission.
+- [x] **C16: PLAN.md matches the app.** Data (Room v13, backup format 13), look (Monolito), rest timer permission.
 
 ### Features approved after the quality phase (December 2026)
 
@@ -338,7 +338,7 @@ CI green, screenshots looked at).
 ## Settled questions
 
 - **Language**: English by default, Baianês as an option.
-- **Look**: the family look, ChoreMe's Soft cards and green, no in-app personality.
+- **Look**: Monolito, always dark (owner's choice, December 2026): lime accent, Space Grotesk + Inter, no in-app personality. (Earlier: ChoreMe's Soft cards and green, then the light Sunny look.)
 - **Routines**: the owner trains A / B / C in turn, four days a week; "in turn" is the
   default, "fixed weekdays" is there for others.
 - **Weights**: kg, as shown on the machines.
