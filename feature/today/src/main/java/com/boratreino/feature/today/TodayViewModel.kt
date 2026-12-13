@@ -259,8 +259,7 @@ class TodayViewModel @Inject constructor(
             history.observeDay(date),
             training.observeOpenSession(),
             training.observeTodayPlan(),
-            protein,
-        ) { profile, show, day, open, plan, proteinGrams ->
+        ) { profile, show, day, open, plan ->
             if (profile == null || !show) return@combine null
             val sessions = day.map { detail -> SessionSets(detail.session, detail.machines.flatMap { it.sets }) }.toMutableList()
             if (open != null && sessions.none { it.session.id == open.session.id }) {
@@ -273,9 +272,9 @@ class TodayViewModel @Inject constructor(
                 sessions = sessions,
                 trainingExpected = plan.suggested != null || open != null,
             )
-            DayEnergyUi(result.kcal, result.kind, proteinGrams)
+            DayEnergyUi(result.kcal, result.kind)
         }
-    }
+    }.combine(protein) { energyUi, proteinGrams -> energyUi?.copy(proteinGrams = proteinGrams) }
 
     private val extra: Flow<ExtraState> = combine(energy, body.profile) { energyUi, profile ->
         ExtraState(energyUi, profile?.sex)
