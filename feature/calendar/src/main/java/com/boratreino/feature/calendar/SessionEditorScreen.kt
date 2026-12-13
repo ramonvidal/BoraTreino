@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +74,7 @@ import com.boratreino.core.ui.setTypeLabel
 import com.boratreino.core.ui.NumberPadDialog
 import com.boratreino.core.ui.Stepper
 import com.boratreino.core.ui.label
+import com.boratreino.core.ui.theme.Numbers
 import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -184,7 +186,14 @@ internal fun SessionEditorContent(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(state.date?.format(titleFormat).orEmpty()) },
+                title = {
+                    Text(
+                        state.date?.format(titleFormat).orEmpty(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontFamily = Numbers,
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(CoreUiR.drawable.ic_back), stringResource(CoreUiR.string.back))
@@ -201,8 +210,8 @@ internal fun SessionEditorContent(
                 modifier = Modifier.padding(innerPadding),
             )
             else -> Column(
-                Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 RoutineChips(state, actions.onChooseRoutine)
                 if (detail.session.routineId != null) {
@@ -341,6 +350,7 @@ private fun MachineCard(entry: SessionMachine, actions: SessionEditorActions) {
                     "${index + 1}",
                     modifier = Modifier.width(36.dp),
                     style = MaterialTheme.typography.titleMedium,
+                    fontFamily = Numbers,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
@@ -350,6 +360,8 @@ private fun MachineCard(entry: SessionMachine, actions: SessionEditorActions) {
                         setLabel(entry.machine, set)
                     },
                     style = MaterialTheme.typography.titleMedium,
+                    fontFamily = Numbers,
+                    fontWeight = FontWeight.Medium,
                 )
                 if (set.type != SetType.NORMAL) {
                     Text(
@@ -381,8 +393,10 @@ private fun MachinePicker(machines: List<Machine>, actions: SessionEditorActions
     ) {
         Text(
             stringResource(R.string.calendar_pick_machine),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.headlineSmall,
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Bold,
         )
         if (machines.isEmpty()) {
             Text(
@@ -452,10 +466,15 @@ private fun EditSetSheet(editor: SetEdit, actions: SessionEditorActions) {
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.calendar_set_number, editor.number), style = MaterialTheme.typography.titleLarge)
+            Text(
+                stringResource(R.string.calendar_set_number, editor.number),
+                style = MaterialTheme.typography.headlineSmall,
+                fontFamily = Numbers,
+                fontWeight = FontWeight.Bold,
+            )
             if (editor.isCardio) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Stepper(

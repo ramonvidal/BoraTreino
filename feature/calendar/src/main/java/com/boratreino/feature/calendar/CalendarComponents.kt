@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
@@ -57,7 +58,7 @@ private const val DASH_ON = 2.5f
 private const val DASH_OFF = 2f
 
 /**
- * How a day is marked: [Trained] filled green, [Planned] a dashed outline, [Projected] a lighter dashed outline
+ * How a day is marked: [Trained] filled lime, [Planned] a dashed outline, [Projected] a lighter dashed outline
  * (the rotation's suggestion, not a plan), [Rest] a light fill (or nothing).
  */
 internal enum class DayMarkKind { Trained, Planned, Projected, Rest }
@@ -66,7 +67,7 @@ internal enum class DayMarkKind { Trained, Planned, Projected, Rest }
 private const val PROJECTED_ALPHA = 0.55f
 
 /**
- * The round mark shared by the week strip and the month grid: [Trained] = filled success green with white [content],
+ * The round mark shared by the week strip and the month grid: [Trained] = filled lime with OnBrand [content],
  * [Planned] = dashed Monolito outline, [Rest] = [restFill]. [ring] draws today's ink ring, [selected] the yellow
  * circle (behind a planned or rest mark, around a trained one).
  */
@@ -83,7 +84,7 @@ internal fun DayMark(
     val scheme = MaterialTheme.colorScheme
     val fill = when {
         kind == DayMarkKind.Trained -> scheme.secondary
-        selected -> scheme.outline
+        selected -> scheme.surfaceVariant
         kind == DayMarkKind.Rest -> restFill
         else -> Color.Transparent
     }
@@ -94,7 +95,7 @@ internal fun DayMark(
         drawCircle(color = scheme.onSurface, style = Stroke(width = 3.dp.toPx()))
     }
     if (isToday) mark = mark.drawBehind {
-        drawCircle(color = scheme.primary, radius = (this.size.minDimension - 2.dp.toPx()) / 2f, style = Stroke(width = 2.dp.toPx()))
+        drawCircle(color = if (kind == DayMarkKind.Trained) scheme.onSecondary else scheme.primary, radius = (this.size.minDimension - 2.dp.toPx()) / 2f, style = Stroke(width = 2.dp.toPx()))
     }
     Box(mark, contentAlignment = Alignment.Center) { content() }
 }
@@ -127,20 +128,24 @@ internal fun CellText(number: String, letter: String?, color: Color, bold: Boole
         Text(
             number,
             style = if (letter == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
-            fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Normal,
+            fontFamily = Numbers,
+            fontSize = 15.sp,
+            fontWeight = if (bold || letter != null) FontWeight.Bold else FontWeight.Normal,
             color = color,
             textAlign = TextAlign.Center,
-            lineHeight = if (letter == null) TextUnit.Unspecified else 12.sp,
+            lineHeight = if (letter == null) TextUnit.Unspecified else 14.sp,
             maxLines = 1,
         )
         if (letter != null) {
             Text(
                 letter,
                 style = MaterialTheme.typography.labelMedium,
+                fontFamily = Numbers,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = color,
                 textAlign = TextAlign.Center,
-                lineHeight = 13.sp,
+                lineHeight = 11.sp,
                 maxLines = 1,
             )
         }

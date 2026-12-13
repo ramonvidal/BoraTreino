@@ -3,7 +3,6 @@ package com.boratreino.feature.calendar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,9 +21,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.WeekGoalRules
-import com.boratreino.core.ui.BoraCard
+import com.boratreino.core.ui.theme.Numbers
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -37,40 +37,35 @@ internal fun letterOf(label: String?): String? = label?.takeIf { it.isNotBlank()
 private const val NO_ROUTINE_LABEL = "•"
 
 /**
- * This week at a glance: the goal ("2 of 4", dots, streak; tapping opens the goal dialog) and the seven days as
- * round cells (trained = green, planned = dashed, today = ink ring); tapping a day selects it.
+ * This week at a glance: the goal ("2 of 4" big, streak; tapping opens the goal dialog) and the seven days as
+ * round cells (trained = lime, planned = dashed, today = accent ring); tapping a day selects it.
  */
 @Composable
 internal fun WeekStrip(state: CalendarUiState, actions: CalendarActions) {
     val start = WeekGoalRules.weekStart(state.today, state.firstDayOfWeek)
     val days = (0L until DAYS_IN_WEEK).map { start.plusDays(it) }
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = actions.onOpenGoal)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.calendar_week_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        stringResource(R.string.calendar_week_goal, state.daysTrained, state.weeklyGoal),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(state.weeklyGoal) { index ->
-                        Box(
-                            Modifier
-                                .size(14.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (index < state.daysTrained) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceVariant,
-                                ),
-                        )
-                    }
-                }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = actions.onOpenGoal),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.calendar_week_title).uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontSize = 13.sp,
+                    letterSpacing = 0.08.em,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(R.string.calendar_week_goal, state.daysTrained, state.weeklyGoal),
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontFamily = Numbers,
+                    fontSize = 48.sp,
+                    lineHeight = 48.sp,
+                    letterSpacing = (-0.03).em,
+                    fontWeight = FontWeight.Bold,
+                )
             }
             Text(
                 text = if (state.streak > 0) {
@@ -78,11 +73,13 @@ internal fun WeekStrip(state: CalendarUiState, actions: CalendarActions) {
                 } else {
                     pluralStringResource(R.plurals.calendar_streak_start, state.weeklyGoal, state.weeklyGoal)
                 },
+                modifier = Modifier.weight(1f).padding(start = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             days.forEach { date ->
                 WeekCell(date, state, onClick = { actions.onSelectDay(date) }, modifier = Modifier.weight(1f))
@@ -146,6 +143,7 @@ private fun WeekCell(date: LocalDate, state: CalendarUiState, onClick: () -> Uni
         Text(
             date.dayOfMonth.toString(),
             style = MaterialTheme.typography.labelMedium,
+            fontFamily = Numbers,
             fontWeight = if (date == state.today) FontWeight.ExtraBold else FontWeight.Normal,
         )
     }

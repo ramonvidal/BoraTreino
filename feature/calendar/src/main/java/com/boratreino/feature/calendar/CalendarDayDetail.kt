@@ -25,6 +25,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.DayKind
 import com.boratreino.core.model.SessionDetail
 import com.boratreino.core.model.SessionTimeRules
@@ -37,6 +39,7 @@ import com.boratreino.core.ui.MoveButtons
 import com.boratreino.core.ui.RoutineBadge
 import com.boratreino.core.ui.summaryLabel
 import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -55,8 +58,9 @@ internal fun DayDetail(state: CalendarUiState, actions: CalendarActions) {
     val titleFormat = remember { DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.getDefault()) }
     Text(
         state.selected.format(titleFormat),
-        modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+        modifier = Modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.labelLarge,
+        letterSpacing = 0.04.em,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     val isPast = state.selected.isBefore(state.today)
@@ -94,34 +98,57 @@ internal fun DayDetail(state: CalendarUiState, actions: CalendarActions) {
             actions = actions,
         )
     }
-    state.training?.let { training ->
-        val format = NumberFormat.getIntegerInstance()
-        val quiet = MaterialTheme.typography.bodySmall
-        val tint = MaterialTheme.colorScheme.onSurfaceVariant
-        Text(
-            stringResource(R.string.calendar_training_burn, format.format(training.gross), format.format(training.net)),
-            modifier = Modifier.padding(horizontal = 4.dp),
-            style = quiet,
-            color = tint,
-        )
-        if (training.strength > 0 && training.cardio > 0) {
-            Text(
-                stringResource(R.string.calendar_training_split, format.format(training.strength), format.format(training.cardio)),
-                modifier = Modifier.padding(horizontal = 4.dp),
-                style = quiet,
-                color = tint,
-            )
+    if (state.training != null || state.energy != null) {
+        BoraCard(modifier = Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val format = NumberFormat.getIntegerInstance()
+                val quiet = MaterialTheme.typography.bodySmall
+                val tint = MaterialTheme.colorScheme.onSurfaceVariant
+                state.training?.let { training ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+                        BigNumber(format.format(training.gross), "kcal")
+                        BigNumber("+" + format.format(training.net), "kcal")
+                    }
+                    Text(
+                        stringResource(R.string.calendar_training_burn, format.format(training.gross), format.format(training.net)),
+                        style = quiet,
+                        color = tint,
+                    )
+                    if (training.strength > 0 && training.cardio > 0) {
+                        Text(
+                            stringResource(R.string.calendar_training_split, format.format(training.strength), format.format(training.cardio)),
+                            style = quiet,
+                            color = tint,
+                        )
+                    }
+                }
+                state.energy?.let { energy ->
+                    val amount = format.format(energy.kcal)
+                    Text(
+                        if (energy.kind == DayKind.REST) stringResource(R.string.calendar_energy_rest, amount)
+                        else stringResource(R.string.calendar_energy_day, amount),
+                        style = quiet,
+                        color = tint,
+                    )
+                }
+            }
         }
     }
-    state.energy?.let { energy ->
-        val amount = NumberFormat.getIntegerInstance().format(energy.kcal)
+}
+
+/** A big number in the display font with its unit under it. */
+@Composable
+private fun BigNumber(value: String, unit: String) {
+    Column {
         Text(
-            if (energy.kind == DayKind.REST) stringResource(R.string.calendar_energy_rest, amount)
-            else stringResource(R.string.calendar_energy_day, amount),
-            modifier = Modifier.padding(horizontal = 4.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            value,
+            style = MaterialTheme.typography.headlineMedium,
+            fontFamily = Numbers,
+            fontSize = 30.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.Bold,
         )
+        Text(unit, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -139,7 +166,7 @@ private fun PlanSection(
     actions: CalendarActions,
 ) {
     if (planned.isNotEmpty()) {
-        BoraCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             planned.forEachIndexed { index, item ->
                 if (index > 0) Hairline()
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,7 +190,7 @@ private fun PlanSection(
         }
     }
     if (projected.isNotEmpty()) {
-        BoraCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             projected.forEachIndexed { index, item ->
                 if (index > 0) Hairline()
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -247,7 +274,8 @@ private fun SessionCard(detail: SessionDetail, state: CalendarUiState, actions: 
             Text(time, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             detail.machines.forEach { entry ->
                 val summary = SetSummary.of(entry.sets)
-                Column {
+                Hairline()
+                Column(Modifier.padding(top = 4.dp)) {
                     Text(entry.machine.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     if (summary != null) {
                         Text(

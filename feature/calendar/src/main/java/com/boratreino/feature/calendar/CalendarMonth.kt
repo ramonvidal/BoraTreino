@@ -3,6 +3,9 @@ package com.boratreino.feature.calendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,10 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.CalendarRules
-import com.boratreino.core.ui.BoraCard
+import com.boratreino.core.ui.theme.Numbers
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -35,7 +40,7 @@ import com.boratreino.core.ui.R as CoreUiR
 internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
     val monthFormat = remember { DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()) }
     val grid = remember(state.month, state.firstDayOfWeek) { CalendarRules.monthGrid(state.month, state.firstDayOfWeek) }
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = actions.onPreviousMonth, modifier = Modifier.size(48.dp)) {
                 Icon(painterResource(CoreUiR.drawable.ic_back), stringResource(R.string.calendar_previous_month))
@@ -44,6 +49,9 @@ internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
                 state.month.format(monthFormat),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
+                fontFamily = Numbers,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
             )
             IconButton(onClick = actions.onNextMonth, modifier = Modifier.size(48.dp)) {
@@ -60,8 +68,9 @@ internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
                 val day = state.firstDayOfWeek.plus(offset)
                 Text(
                     day.getDisplayName(TextStyle.NARROW, Locale.getDefault()),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).heightIn(min = 28.dp).wrapContentHeight(Alignment.CenterVertically),
                     style = MaterialTheme.typography.labelMedium,
+                    fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
@@ -79,6 +88,7 @@ internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
                                 projected = state.projected[date],
                                 isToday = date == state.today,
                                 isSelected = date == state.selected,
+                                isFuture = date.isAfter(state.today),
                                 onClick = { actions.onSelectDay(date) },
                             )
                         }
@@ -86,7 +96,7 @@ internal fun MonthCard(state: CalendarUiState, actions: CalendarActions) {
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         Legend()
     }
 }
@@ -125,7 +135,7 @@ private fun Legend() {
 
 /**
  * One day of the grid, 48 dp tall (the minimum touch target): a round mark with the day number (and the routine letter under it when the day
- * is trained or planned). Trained = filled green, planned = dashed outline, rotation = lighter dashed outline, today = ink ring, selected = yellow.
+ * is trained or planned). Trained = filled lime, planned = dashed outline, rotation = lighter dashed outline, today = accent ring, selected = tile.
  */
 @Composable
 private fun DayCell(
@@ -135,6 +145,7 @@ private fun DayCell(
     projected: ProjectedUi?,
     isToday: Boolean,
     isSelected: Boolean,
+    isFuture: Boolean,
     onClick: () -> Unit,
 ) {
     val kind = when {
@@ -156,7 +167,7 @@ private fun DayCell(
             CellText(
                 number = date.dayOfMonth.toString(),
                 letter = letter,
-                color = markContentColor(kind),
+                color = if (kind == DayMarkKind.Rest && isFuture) MaterialTheme.colorScheme.onSurfaceVariant else markContentColor(kind),
                 bold = isToday,
             )
         }
