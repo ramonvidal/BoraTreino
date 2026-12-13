@@ -31,7 +31,8 @@ in the way and what you propose, before writing the code.
 | `:core:update` | Updating the app itself from the GitHub release page | `:core:model` |
 | `:core:testing` | Shared test fakes; tests only (`testImplementation`, never main code): `Stub...` repositories and settings, `answering<T>()`, `TestClock` | `:core:model`, `:core:data`, `:core:settings` |
 | `:feature:<name>` | One tab or screen: `today`, `calendar`, `progress`, `routines`, `settings`, `update` | `:core:*` only |
-| `:app` | Wires features together: activity, root screen, navigation | anything; nothing depends on it |
+| `:app` | Wires features together: activity, root screen, navigation | anything; nothing but `:baselineprofile` depends on it |
+| `:baselineprofile` | Test-only: generates the app's Baseline Profile on an emulator (weekly workflow); never shipped. The one module outside `:core`/`:feature` (owner's OK, December 2026) | only its target `:app`; only `:app` uses it |
 
 - **Features never depend on each other.** What two features share moves down into
   a `:core` module.

@@ -9,10 +9,14 @@ package com.boratreino.buildlogic.rules
  * - Modules in [PURE_KOTLIN] must not use Android, so their logic stays plain and testable.
  * - [TESTING] holds shared test fakes: any module may use it from a test configuration (testImplementation, ...),
  *   none from main code (implementation, api, ...).
+ * - [BASELINE_PROFILE] is the one module outside :core / :feature. It is a test-only module that drives the app on
+ *   an emulator to generate the Baseline Profile; it is never shipped. Only :app may use it (the `baselineProfile`
+ *   configuration of the androidx.baselineprofile plugin), and it may only point back at :app (its target project).
  */
 object ModuleRules {
     const val APP = ":app"
     const val TESTING = ":core:testing"
+    const val BASELINE_PROFILE = ":baselineprofile"
     private const val FEATURE_PREFIX = ":feature:"
 
     /** Every core module, with the core modules it may depend on. New ones must be added here on purpose. */
@@ -71,7 +75,7 @@ object ModuleRules {
     private fun isCore(path: String) = path in CORE_DEPENDENCIES
 
     private fun placementViolation(module: Module): String? = when {
-        module.path == APP || isFeature(module.path) || isCore(module.path) -> null
+        module.path == APP || module.path == BASELINE_PROFILE || isFeature(module.path) || isCore(module.path) -> null
         module.path.startsWith(":core:") ->
             "${module.path} is a new core module: add it to ModuleRules.CORE_DEPENDENCIES with what it may depend on"
         // Intermediate folders such as :core and :feature are fine as long as they hold no code.
@@ -88,6 +92,11 @@ object ModuleRules {
 
     private fun dependencyViolation(from: String, to: String): String? {
         val reason = when {
+            to == BASELINE_PROFILE ->
+                if (from == APP) null else "only $APP may use the baseline profile module"
+            // The profile generator targets :app (targetProjectPath); that link may show up in its configurations.
+            from == BASELINE_PROFILE ->
+                if (to == APP) null else "$BASELINE_PROFILE may not depend on other modules (only its target, $APP)"
             to == APP -> "nothing may depend on $APP"
             to == TESTING ->
                 "$TESTING holds test fakes: depend on it with testImplementation (a test configuration), never from main code"
