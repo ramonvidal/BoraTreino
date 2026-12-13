@@ -7,6 +7,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.BodyMeasurement
@@ -77,7 +78,9 @@ class UnlikelyMeasurementTest {
         tapMinus(36)
         compose.onNodeWithText("Save").performClick()
 
-        dialogButton("Save").performClick()
+        // A semantics click: the touch input can fail while the dialog's window is being laid out.
+        dialogButton("Save").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
 
         assertEquals(listOf(MeasurementType.CHEST to 90.0), saved.map { it.second to it.third })
         notShown("Save this value?")
