@@ -42,12 +42,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boratreino.core.model.CardioWeek
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.ProgressMetric
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.EmptyState
 import com.boratreino.core.ui.MachineThumb
 import com.boratreino.core.ui.cardioText
 import com.boratreino.core.ui.formatKg
 import com.boratreino.core.ui.R as CoreUiR
+import com.boratreino.core.ui.theme.Numbers
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -170,8 +170,8 @@ internal fun ProgressContent(
             )
             else -> LazyColumn(
                 Modifier.fillMaxSize().padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(start = PageSidePadding, end = PageSidePadding, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item(key = "summary") { SummaryCard(state) }
                 state.cardioThisWeek?.let { week ->
@@ -192,18 +192,24 @@ internal fun ProgressContent(
 private fun SectionTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+        style = captionStyle(),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp),
     )
 }
+
+private const val BIG_NUMBER_SIZE = 44
 
 /** "This month": three big numbers, each with a small label. */
 @Composable
 private fun SummaryCard(state: ProgressUiState) {
-    BoraCard(Modifier.fillMaxWidth()) {
+    SectionBlock(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.progress_this_month), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                stringResource(R.string.progress_this_month),
+                style = captionStyle(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BigNumber(state.trainingsThisMonth, stringResource(R.string.progress_stat_trainings), Modifier.weight(1f))
                 BigNumber(state.recordsThisMonth, stringResource(R.string.progress_stat_records), Modifier.weight(1f))
@@ -215,11 +221,10 @@ private fun SummaryCard(state: ProgressUiState) {
 
 @Composable
 private fun BigNumber(value: Int, label: String, modifier: Modifier = Modifier) {
-    Column(modifier.heightIn(min = 56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.heightIn(min = 56.dp), horizontalAlignment = Alignment.Start) {
         Text(
             value.toString(),
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
+            style = numberStyle(BIG_NUMBER_SIZE),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -229,7 +234,7 @@ private fun BigNumber(value: Int, label: String, modifier: Modifier = Modifier) 
 /** "Cardio this week: 45 min · 320 kcal". */
 @Composable
 private fun CardioWeekCard(week: CardioWeek) {
-    BoraCard(Modifier.fillMaxWidth()) {
+    SectionBlock(Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.progress_cardio_week, cardioText(week.minutes, week.calories, week.distanceM)),
             style = MaterialTheme.typography.titleMedium,
@@ -240,7 +245,7 @@ private fun CardioWeekCard(week: CardioWeek) {
 
 @Composable
 private fun ImprovedCard(rows: List<ImprovedRow>, onOpen: (Long) -> Unit) {
-    BoraCard(Modifier.fillMaxWidth()) {
+    SectionBlock(Modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val from = formatKg(row.improvement.from)
@@ -270,7 +275,7 @@ private fun ImprovedCard(rows: List<ImprovedRow>, onOpen: (Long) -> Unit) {
 /** The Exercises list: one card, one row per exercise. */
 @Composable
 private fun MachinesCard(state: ProgressUiState, onOpen: (Long) -> Unit) {
-    BoraCard(Modifier.fillMaxWidth()) {
+    SectionBlock(Modifier.fillMaxWidth()) {
         state.machines.forEachIndexed { index, row ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             val best = when (row.metric) {
@@ -338,7 +343,7 @@ private fun ExerciseRow(
     }
 }
 
-/** "+8 %" in the secondary colour, "-3 %" in the error colour, "0" muted; blank when there is nothing to compare. */
+/** "+8 %" in the accent, "-3 %" in the error colour, "0" muted; blank when there is nothing to compare. */
 @Composable
 private fun ChangeNumber(percent: Double?) {
     val scheme = MaterialTheme.colorScheme
@@ -348,16 +353,16 @@ private fun ChangeNumber(percent: Double?) {
     }
     val rounded = percent.roundToInt()
     val color: Color = when {
-        rounded > 0 -> scheme.secondary
+        rounded > 0 -> scheme.primary
         rounded < 0 -> scheme.error
         else -> scheme.onSurfaceVariant
     }
     Text(
         signedPercent(percent),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleSmall.copy(fontFamily = Numbers),
+        fontWeight = FontWeight.Medium,
         color = color,
-        modifier = Modifier.widthIn(min = 48.dp),
+        modifier = Modifier.widthIn(min = 56.dp),
         textAlign = TextAlign.End,
     )
 }

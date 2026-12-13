@@ -21,7 +21,6 @@ import com.boratreino.core.model.Forecast
 import com.boratreino.core.model.ProgressMetric
 import com.boratreino.core.model.TrendResult
 import com.boratreino.core.model.TrendVerdict
-import com.boratreino.core.ui.BoraCard
 
 /** Days in a week, to turn the rule's needed span into weeks for the text. */
 private const val DAYS_PER_WEEK = 7
@@ -75,9 +74,9 @@ internal fun TrendCard(
 ) {
     var explain by rememberSaveable { mutableStateOf(false) }
     val fit = result.fit
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.trend_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.trend_title), style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (exploratory) ExploratoryHint(stringResource(R.string.trend_exploratory_hint))
             Text(trendVerdictLabel(result.verdict), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             if (result.verdict == TrendVerdict.NOT_ENOUGH_DATA || fit == null) {

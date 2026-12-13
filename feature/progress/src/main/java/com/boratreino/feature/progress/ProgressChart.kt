@@ -107,7 +107,7 @@ internal fun ProgressChart(
     val colors = MaterialTheme.colorScheme
     val lineColor = colors.primary
     val recordColor = colors.secondary
-    val ringColor = colors.surfaceContainerLowest
+    val ringColor = colors.background
     val gridColor = colors.outlineVariant
     val crosshairColor = colors.outline
     val valueLabelColor = colors.onSurface
@@ -209,7 +209,7 @@ internal fun ProgressChart(
                 drawPath(
                     path,
                     lineColor,
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                 )
             }
 

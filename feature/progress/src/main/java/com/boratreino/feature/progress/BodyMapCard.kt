@@ -156,7 +156,7 @@ private fun BodyFigure(
     val fills = bodyShadeColors()
     val outline = MaterialTheme.colorScheme.outline
     val ink = Monolito.Ink
-    val neutralFill = MaterialTheme.colorScheme.surfaceContainerHigh
+    val neutralFill = MaterialTheme.colorScheme.surfaceVariant
     val shapes = if (front) BodyMapShapes.front else BodyMapShapes.back
     // The tap gesture below is keyed on the shapes only, so it must read the latest onTap (it knows which muscle is selected).
     val currentOnTap by rememberUpdatedState(onTap)

@@ -43,8 +43,8 @@ internal fun OverviewContent(
     LazyColumn(
         modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = PageSidePadding, end = PageSidePadding, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (report == null) return@LazyColumn
         if (report.isEmptyPeriod()) {
@@ -70,7 +70,6 @@ internal fun OverviewContent(
                     stringResource(R.string.overview_now_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp),
                 )
             }
         } else {
@@ -128,8 +127,7 @@ private const val MAX_SHOWN_FINDINGS = 3
 private fun SectionLabel(text: String) {
     Text(
         text.uppercase(Locale.getDefault()),
-        style = MaterialTheme.typography.labelLarge,
+        style = captionStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp),
     )
 }

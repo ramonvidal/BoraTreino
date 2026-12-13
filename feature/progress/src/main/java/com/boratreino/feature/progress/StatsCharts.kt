@@ -61,7 +61,7 @@ internal object StatsPalette {
     fun amber(): Color = Monolito.Warn
 
     @Composable
-    fun track(): Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    fun track(): Color = MaterialTheme.colorScheme.surfaceVariant
 }
 
 private val ChartHeight = 160.dp
@@ -192,7 +192,7 @@ internal fun HorizontalBars(values: List<BarValue>, modifier: Modifier = Modifie
 @Composable
 internal fun StackedShareBar(shares: List<ShareValue>, modifier: Modifier = Modifier) {
     val track = StatsPalette.track()
-    val gapColor = MaterialTheme.colorScheme.surfaceContainerLowest
+    val gapColor = MaterialTheme.colorScheme.background
     val description = shares.joinToString(". ") { "${it.label}: ${it.percentLabel}" }
     Column(
         modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },

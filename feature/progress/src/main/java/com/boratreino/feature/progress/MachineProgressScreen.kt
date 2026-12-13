@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,7 +36,6 @@ import com.boratreino.core.model.CardioWeek
 import com.boratreino.core.model.ProgressMetric
 import com.boratreino.core.model.ProgressRange
 import com.boratreino.core.model.SessionPoint
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.EmptyState
 import com.boratreino.core.ui.cardioText
@@ -57,6 +56,9 @@ internal data class MachineProgressActions(
     val onShowOneRm: (Boolean) -> Unit = {},
     val onCardioMetric: (ProgressMetric) -> Unit = {},
 )
+
+private const val TITLE_SIZE = 28
+private const val STAT_NUMBER_SIZE = 44
 
 @Composable
 internal fun MachineProgressScreen(
@@ -89,7 +91,7 @@ internal fun MachineProgressContent(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(state.name, style = numberStyle(TITLE_SIZE), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
                         Icon(painterResource(CoreUiR.drawable.ic_back), stringResource(CoreUiR.string.back))
@@ -115,8 +117,8 @@ private fun DetailList(state: MachineProgressUiState, actions: MachineProgressAc
     val visible = if (state.showAll) newestFirst else newestFirst.take(SESSIONS_SHOWN)
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = PageSidePadding, end = PageSidePadding, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(key = "tiles") { Tiles(state) }
         item(key = "ranges") { RangeChips(state.range, actions.onSelectRange) }
@@ -154,9 +156,8 @@ private fun DetailList(state: MachineProgressUiState, actions: MachineProgressAc
             item(key = "sessions-header") {
                 Text(
                     stringResource(R.string.progress_sessions),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 4.dp),
+                    style = captionStyle(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item(key = "sessions") { SessionsCard(state, visible) }
@@ -183,6 +184,7 @@ private fun Tiles(state: MachineProgressUiState) {
             value = if (best == null) stringResource(R.string.progress_dash) else valueText(state.metric, best.value),
             hint = best?.let { formatFullDate(it.date) },
             modifier = Modifier.weight(1f),
+            valueColor = MaterialTheme.colorScheme.primary,
         )
         StatTile(
             label = stringResource(R.string.progress_tile_change),
@@ -198,17 +200,21 @@ private fun Tiles(state: MachineProgressUiState) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, hint: String?, modifier: Modifier = Modifier) {
-    BoraCard(modifier = modifier) {
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            if (hint != null) {
-                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+private fun StatTile(
+    label: String,
+    value: String,
+    hint: String?,
+    modifier: Modifier = Modifier,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Column(
+        modifier.fillMaxWidth().heightIn(min = 64.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(label, style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = numberStyle(STAT_NUMBER_SIZE), color = valueColor)
+        if (hint != null) {
+            Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -269,9 +275,9 @@ internal fun cardioMetricName(metric: ProgressMetric): String = stringResource(
 /** The all-time bests of a cardio exercise, one neutral line each: best speed, highest intensity, longest distance, longest time. */
 @Composable
 private fun CardioRecordsCard(records: List<CardioRecord>) {
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    SectionBlock(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.stats_records_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.stats_records_title), style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             for (record in records) {
                 val value = valueText(record.metric, record.point.value)
                 val label = stringResource(
@@ -292,12 +298,14 @@ private fun CardioRecordsCard(records: List<CardioRecord>) {
 /** "Best estimated 1RM": the value, its date and the set it came from. */
 @Composable
 private fun OneRmBestCard(best: SessionPoint, today: LocalDate) {
-    StatTile(
-        modifier = Modifier.fillMaxWidth(),
-        label = stringResource(R.string.progress_one_rm_card_title),
-        value = valueText(ProgressMetric.ONE_RM, best.value),
-        hint = stringResource(R.string.progress_detail_pair, formatShortDate(best.date, today), setOnlyText(best)),
-    )
+    SectionBlock(Modifier.fillMaxWidth()) {
+        StatTile(
+            label = stringResource(R.string.progress_one_rm_card_title),
+            value = valueText(ProgressMetric.ONE_RM, best.value),
+            hint = stringResource(R.string.progress_detail_pair, formatShortDate(best.date, today), setOnlyText(best)),
+            valueColor = MaterialTheme.colorScheme.primary,
+        )
+    }
 }
 
 @Composable
@@ -323,9 +331,9 @@ private fun ChartCard(state: MachineProgressUiState, onSelect: (Int?) -> Unit) {
         ProgressMetric.SECONDS -> stringResource(R.string.progress_chart_title_seconds)
         ProgressMetric.METRES -> stringResource(R.string.progress_chart_title_metres)
     }
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    SectionBlock(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(title, style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (points.isEmpty()) {
                 Box(Modifier.fillMaxWidth().heightIn(min = 96.dp), contentAlignment = Alignment.Center) {
                     Text(
@@ -445,7 +453,7 @@ private fun chartDescription(state: MachineProgressUiState): String {
 /** The shown sessions as one card, rows separated by dividers. */
 @Composable
 private fun SessionsCard(state: MachineProgressUiState, points: List<SessionPoint>) {
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    SectionBlock(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth()) {
             points.forEachIndexed { index, point ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -468,9 +476,9 @@ private fun SessionsCard(state: MachineProgressUiState, points: List<SessionPoin
 @Composable
 private fun WeeksCard(weeks: List<CardioWeek>, today: LocalDate) {
     val currentStart = weeks.last().weekStart
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    SectionBlock(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.progress_weeks_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.progress_weeks_title), style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             WeeklyBars(weeks, description = weeksDescription(weeks))
             for (week in weeks.asReversed()) {
                 if (week.minutes == 0 && week.calories == 0 && week.distanceM == 0) continue

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.BodyMeasurement
@@ -44,8 +45,8 @@ import com.boratreino.core.model.StrengthDirection
 import com.boratreino.core.model.StrengthRow
 import com.boratreino.core.model.StrengthSummary
 import com.boratreino.core.model.SuspiciousJump
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.formatKg
+import com.boratreino.core.ui.theme.Numbers
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.max
@@ -54,6 +55,8 @@ import com.boratreino.core.ui.R as CoreUiR
 
 private val BAR_AREA_HEIGHT = 56.dp
 private val BAR_WIDTH = 28.dp
+private const val HERO_SIZE = 64
+private const val TILE_NUMBER_SIZE = 24
 
 /** A card title with an optional link on the right ("Calendar >") or plain text (the period). */
 @Composable
@@ -65,7 +68,7 @@ private fun SectionHeader(
     trailing: String? = null,
 ) {
     Row(modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(title, style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         if (link != null) {
             Row(
                 Modifier.heightIn(min = 48.dp).clickable(onClick = onLink),
@@ -109,7 +112,7 @@ internal fun FrequencySection(frequency: FrequencySummary, onOpenCalendar: () ->
     } else {
         null
     }
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
             stringResource(R.string.frequency_title),
             link = stringResource(R.string.frequency_calendar_link),
@@ -118,7 +121,7 @@ internal fun FrequencySection(frequency: FrequencySummary, onOpenCalendar: () ->
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(frequency.thisWeek.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                    Text(frequency.thisWeek.toString(), style = numberStyle(HERO_SIZE), color = colors.primary)
                     Text(
                         stringResource(R.string.frequency_this_week, frequency.goal),
                         style = MaterialTheme.typography.titleMedium,
@@ -195,7 +198,7 @@ internal fun StrengthSection(
     onOpenMachine: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
             stringResource(R.string.strength_section_title),
             trailing = stringResource(R.string.strength_section_subtitle, periodLabel(period)),
@@ -258,10 +261,10 @@ private fun StrengthRowItem(row: StrengthRow, onOpenMachine: (Long) -> Unit) {
         else -> "0%"
     }
     val colors = MaterialTheme.colorScheme
-    val (pillContainer, pillContent) = when {
-        rounded > 0 -> colors.secondaryContainer to colors.onSecondaryContainer
-        rounded < 0 -> colors.errorContainer to colors.onErrorContainer
-        else -> colors.surfaceVariant to colors.onSurfaceVariant
+    val pillContent = when {
+        rounded > 0 -> colors.primary
+        rounded < 0 -> colors.error
+        else -> colors.onSurfaceVariant
     }
     Row(
         Modifier
@@ -277,12 +280,14 @@ private fun StrengthRowItem(row: StrengthRow, onOpenMachine: (Long) -> Unit) {
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
         ExerciseSparkline(row.sparkline, subtitle)
-        Box(
-            Modifier.width(60.dp).heightIn(min = 32.dp).background(pillContainer, RoundedCornerShape(16.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(pillText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = pillContent)
-        }
+        Text(
+            pillText,
+            style = MaterialTheme.typography.titleMedium.copy(fontFamily = Numbers),
+            fontWeight = FontWeight.Medium,
+            color = pillContent,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(60.dp),
+        )
         ChevronIcon()
     }
     HorizontalDivider(color = colors.outlineVariant)
@@ -359,7 +364,7 @@ internal fun BodySection(
         body.hasTrend -> stringResource(R.string.body_note_trend, formatShortDate(latest, today).removeSuffix("."))
         else -> stringResource(R.string.body_note_once, formatShortDate(latest, today).removeSuffix("."))
     }
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
             stringResource(R.string.body_section_title),
             link = stringResource(R.string.body_log_link),
@@ -393,7 +398,7 @@ private fun MeasurementTile(tile: BodyMeasurement, modifier: Modifier = Modifier
         modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(formatDecimal(tile.valueCm, 1), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(formatDecimal(tile.valueCm, 1), style = numberStyle(TILE_NUMBER_SIZE))
         Text(
             tile.type.label(),
             style = MaterialTheme.typography.labelSmall,
@@ -426,7 +431,7 @@ internal fun HabitSection(habit: HabitSummary, today: LocalDate, modifier: Modif
     val lengthTitle = if (average != null) stringResource(R.string.habit_session_length, average) else null
     val between = habit.minutesBetweenSets
     val lengthDetail = if (between != null) stringResource(R.string.habit_between_sets, formatDecimal(between, 1)) else null
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         SectionHeader(
             stringResource(R.string.habit_section_title),
             trailing = stringResource(R.string.habit_since, formatShortDate(habit.since, today)),

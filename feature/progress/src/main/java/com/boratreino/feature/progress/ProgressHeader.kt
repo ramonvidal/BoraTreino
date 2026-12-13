@@ -1,6 +1,8 @@
 package com.boratreino.feature.progress
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,8 +50,11 @@ import com.boratreino.core.ui.R as CoreUiR
 /** Added to a label's length to get its tab weight in the page row. */
 private const val TAB_WEIGHT_PADDING = 2
 
+/** Screen title size in sp (44 to 64 in the Monolito look). */
+private const val TITLE_SIZE = 44
+
 /**
- * One tab of the page row: the BoraChip look (yellow when selected, sand otherwise, pill) with a small side padding
+ * One tab of the page row: the BoraChip look (Ink fill when selected, outlined otherwise, pill) with a small side padding
  * and a single line, so the labels fit at 360 dp in English and Portuguese ("Exercícios", "Hábito").
  */
 @Composable
@@ -58,7 +64,8 @@ private fun PageTab(label: String, selected: Boolean, onClick: () -> Unit, modif
         modifier
             .heightIn(min = 40.dp)
             .clip(CircleShape)
-            .background(if (selected) scheme.primaryContainer else scheme.surfaceVariant)
+            .background(if (selected) scheme.inverseSurface else Color.Transparent)
+            .border(1.dp, if (selected) scheme.inverseSurface else scheme.outline, CircleShape)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
             .semantics { contentDescription = label }
             .padding(horizontal = 6.dp),
@@ -67,7 +74,7 @@ private fun PageTab(label: String, selected: Boolean, onClick: () -> Unit, modif
         Text(
             label,
             style = MaterialTheme.typography.labelLarge,
-            color = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+            color = if (selected) scheme.inverseOnSurface else scheme.onSurface,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -84,11 +91,11 @@ internal fun ProgressHeader(
     showPeriod: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = PageSidePadding, top = 16.dp, end = PageSidePadding, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.progress_title),
-                style = MaterialTheme.typography.headlineMedium,
+                style = numberStyle(TITLE_SIZE),
                 modifier = Modifier.weight(1f),
             )
             if (showPeriod) PeriodSelector(period, onPeriod)
@@ -121,7 +128,7 @@ internal fun AnalysisHeader(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp, end = 16.dp, bottom = 8.dp),
+        modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = PageSidePadding, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
@@ -168,7 +175,8 @@ private fun PeriodPill(period: StatsPeriod, onClick: () -> Unit, modifier: Modif
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.heightIn(min = 40.dp).semantics {
             contentDescription = description

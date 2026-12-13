@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.BodyInsightRules
@@ -43,7 +42,6 @@ import com.boratreino.core.model.Record
 import com.boratreino.core.model.RepRange
 import com.boratreino.core.model.StatsPeriod
 import com.boratreino.core.model.StatsReport
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.formatKg
 import com.boratreino.core.ui.label
@@ -191,8 +189,8 @@ internal fun AnalysisContent(
     LazyColumn(
         modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = PageSidePadding, end = PageSidePadding, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (report == null) return@LazyColumn
         if (sections.isNotEmpty()) {
@@ -282,9 +280,9 @@ internal fun periodLabel(period: StatsPeriod): String = stringResource(
 
 @Composable
 internal fun StatsCard(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(title, style = captionStyle(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }
     }
@@ -292,7 +290,7 @@ internal fun StatsCard(title: String, modifier: Modifier = Modifier, content: @C
 
 @Composable
 internal fun StatsEmptyCard(modifier: Modifier = Modifier) {
-    BoraCard(modifier = modifier.fillMaxWidth()) {
+    SectionBlock(modifier = modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.stats_empty),
             style = MaterialTheme.typography.bodyLarge,
