@@ -364,7 +364,7 @@ private fun MachineCard(entry: SessionMachine, actions: SessionEditorActions) {
         BoraButton(
             text = stringResource(R.string.calendar_add_set),
             onClick = { actions.onAddSet(entry.machine.id) },
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             style = BoraButtonStyle.Tonal,
             leadingIcon = CoreUiR.drawable.ic_add,
         )

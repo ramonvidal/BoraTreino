@@ -109,7 +109,7 @@ private fun StepHeader(step: Int, onSkip: () -> Unit) {
                 }
             }
         }
-        // A plain text button: BoraButton's Text style fills the width and would squeeze the step title.
+        // A plain text button keeps this one small next to the step title.
         TextButton(onClick = onSkip) {
             Text(stringResource(R.string.setup_skip), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
         }

@@ -198,7 +198,7 @@ internal fun ExerciseLibraryContent(
                         BoraButton(
                             text = stringResource(R.string.library_filter_clear),
                             onClick = callbacks.onClearFilters,
-                            // The button fills the width it is given, so give it a fixed one and keep the count's.
+                            // A fixed width keeps the buttons in this column lined up.
                             modifier = Modifier.width(100.dp),
                             style = BoraButtonStyle.Text,
                         )

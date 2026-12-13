@@ -525,6 +525,7 @@ private fun RestTimerSection(state: SettingsUiState, actions: SettingsActions) {
             BoraButton(
                 text = stringResource(R.string.settings_rest_test),
                 onClick = actions.onTestRestAlarm,
+                modifier = Modifier.fillMaxWidth(),
                 style = BoraButtonStyle.Tonal,
             )
             Hint(stringResource(R.string.settings_rest_test_hint))
@@ -559,7 +560,7 @@ private fun RestAlarmWarning(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun RestAlarmWarningRow(text: String, button: String, onClick: () -> Unit) {
-    // Stacked, not side by side: BoraButton fills the width, which squeezed the text into one letter per line.
+    // Stacked, not side by side: long warnings read better above a full-width button.
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text,
@@ -605,7 +606,7 @@ private fun HealthSection(health: HealthCardState, actions: SettingsActions) {
 @Composable
 private fun NotificationsSection(actions: SettingsActions) {
     SectionCard(stringResource(R.string.settings_notifications_title)) {
-        // Stacked: BoraButton fills the width, so side by side the text got one letter per line.
+        // Stacked: the warning reads better above a full-width button.
         Text(
             stringResource(R.string.settings_notifications_off),
             style = MaterialTheme.typography.bodyLarge,

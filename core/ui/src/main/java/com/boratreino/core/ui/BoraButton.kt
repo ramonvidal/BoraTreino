@@ -3,7 +3,6 @@ package com.boratreino.core.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -29,7 +28,9 @@ enum class BoraButtonStyle { Filled, Tonal, Text }
 
 /**
  * The app's button. [BoraButtonStyle.Filled] = Ink with white text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
- * BrandSoft with Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 44 dp. The label is centred.
+ * BrandSoft with Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 44 dp. The button wraps its content: callers pass
+ * `Modifier.fillMaxWidth()` for a full-width button (or `Modifier.weight(1f)` to share a Row). In a wider button the
+ * label stays centred.
  * Disabled buttons are drawn at 38 % alpha.
  */
 @Composable
@@ -43,7 +44,6 @@ fun BoraButton(
 ) {
     val label: @Composable () -> Unit = {
         Row(
-            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
