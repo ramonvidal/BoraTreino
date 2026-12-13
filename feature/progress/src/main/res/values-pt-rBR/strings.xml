@@ -240,7 +240,7 @@
     <string name="stats_body_comp_note">Estimativa pelas medidas com fita (fórmula da Marinha americana); não é resultado médico.</string>
     <string name="stats_protein_target">Proteína: uns %1$d g por dia (%2$d–%3$d g)</string>
     <string name="stats_protein_from_lean">Pela massa magra.</string>
-    <string name="stats_protein_from_weight">Pelo peso do corpo. Registre cintura e pescoço pra uma estimativa melhor.</string>
+    <string name="stats_protein_from_weight">Pelo peso do corpo.</string>
     <string name="stats_measure_unlikely_title">Salvar esse valor?</string>
     <string name="stats_measure_unlikely_with_previous">Salvar %1$s em %2$s? A última foi %3$s.</string>
     <string name="stats_measure_unlikely_no_previous">Salvar %1$s em %2$s?</string>

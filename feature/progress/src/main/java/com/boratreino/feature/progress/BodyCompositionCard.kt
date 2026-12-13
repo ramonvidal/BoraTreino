@@ -52,7 +52,7 @@ internal fun compositionMeasuredOn(profile: BodyProfile, measurements: List<Body
 
 /**
  * Body composition: the latest body fat percent and lean mass, a line of body fat over time and the daily protein
- * target. Without enough data it says which measurements are missing. Estimates from the US Navy formula, not advice.
+ * target. Without enough data it says once which measurements are missing, and the US Navy note shows only with an estimate.
  */
 @Composable
 internal fun BodyCompositionCard(state: StatsUiState, today: LocalDate, modifier: Modifier = Modifier) {
@@ -97,7 +97,7 @@ internal fun BodyCompositionCard(state: StatsUiState, today: LocalDate, modifier
                 if (protein.fromLeanMass) R.string.stats_protein_from_lean else R.string.stats_protein_from_weight,
             ),
         )
-        MutedLine(stringResource(R.string.stats_body_comp_note))
+        if (composition != null) MutedLine(stringResource(R.string.stats_body_comp_note))
     }
 }
 

@@ -305,7 +305,7 @@
     <string name="stats_body_comp_note">Estimate from tape measurements (US Navy formula); not a medical result.</string>
     <string name="stats_protein_target">Protein: about %1$d g a day (%2$d–%3$d g)</string>
     <string name="stats_protein_from_lean">From lean mass.</string>
-    <string name="stats_protein_from_weight">From body weight. Add waist and neck for a better estimate.</string>
+    <string name="stats_protein_from_weight">From body weight.</string>
     <string name="stats_measure_unlikely_title">Save this value?</string>
     <string name="stats_measure_unlikely_with_previous">Save %1$s for %2$s? Your last was %3$s.</string>
     <string name="stats_measure_unlikely_no_previous">Save %1$s for %2$s?</string>

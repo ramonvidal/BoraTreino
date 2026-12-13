@@ -58,7 +58,7 @@ class BodyCompositionCardTest {
 
         shown("Protein: about 130 g a day (105–155 g)")
         shown("From lean mass.")
-        notShown("From body weight. Add waist and neck for a better estimate.")
+        notShown("From body weight.")
     }
 
     @Test
@@ -66,6 +66,13 @@ class BodyCompositionCardTest {
         show(measurements = listOf(measure(1, MeasurementType.WAIST, 90.0), measure(2, MeasurementType.NECK, 40.0)))
 
         notShown("To estimate body fat, log: Neck.")
+    }
+
+    @Test
+    fun `with the composition the card shows the US Navy note`() {
+        show(measurements = listOf(measure(1, MeasurementType.WAIST, 90.0), measure(2, MeasurementType.NECK, 40.0)))
+
+        shown("Estimate from tape measurements (US Navy formula); not a medical result.")
     }
 
     // Without the tape measurements
@@ -94,11 +101,18 @@ class BodyCompositionCardTest {
     }
 
     @Test
-    fun `without the composition the protein target is for the body weight and says how to improve it`() {
+    fun `without the composition the US Navy note is not shown`() {
+        show(measurements = listOf(measure(1, MeasurementType.WAIST, 90.0)))
+
+        notShown("Estimate from tape measurements (US Navy formula); not a medical result.")
+    }
+
+    @Test
+    fun `without the composition the protein target is for the body weight and says so once`() {
         show(measurements = listOf(measure(1, MeasurementType.WAIST, 90.0)))
 
         shown("Protein: about 130 g a day (95–160 g)")
-        shown("From body weight. Add waist and neck for a better estimate.")
+        shown("From body weight.")
         notShown("From lean mass.")
     }
 
@@ -109,7 +123,8 @@ class BodyCompositionCardTest {
         show(profile = null)
 
         shown("Add your height and weight in Settings to estimate body fat.")
-        notShown("From body weight. Add waist and neck for a better estimate.")
+        notShown("From body weight.")
         notShown("From lean mass.")
+        notShown("Estimate from tape measurements (US Navy formula); not a medical result.")
     }
 }
