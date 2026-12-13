@@ -3,7 +3,6 @@ package com.boratreino.feature.today
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -28,21 +26,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.MachineKind
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.MoveButtons
 import com.boratreino.core.ui.summaryLabel
 import com.boratreino.core.ui.targetText
 import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 
 /** Today with an active routine: the hero, the exercise list, the quiet actions and the energy line. */
@@ -50,14 +50,9 @@ internal fun LazyListScope.routineToday(state: TodayUiState, routines: RoutineUi
     val editing = state.editing
     item(key = "hero") { RoutineHero(state, routines, actions) }
     item(key = "list") {
-        BoraCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.today_exercises_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
+                SmallLabel(stringResource(R.string.today_exercises_title), Modifier.weight(1f))
                 if (routines.activeId != null && !editing) {
                     QuietTextButton(
                         text = stringResource(R.string.today_edit_ficha),
@@ -67,7 +62,7 @@ internal fun LazyListScope.routineToday(state: TodayUiState, routines: RoutineUi
                 }
             }
             routines.machines.forEachIndexed { index, row ->
-                if (index > 0) RowDivider()
+                RowDivider()
                 RoutineExerciseRow(row, index, routines.machines.lastIndex, editing, actions)
             }
         }
@@ -75,14 +70,14 @@ internal fun LazyListScope.routineToday(state: TodayUiState, routines: RoutineUi
     if (routines.alsoThisSession.isNotEmpty() && !editing) {
         item(key = "also") { SectionTitle(stringResource(R.string.today_also_this_session)) }
         item(key = "also_rows") {
-            BoraCard(Modifier.fillMaxWidth()) { SessionRows(routines.alsoThisSession, actions) }
+            Column(Modifier.fillMaxWidth()) { SessionRows(routines.alsoThisSession, actions) }
         }
     }
     if (!editing) item(key = "quiet") { QuietActions(state.repeatOffer, actions) }
     energyLine(state.energy)
 }
 
-/** The yellow hero of a routine: date, name, progress, the switcher and the one filled button (or the edit-mode controls). */
+/** The hero of a routine: date, name, progress, the switcher and the one filled button (or the edit-mode controls). */
 @Composable
 private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: TodayActions) {
     val resources = LocalContext.current.resources
@@ -96,8 +91,8 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
         subtitle = if (total > 0) resources.getQuantityString(R.plurals.today_machines_progress, total, doneCount, total) else null,
         ringFraction = if (total > 0) doneCount.toFloat() / total else null,
     ) {
-        RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
         if (editing) {
+            RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
             Text(
                 stringResource(R.string.today_edit_hint),
                 style = MaterialTheme.typography.bodyMedium,
@@ -125,42 +120,40 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
                 else -> HeroAction.ADD
             }
             when (action) {
-                HeroAction.START -> BoraButton(
+                HeroAction.START -> HeroButton(
                     stringResource(R.string.today_hero_start, nextName.orEmpty()),
                     { actions.onOpenMachine(nextId!!) },
-                    Modifier.fillMaxWidth(),
+                    trailingIcon = CoreUiR.drawable.ic_arrow_forward,
                 )
-                HeroAction.CONTINUE -> BoraButton(
+                HeroAction.CONTINUE -> HeroButton(
                     stringResource(R.string.today_hero_continue, nextName.orEmpty()),
                     { actions.onOpenMachine(nextId!!) },
-                    Modifier.fillMaxWidth(),
+                    trailingIcon = CoreUiR.drawable.ic_arrow_forward,
                 )
-                HeroAction.FINISH -> BoraButton(
+                HeroAction.FINISH -> HeroButton(
                     stringResource(R.string.today_hero_finish),
                     actions.onDone,
-                    Modifier.fillMaxWidth(),
-                    leadingIcon = CoreUiR.drawable.ic_check,
+                    trailingIcon = CoreUiR.drawable.ic_check,
                 )
-                HeroAction.ADD -> BoraButton(
+                HeroAction.ADD -> HeroButton(
                     stringResource(R.string.today_add_machine),
                     actions.onAddMachine,
-                    Modifier.fillMaxWidth(),
-                    leadingIcon = CoreUiR.drawable.ic_add,
+                    trailingIcon = CoreUiR.drawable.ic_add,
                 )
             }
-            if (state.session != null && action != HeroAction.FINISH) {
-                BoraButton(
-                    text = stringResource(R.string.today_hero_finish),
-                    onClick = actions.onDone,
-                    modifier = Modifier.fillMaxWidth(),
-                    style = BoraButtonStyle.Text,
-                )
+            // The routine switcher and "Finish training" stay one tap away, quietly.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
+                Spacer(Modifier.weight(1f))
+                if (state.session != null && action != HeroAction.FINISH) {
+                    QuietTextButton(text = stringResource(R.string.today_hero_finish), onClick = actions.onDone)
+                }
             }
         }
     }
 }
 
-/** One row of the routine card: picture, name, target and set dots; long press opens the row menu. */
+/** One row of the routine card: number, name, target and the "n/3" count; long press opens the row menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RoutineExerciseRow(
@@ -177,11 +170,10 @@ private fun RoutineExerciseRow(
     } else {
         targetText(row.target, row.machine.kind)
     }
+    val doneText = stringResource(R.string.today_machine_done)
     Box {
         Row(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(if (current) Monolito.BrandSoft else androidx.compose.ui.graphics.Color.Transparent)
                 .combinedClickable(
                     enabled = !editing,
                     role = Role.Button,
@@ -189,17 +181,28 @@ private fun RoutineExerciseRow(
                     onLongClick = { menuOpen = true },
                 )
                 .heightIn(min = 64.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val dim = if (row.done && !editing) 0.55f else 1f
+            // A finished exercise is dimmed, not ticked.
+            val dim = if (row.done && !editing) 0.45f else 1f
             Row(Modifier.weight(1f).alpha(dim), verticalAlignment = Alignment.CenterVertically) {
-                RowThumb(row.machine)
-                Spacer(Modifier.width(12.dp))
+                Text(
+                    "%02d".format(index + 1),
+                    modifier = Modifier.width(36.dp),
+                    fontFamily = Numbers,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 22.sp,
+                    color = if (current) Monolito.Brand else Monolito.Muted,
+                )
                 Column(Modifier.weight(1f)) {
-                    Text(row.machine.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(row.machine.name, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
                     if (supporting != null) {
-                        Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            supporting,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Monolito.Muted,
+                        )
                     }
                 }
             }
@@ -220,8 +223,18 @@ private fun RoutineExerciseRow(
                         )
                     }
                 }
-                row.done -> DoneCheck(stringResource(R.string.today_machine_done))
-                row.machine.kind != MachineKind.CARDIO -> SetDots(row.setCount, row.target.targetSets)
+                row.machine.kind != MachineKind.CARDIO -> SetCount(
+                    done = row.setCount,
+                    target = row.target.targetSets,
+                    modifier = Modifier.alpha(dim).semantics { if (row.done) contentDescription = doneText },
+                    color = if (current) Monolito.Brand else Monolito.Muted,
+                )
+                row.done -> Icon(
+                    painterResource(CoreUiR.drawable.ic_check),
+                    contentDescription = doneText,
+                    modifier = Modifier.alpha(dim).size(20.dp),
+                    tint = Monolito.Muted,
+                )
             }
         }
         DropdownMenu(expanded = menuOpen && !editing, onDismissRequest = { menuOpen = false }) {

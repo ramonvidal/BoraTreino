@@ -2,22 +2,24 @@ package com.boratreino.feature.today
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,21 +31,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.RoutineChoice
 import com.boratreino.core.ui.BoraSwitchColors
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 
-/** The card at the top (Card colour, was yellow in the Sunny look; stage 2 reworks it): date, title, optional subtitle and progress ring, then [content] (switcher and the main button). */
+/**
+ * The top of Today in the Monolito look (no card): the date line, the routine name huge, optional progress
+ * (the percentage in the accent, [subtitle] beside it, a 4 dp bar), then [content] (the main button and the quiet actions).
+ */
 @Composable
 internal fun HeroCard(
     date: String?,
@@ -52,36 +60,71 @@ internal fun HeroCard(
     ringFraction: Float?,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-            .padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f).padding(end = if (ringFraction != null) 12.dp else 0.dp)) {
-                if (date != null) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (date != null) SmallLabel(date)
+            Text(
+                title,
+                style = MaterialTheme.typography.displayLarge,
+                fontSize = 56.sp,
+                lineHeight = 56.sp,
+                letterSpacing = (-0.03).em,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = Monolito.Ink,
+            )
+            if (ringFraction != null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
                     Text(
-                        date,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Monolito.Ink.copy(alpha = 0.75f),
+                        "${(ringFraction.coerceIn(0f, 1f) * 100).toInt()}%",
+                        fontFamily = Numbers,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 40.sp,
+                        lineHeight = 44.sp,
+                        color = Monolito.Brand,
                     )
+                    if (subtitle != null) {
+                        Text(
+                            subtitle,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Monolito.Muted,
+                        )
+                    }
                 }
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Monolito.Ink,
-                )
-                if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Monolito.Ink.copy(alpha = 0.85f))
-                }
+                ProgressBar(ringFraction)
+            } else if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Monolito.Muted)
             }
-            if (ringFraction != null) ProgressRing(ringFraction)
         }
+        Spacer(Modifier.height(4.dp))
         content()
+    }
+}
+
+/** The hero's one filled button, 64 dp tall: the label in the numbers font, an optional icon at the right. */
+@Composable
+internal fun HeroButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, trailingIcon: Int? = null) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Monolito.Brand, contentColor = Monolito.OnBrand),
+        contentPadding = PaddingValues(horizontal = 22.dp),
+    ) {
+        Text(
+            text,
+            modifier = Modifier.weight(1f),
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (trailingIcon != null) {
+            Spacer(Modifier.width(12.dp))
+            Icon(painterResource(trailingIcon), contentDescription = null, Modifier.size(24.dp))
+        }
     }
 }
 
@@ -98,16 +141,15 @@ internal fun RoutineSwitcher(routines: RoutineUi, onChoose: (RoutineChoice) -> U
     }
     val label = if (name != null && routines.extra) stringResource(R.string.today_switcher_extra, base) else base
     Row(
-        Modifier.heightIn(min = 40.dp)
-            .clip(CircleShape)
-            .background(Monolito.Ink.copy(alpha = 0.1f))
+        Modifier.heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button) { open = true }
-            .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Monolito.Ink)
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Monolito.Muted)
         Spacer(Modifier.width(4.dp))
-        Icon(painterResource(CoreUiR.drawable.ic_expand_more), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
+        Icon(painterResource(CoreUiR.drawable.ic_expand_more), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Muted)
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {

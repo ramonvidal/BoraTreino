@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -23,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.CardioDraft
 import com.boratreino.core.model.CardioField
 import com.boratreino.core.model.CardioRules
-import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.Stepper
 import java.text.NumberFormat
 import java.util.Locale
@@ -153,14 +151,9 @@ internal fun cardioFieldLabel(field: CardioField): String = stringResource(
 /** The cardio bottom half: minutes / distance / intensity / calories steppers, then ONE Log button. No rest timer. */
 @Composable
 internal fun CardioLogPanel(state: MachineUiState, actions: MachineActions) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
-    ) {
+    Surface(color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             CardioSteppers(
@@ -173,11 +166,10 @@ internal fun CardioLogPanel(state: MachineUiState, actions: MachineActions) {
                 onIntensity = actions.onStepIntensity,
                 onOpenPad = actions.onOpenCardioPad,
             )
-            BoraButton(
+            LogButton(
                 text = stringResource(R.string.machine_log_cardio, cardioLogText(state.cardio)),
                 onClick = actions.onLogCardio,
                 enabled = CardioRules.canLog(state.cardio),
-                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.DayKind
 import java.text.NumberFormat
 import com.boratreino.core.ui.R as CoreUiR
@@ -88,8 +89,9 @@ internal fun LazyListScope.energyLine(energy: DayEnergyUi?) {
         val proteinText = energy.proteinGrams?.let { stringResource(R.string.today_protein, it) }
         Text(
             if (proteinText == null) kcalText else stringResource(R.string.today_energy_with_protein, kcalText, proteinText),
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(top = 8.dp),
             style = MaterialTheme.typography.bodySmall,
+            fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

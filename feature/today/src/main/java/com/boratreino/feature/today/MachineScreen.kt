@@ -5,11 +5,6 @@ import androidx.compose.runtime.setValue
 import com.boratreino.core.ui.weightLabel
 import com.boratreino.core.ui.amountLabel
 import com.boratreino.core.ui.showUndo
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boratreino.core.model.CardioField
@@ -48,7 +44,6 @@ import com.boratreino.core.model.MachineKind
 import com.boratreino.core.model.SetType
 import com.boratreino.core.model.WorkoutSet
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import com.boratreino.core.ui.EmptyState
 import com.boratreino.core.ui.ExercisePreviewDialog
@@ -264,8 +259,9 @@ internal fun MachineContent(
                     shownCount = state.sets.size
                 }
                 Column(
-                    Modifier.fillMaxSize().padding(innerPadding).verticalScroll(scroll).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    Modifier.fillMaxSize().padding(innerPadding).verticalScroll(scroll)
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     InfoChips(machine, state, actions.onApplySuggestion)
                     state.record?.let { RecordCard(recordText(it)) }
@@ -309,71 +305,59 @@ internal fun MachineContent(
     }
 }
 
-/** Back, picture, name with "Set 3 of 3" and the set dots, and the edit pencil. */
+/**
+ * The top of the exercise screen: back, the small "Set 3 of 3" label, the picture (opens the preview) and the edit
+ * pencil on one row, then the exercise name big in the numbers font.
+ */
 @Composable
 private fun ExerciseHeader(state: MachineUiState, actions: MachineActions) {
     val machine = state.machine
-    Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding()
-            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconButton(onClick = actions.onBack) {
-            Icon(painterResource(CoreUiR.drawable.ic_back), stringResource(CoreUiR.string.back))
-        }
-        if (machine != null) {
-            var preview by remember { mutableStateOf(false) }
-            val hasPicture = ExerciseImages.slugFor(machine.name, machine.libraryId) != null
-            MachineThumb(machine, size = 48.dp, onClick = if (hasPicture) ({ preview = true }) else null)
-            if (preview) ExercisePreviewDialog(machine, onDismiss = { preview = false })
-            Column(Modifier.weight(1f)) {
-                Text(
-                    machine.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconButton(onClick = actions.onBack) {
+                Icon(painterResource(CoreUiR.drawable.ic_back), stringResource(CoreUiR.string.back))
+            }
+            if (machine != null) {
                 if (state.loaded) {
                     val programmed = state.programmedSets
                     val number = state.doneSets + 1
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = if (programmed != null && !state.exerciseComplete) {
-                                stringResource(R.string.machine_set_of, number, programmed)
-                            } else {
-                                stringResource(R.string.machine_set_number, number)
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (programmed != null && programmed in 1..MAX_DOTS) SetDots(done = minOf(state.doneSets, programmed), total = programmed)
-                    }
+                    SmallLabel(
+                        text = if (programmed != null && !state.exerciseComplete) {
+                            stringResource(R.string.machine_set_of, number, programmed)
+                        } else {
+                            stringResource(R.string.machine_set_number, number)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
+                var preview by remember { mutableStateOf(false) }
+                val hasPicture = ExerciseImages.slugFor(machine.name, machine.libraryId) != null
+                MachineThumb(machine, size = 48.dp, onClick = if (hasPicture) ({ preview = true }) else null)
+                if (preview) ExercisePreviewDialog(machine, onDismiss = { preview = false })
+                IconButton(onClick = actions.onEdit) {
+                    Icon(painterResource(CoreUiR.drawable.ic_edit), stringResource(R.string.today_edit_machine))
+                }
+            } else {
+                Spacer(Modifier.weight(1f))
             }
-            IconButton(onClick = actions.onEdit) {
-                Icon(painterResource(CoreUiR.drawable.ic_edit), stringResource(R.string.today_edit_machine))
-            }
-        } else {
-            Spacer(Modifier.weight(1f))
         }
-    }
-}
-
-private const val MAX_DOTS = 8
-
-/** One dot per programmed set: green when done, sand when not. */
-@Composable
-private fun SetDots(done: Int, total: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(total) { i ->
-            val dot by animateColorAsState(
-                if (i < done) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant,
-                tween(150),
-                label = "setDot",
+        if (machine != null) {
+            Text(
+                machine.name,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
+                style = MaterialTheme.typography.displayLarge,
+                fontSize = 44.sp,
+                lineHeight = 44.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurface,
             )
-            Box(Modifier.size(10.dp).background(dot, CircleShape))
         }
     }
 }

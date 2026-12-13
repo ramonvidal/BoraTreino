@@ -18,6 +18,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.key
@@ -29,7 +36,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,18 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.CardioRules
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
 import com.boratreino.core.model.SetType
 import com.boratreino.core.model.WorkoutSet
-import com.boratreino.core.ui.BoraCard
+import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.BoraChip
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.shape.CircleShape
 import com.boratreino.core.ui.setTypeLabel
 import androidx.compose.runtime.mutableStateOf
 import com.boratreino.core.ui.suggestionText
@@ -60,60 +63,37 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
 
-/** Setup note, "Last: ..." and the tappable "Try 125 kg" as one wrapping row of chips. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Setup note, "Last: ..." and target as one muted line, then the tappable "Try 125 kg" chip. */
 @Composable
 internal fun InfoChips(machine: Machine, state: MachineUiState, onApplySuggestion: () -> Unit) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (!machine.setupNote.isNullOrBlank()) InfoChip(machine.setupNote!!)
-        val last = state.lastTime
-        val lastAt = state.lastTimeAt
-        val dateFormat = remember { DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()).withZone(ZoneId.systemDefault()) }
-        InfoChip(
-            if (last == null) {
-                stringResource(R.string.today_first_time)
-            } else if (lastAt == null) {
-                stringResource(R.string.machine_last, summaryLabel(machine, last))
-            } else {
-                stringResource(R.string.machine_last_on, summaryLabel(machine, last), dateFormat.format(lastAt))
-            },
-            muted = true,
-        )
-        // Cardio has no sets x reps target: one entry is the whole exercise.
-        state.target?.takeIf { machine.kind != MachineKind.CARDIO }?.let {
-            InfoChip(stringResource(R.string.today_target, targetText(it, machine.kind)), muted = true)
-        }
-        state.suggestion?.let { suggestion ->
-            BoraChip(label = suggestionText(suggestion), selected = true, onClick = onApplySuggestion)
-        }
+    val last = state.lastTime
+    val lastAt = state.lastTimeAt
+    val dateFormat = remember { DateTimeFormatter.ofPattern("d MMM", Locale.getDefault()).withZone(ZoneId.systemDefault()) }
+    val note = machine.setupNote?.takeIf { it.isNotBlank() }
+    val lastText = if (last == null) {
+        stringResource(R.string.today_first_time)
+    } else if (lastAt == null) {
+        stringResource(R.string.machine_last, summaryLabel(machine, last))
+    } else {
+        stringResource(R.string.machine_last_on, summaryLabel(machine, last), dateFormat.format(lastAt))
+    }
+    // Cardio has no sets x reps target: one entry is the whole exercise.
+    val targetLine = state.target?.takeIf { machine.kind != MachineKind.CARDIO }?.let {
+        stringResource(R.string.today_target, targetText(it, machine.kind))
+    }
+    Text(
+        listOfNotNull(note, lastText, targetLine).joinToString(" · "),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Monolito.Muted,
+    )
+    state.suggestion?.let { suggestion ->
+        BoraChip(label = suggestionText(suggestion), selected = true, onClick = onApplySuggestion)
     }
     if (state.suggestion is Suggestion.Down) {
         Text(
             stringResource(R.string.today_missed_twice),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** A read-only pill: sand tile, Ink text (or muted text). */
-@Composable
-private fun InfoChip(text: String, muted: Boolean = false) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-    ) {
-        Text(
-            text,
-            modifier = Modifier.heightIn(min = 24.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -154,9 +134,9 @@ internal fun SetTable(
     }
     val initialIds = remember { sets.map { it.id }.toSet() }
     val recordId = if (state.record != null) sets.lastOrNull()?.id else null
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    run {
         Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TableCell(stringResource(R.string.machine_col_set), Modifier.weight(0.4f), header = true)
                 TableCell(stringResource(R.string.machine_col_previous), Modifier.weight(1.2f), header = true)
                 TableCell(stringResource(R.string.machine_col_today), Modifier.weight(1.3f), header = true)
@@ -174,9 +154,11 @@ internal fun SetTable(
                         LaunchedEffect(Unit) { if (fresh) flash.animateTo(0f, tween(600)) }
                         val tint = MaterialTheme.colorScheme.primaryContainer
                         var menuOpen by remember { mutableStateOf(false) }
-                        Box {
+                        Box(Modifier.padding(bottom = 6.dp)) {
                         Row(
                             Modifier.fillMaxWidth()
+                                .clip(SetBlockShape)
+                                .background(Monolito.Card)
                                 .drawBehind { drawRect(tint.copy(alpha = 0.18f * flash.value)) }
                                 .heightIn(min = 52.dp)
                                 .combinedClickable(
@@ -184,7 +166,7 @@ internal fun SetTable(
                                     onClick = { onOpenSet(set) },
                                     onLongClick = { menuOpen = true },
                                 )
-                                .padding(vertical = 4.dp),
+                                .padding(horizontal = 12.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -195,7 +177,10 @@ internal fun SetTable(
                                     Text(
                                         todayTexts[index],
                                         style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = Numbers,
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 18.sp,
+                                        color = Monolito.Ink,
                                     )
                                     if (set.type != SetType.NORMAL) {
                                         Text(
@@ -205,12 +190,6 @@ internal fun SetTable(
                                         )
                                     }
                                 }
-                                Icon(
-                                    painterResource(CoreUiR.drawable.ic_check),
-                                    contentDescription = null,
-                                    modifier = Modifier.padding(start = 6.dp).size(16.dp),
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                )
                                 if (set.id == recordId) {
                                     Icon(
                                         painterResource(CoreUiR.drawable.ic_emoji_events),
@@ -243,7 +222,11 @@ internal fun SetTable(
             }
             // The set about to be logged (none while the complete panel is up).
             if (!state.exerciseComplete || state.extraSet) Row(
-                Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 4.dp),
+                Modifier.fillMaxWidth()
+                    .clip(SetBlockShape)
+                    .border(1.dp, Monolito.Brand, SetBlockShape)
+                    .heightIn(min = 52.dp)
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -253,7 +236,10 @@ internal fun SetTable(
                     nextText,
                     modifier = Modifier.weight(1.3f),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    fontFamily = Numbers,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 18.sp,
+                    color = Monolito.Ink,
                 )
             }
         }
@@ -266,6 +252,9 @@ private fun TableCell(text: String, modifier: Modifier, header: Boolean = false)
         text,
         modifier = modifier,
         style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        letterSpacing = if (header) 0.08.em else TextUnit.Unspecified,
+        color = Monolito.Muted,
     )
 }
+
+private val SetBlockShape = RoundedCornerShape(14.dp)

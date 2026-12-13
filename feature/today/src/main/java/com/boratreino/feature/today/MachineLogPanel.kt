@@ -15,11 +15,26 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import com.boratreino.core.model.RestTimerRules
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,51 +76,97 @@ import androidx.compose.runtime.mutableStateOf
 import com.boratreino.core.ui.targetText
 import com.boratreino.core.ui.R as CoreUiR
 
-/** One slim row while a rest runs: "Rest 1:12", a thin progress line, +30 s and Skip. */
+/** The rest timer while a rest runs: a Card block with a ring, "Rest 1:12" big, +30 s and Skip. */
 @Composable
 private fun RestBar(remainingSeconds: Int, totalSeconds: Int, onExtend: () -> Unit, onSkip: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.secondary,
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Monolito.Card)
+            .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.today_rest, RestTimerRules.format(remainingSeconds)),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                TextButton(onClick = onExtend, modifier = Modifier.heightIn(min = 40.dp)) {
-                    Text(stringResource(R.string.today_rest_extend, RestTimerRules.EXTEND_SECONDS))
-                }
-                TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 40.dp)) {
-                    Text(stringResource(R.string.today_rest_skip))
-                }
-            }
-            LinearProgressIndicator(
-                progress = { RestTimerRules.progress(remainingSeconds, totalSeconds) },
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp).heightIn(max = 4.dp),
-                drawStopIndicator = {},
-                color = MaterialTheme.colorScheme.secondary,
-            )
+        RestRing(RestTimerRules.progress(remainingSeconds, totalSeconds))
+        Text(
+            stringResource(R.string.today_rest, RestTimerRules.format(remainingSeconds)),
+            modifier = Modifier.weight(1f),
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Medium,
+            fontSize = 24.sp,
+            maxLines = 1,
+            color = Monolito.Ink,
+        )
+        OutlinedButton(
+            onClick = onExtend,
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, Monolito.Outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Monolito.Ink),
+            contentPadding = PaddingValues(horizontal = 14.dp),
+        ) {
+            Text(stringResource(R.string.today_rest_extend, RestTimerRules.EXTEND_SECONDS))
+        }
+        TextButton(
+            onClick = onSkip,
+            modifier = Modifier.heightIn(min = 48.dp),
+            colors = ButtonDefaults.textButtonColors(contentColor = Monolito.Muted),
+            contentPadding = PaddingValues(horizontal = 12.dp),
+        ) {
+            Text(stringResource(R.string.today_rest_skip))
         }
     }
 }
 
-/** The fixed bottom panel: rest bar (while resting), weight and reps, ONE Log button, then the quiet set-type / warm-up row. */
+/** The rest's 44 dp ring: an accent arc (the part of the rest still to go) on a dark track. */
+@Composable
+private fun RestRing(fraction: Float) {
+    val accent = Monolito.Brand
+    val track = Monolito.Tile
+    Canvas(Modifier.size(44.dp)) {
+        val stroke = 4.dp.toPx()
+        val inset = stroke / 2f
+        val arcSize = Size(size.width - stroke, size.height - stroke)
+        drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+        val sweep = 360f * fraction.coerceIn(0f, 1f)
+        if (sweep > 0f) drawArc(accent, -90f, sweep, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+    }
+}
+
+/** The one filled button of the exercise screen: 68 dp, label in the numbers font. One tap logs. */
+@Composable
+internal fun LogButton(text: String, onClick: () -> Unit, enabled: Boolean) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+        enabled = enabled,
+        shape = RoundedCornerShape(20.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Monolito.Brand,
+            contentColor = Monolito.OnBrand,
+            disabledContainerColor = Monolito.Brand.copy(alpha = 0.38f),
+            disabledContentColor = Monolito.OnBrand.copy(alpha = 0.38f),
+        ),
+    ) {
+        Text(
+            text,
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Bold,
+            fontSize = 21.sp,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The fixed bottom panel: rest block (while resting), weight and reps, ONE Log button, then the quiet set-type / warm-up row. */
 @Composable
 internal fun LogPanel(machine: Machine, state: MachineUiState, actions: MachineActions) {
     var typeSheet by remember { mutableStateOf(false) }
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-        tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
-    ) {
+    Surface(color = MaterialTheme.colorScheme.background) {
         Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             state.restSeconds?.let { RestBar(it, state.restTotalSeconds, actions.onExtendRest, actions.onSkipRest) }
@@ -159,15 +220,18 @@ internal fun LogPanel(machine: Machine, state: MachineUiState, actions: MachineA
                 )
             }
             // The one filled button on the screen, and the biggest target: one tap logs the set.
-            BoraButton(
+            LogButton(
                 text = logText,
                 onClick = actions.onLogSet,
-                modifier = Modifier.fillMaxWidth(),
                 enabled = LoggingRules.canLog(currentDraft(state), machine.kind),
             )
             val activeType = if (state.logType != SetType.NORMAL) state.logType else if (state.warmupOn) SetType.WARMUP else SetType.NORMAL
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { typeSheet = true }, modifier = Modifier.heightIn(min = 36.dp)) {
+                TextButton(
+                    onClick = { typeSheet = true },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = Monolito.Muted),
+                ) {
                     Text(stringResource(R.string.machine_set_type, setTypeLabel(activeType)))
                     Icon(
                         painterResource(CoreUiR.drawable.ic_expand_more),
@@ -177,7 +241,11 @@ internal fun LogPanel(machine: Machine, state: MachineUiState, actions: MachineA
                 }
                 if (state.warmupPlan.isNotEmpty()) {
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = actions.onOpenWarmups, modifier = Modifier.heightIn(min = 36.dp)) {
+                    TextButton(
+                        onClick = actions.onOpenWarmups,
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = Monolito.Muted),
+                    ) {
                         Text(stringResource(R.string.today_warmup_sets))
                     }
                 }
@@ -220,7 +288,7 @@ internal fun CompletePanel(state: MachineUiState, actions: MachineActions) {
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().heightIn(max = 380.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),

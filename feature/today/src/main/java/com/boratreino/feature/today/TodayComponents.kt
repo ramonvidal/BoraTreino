@@ -1,17 +1,15 @@
 package com.boratreino.feature.today
 
 import android.content.res.Resources
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,18 +25,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.Machine
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.MachineThumb
 import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 
 /** "3 exercises · 9 sets", with the right singular forms. */
@@ -89,14 +87,22 @@ internal fun MachineRow(
     }
 }
 
-/** A small grey heading above a group of rows. */
+/** A small muted label above a group of rows (12 sp, letter-spaced). */
 @Composable
 internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    SmallLabel(text, modifier.padding(top = 12.dp))
+}
+
+/** The small label of the Monolito look: 12 sp, 0.08 em letter spacing, Muted. */
+@Composable
+internal fun SmallLabel(text: String, modifier: Modifier = Modifier, color: Color = Monolito.Muted) {
     Text(
         text,
-        modifier = modifier.padding(start = 4.dp, top = 12.dp),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        fontSize = 12.sp,
+        letterSpacing = 0.08.em,
+        color = color,
     )
 }
 
@@ -139,42 +145,18 @@ internal fun QuietTextButton(
     }
 }
 
-/** Set dots: one per target set (filled lime when done); more than [MAX_DOTS] targets show "n/m" instead. */
+/** "2/3": the sets logged of the target, in the numbers font; the accent while it is the current exercise. */
 @Composable
-internal fun SetDots(done: Int, target: Int, modifier: Modifier = Modifier) {
-    if (target > MAX_DOTS) {
-        Text(
-            androidx.compose.ui.res.stringResource(R.string.today_progress, done, target),
-            modifier = modifier,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return
-    }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(target) { index ->
-            val dot by animateColorAsState(if (index < done) Monolito.Ok else Monolito.Outline, tween(150), label = "setDot")
-            Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
-        }
-    }
-}
-
-private const val MAX_DOTS = 6
-
-/** The lime round check of a finished exercise. */
-@Composable
-internal fun DoneCheck(contentDescription: String?) {
-    Box(
-        Modifier.size(26.dp).clip(CircleShape).background(Monolito.Ok),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(CoreUiR.drawable.ic_check),
-            contentDescription = contentDescription,
-            modifier = Modifier.size(16.dp),
-            tint = Monolito.OnBrand,
-        )
-    }
+internal fun SetCount(done: Int, target: Int, modifier: Modifier = Modifier, color: Color = Monolito.Muted) {
+    Text(
+        "$done/$target",
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        fontFamily = Numbers,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        color = color,
+    )
 }
 
 /** A thin line between two rows of the same card. */
@@ -183,27 +165,12 @@ internal fun RowDivider() {
     HorizontalDivider(color = Monolito.Line, thickness = 1.dp)
 }
 
-/** The hero's progress ring: ink arc on a translucent ink track, the percentage inside. */
+/** The hero's 4 dp progress bar: an accent bar on a dark track. */
 @Composable
-internal fun ProgressRing(fraction: Float, modifier: Modifier = Modifier) {
-    val ink = Monolito.Ink
+internal fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val target = fraction.coerceIn(0f, 1f)
-    val clamped by animateFloatAsState(target, tween(400), label = "ring")
-    Box(modifier.size(74.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(74.dp)) {
-            val stroke = 8.dp.toPx()
-            val inset = stroke / 2f
-            val arcSize = Size(size.width - stroke, size.height - stroke)
-            drawArc(ink.copy(alpha = 0.15f), 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
-            if (clamped > 0f) {
-                drawArc(ink, -90f, 360f * clamped, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
-            }
-        }
-        Text(
-            "${(target * 100).toInt()}%",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = ink,
-        )
+    val shown by animateFloatAsState(target, tween(400), label = "progress")
+    Box(modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Monolito.Tile)) {
+        if (shown > 0f) Box(Modifier.fillMaxWidth(shown).height(4.dp).clip(CircleShape).background(Monolito.Brand))
     }
 }

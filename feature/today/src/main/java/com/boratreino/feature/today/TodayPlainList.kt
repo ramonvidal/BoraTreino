@@ -13,26 +13,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.model.RoutineChoice
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.Mascot
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.summaryLabel
+import com.boratreino.core.ui.theme.Monolito
 import java.time.format.TextStyle
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
@@ -41,14 +40,17 @@ import com.boratreino.core.ui.R as CoreUiR
 private fun LazyListScope.plainHeader(state: TodayUiState) {
     item(key = "today_header") {
         val date = dateText(state.today)
-        Column(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp)) {
-            Text(
-                stringResource(R.string.today_app_name),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SmallLabel(stringResource(R.string.today_app_name))
             if (date != null) {
-                Text(date, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    date,
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = 44.sp,
+                    lineHeight = 46.sp,
+                    letterSpacing = (-0.02).em,
+                    color = Monolito.Ink,
+                )
             }
         }
     }
@@ -75,17 +77,13 @@ internal fun LazyListScope.emptyToday(state: TodayUiState, actions: TodayActions
 /** The recent exercises in one card under a title (no session yet). */
 private fun LazyListScope.recentList(recent: List<com.boratreino.core.model.Machine>, actions: TodayActions, title: Int) {
     item(key = "title") {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(start = 4.dp),
-        )
+        SmallLabel(stringResource(title))
     }
     if (recent.isNotEmpty()) {
         item(key = "recent") {
-            BoraCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth()) {
                 recent.forEachIndexed { index, machine ->
-                    if (index > 0) RowDivider()
+                    RowDivider()
                     PlainExerciseRow(
                         machine = machine,
                         supporting = machine.muscleGroup.label(),
@@ -113,11 +111,10 @@ internal fun LazyListScope.freeSession(
             ringFraction = null,
         ) {
             if (routines != null) RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
-            BoraButton(
+            HeroButton(
                 text = stringResource(R.string.today_add_machine),
                 onClick = actions.onAddMachine,
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = CoreUiR.drawable.ic_add,
+                trailingIcon = CoreUiR.drawable.ic_add,
             )
             if (session != null) {
                 BoraButton(
@@ -131,7 +128,7 @@ internal fun LazyListScope.freeSession(
     }
     if (session != null) {
         item(key = "session") {
-            BoraCard(Modifier.fillMaxWidth()) { SessionRows(session.machines, actions) }
+            Column(Modifier.fillMaxWidth()) { SessionRows(session.machines, actions) }
         }
     } else {
         recentList(state.recent, actions, R.string.today_pick_to_start)
@@ -143,7 +140,7 @@ internal fun LazyListScope.freeSession(
 @Composable
 internal fun SessionRows(machines: List<SessionMachineUi>, actions: TodayActions) {
     machines.forEachIndexed { index, item ->
-        if (index > 0) RowDivider()
+        RowDivider()
         PlainExerciseRow(
             machine = item.machine,
             supporting = item.summary?.let { summaryLabel(item.machine, it) },
@@ -161,18 +158,17 @@ private fun PlainExerciseRow(
 ) {
     Row(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowThumb(machine)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(machine.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(machine.name, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
             if (supporting != null) {
-                Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(supporting, style = MaterialTheme.typography.bodyMedium, color = Monolito.Muted)
             }
         }
     }
@@ -189,8 +185,9 @@ internal fun LazyListScope.restDay(state: TodayUiState, routines: RoutineUi, act
             Mascot(state.mascotSex, size = 140.dp)
             Text(
                 stringResource(R.string.today_rest_day),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.displayLarge,
+                fontSize = 44.sp,
+                lineHeight = 46.sp,
                 textAlign = TextAlign.Center,
             )
             val upcoming = routines.upcoming

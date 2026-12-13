@@ -173,8 +173,8 @@ internal fun TodayContent(
         if (!state.loaded) return@Scaffold
         LazyColumn(
             modifier = Modifier.fillMaxWidth().padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             val session = state.session
             val routines = state.routines
