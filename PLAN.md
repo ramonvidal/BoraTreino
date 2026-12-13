@@ -326,6 +326,15 @@ CI green, screenshots looked at).
 - [x] **F6: training burn per day.** Tapping a day in Calendar shows that day's training calories, gross and
       above rest, split into strength and cardio, above the daily estimate.
 
+### Performance and code organization (December 2026)
+
+- [x] **P1: profile installer.** Installs the Compose libraries' baseline profiles, also for the GitHub APK.
+- [x] **P2: no full-history scans when repeating a training.** One query finds the routine's previous session.
+- [x] **P3: app baseline profile.** Test-only `:baselineprofile` module (the one module outside `:core`/`:feature`,
+      owner's OK); a weekly workflow generates the profile on an emulator and commits it when it changed.
+- [x] **O1: large screen files split.** Today, exercise, Calendar and Settings screens in files under ~400 lines.
+- [x] **O2: detekt in CI.** detekt 2.0 on every module; findings already in the code are in a baseline.
+
 ## Settled questions
 
 - **Language**: English by default, Baianês as an option.
