@@ -32,6 +32,15 @@ internal fun Project.configureKotlinAndroid(android: CommonExtension<*, *, *, *,
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
+        // Android Lint (CI step "Android Lint"). Only ERROR severity fails; the plain-text report
+        // (build/reports/lint-results-<variant>.txt) is what CI prints, since the HTML can't be read there.
+        lint {
+            abortOnError = true
+            checkReleaseBuilds = false
+            warningsAsErrors = false
+            textReport = true
+            htmlReport = true
+        }
     }
     configureKotlin(
         "kotlinx.coroutines.ExperimentalCoroutinesApi",

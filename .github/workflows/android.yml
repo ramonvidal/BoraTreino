@@ -83,6 +83,22 @@ jobs:
             exit 1
           fi
 
+      # Android Lint: only ERROR severity fails. The app has flavors, so its task is lintSideloadDebug;
+      # the libraries have lintDebug. --continue reports every module. On failure the text reports are
+      # printed, so the findings can be read from the log.
+      - name: Android Lint
+        # Also after failed tests, like the schema step.
+        if: always()
+        run: |
+          status=0
+          ./gradlew --continue lintSideloadDebug lintDebug || status=$?
+          if [ "$status" -ne 0 ]; then
+            for f in $(find . -path '*/build/reports/lint-results-*.txt'); do
+              echo "=== $f"; cat "$f"; echo "=== end"
+            done
+          fi
+          exit $status
+
       # Pictures of the screens that the UI tests draw (Roborazzi), for checking the layout.
       - name: Collect screenshots
         if: always()

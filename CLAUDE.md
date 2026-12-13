@@ -77,6 +77,7 @@ message naming the broken rule. Never weaken or bypass it to get a build green.
 
 - `./gradlew :core:model:test testDebugUnitTest`
 - `./gradlew assembleDebug`
+- `./gradlew lintSideloadDebug lintDebug` (Android Lint: errors fail the build; CI prints the report)
 - Screenshot tests (Roborazzi) for each screen's `XxxContent`; look at them after a UI change
 - `./gradlew -p build-logic :rules:test` when the module rules change
 
