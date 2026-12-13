@@ -5,6 +5,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiScrollable
 import androidx.test.uiautomator.UiSelector
@@ -106,14 +107,36 @@ class DeviceSmokeTest {
         assertNotNull("Settings tab not shown", settingsTab)
         settingsTab.click()
         val training = device.wait(Until.findObject(By.text(TRAINING)), UI_TIMEOUT)
-        assertNotNull("Training page row not shown", training)
+        assertNotNull("Training page row not shown (tapped Settings tab)", training)
         training.click()
-        val button = device.wait(Until.findObject(By.text(TEST_ALARM)), UI_TIMEOUT) ?: run {
-            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(TEST_ALARM))
-            device.findObject(By.text(TEST_ALARM))
-        }
-        assertNotNull("Test the alarm button not found", button)
+        assertTrue(
+            "Training page did not open: \"$REST_TIMER\" not shown after tapping the Training row",
+            device.wait(Until.hasObject(By.text(REST_TIMER)), UI_TIMEOUT),
+        )
+        val button = findOnPage(TEST_ALARM)
+        assertNotNull("Test the alarm button not found on the Training page (\"$REST_TIMER\" was shown)", button)
         button.click()
+    }
+
+    private fun findNow(text: String) =
+        device.findObject(By.text(text)) ?: device.findObject(By.textContains(text.substringBefore(" (")))
+
+    /** Looks for [text], scrolling the page down: scrollUntil first, then plain swipes. */
+    private fun findOnPage(text: String): androidx.test.uiautomator.UiObject2? {
+        findNow(text)?.let { return it }
+        runCatching {
+            device.findObject(By.scrollable(true))
+                ?.scrollUntil(Direction.DOWN, Until.hasObject(By.textContains(text.substringBefore(" ("))))
+        }
+        findNow(text)?.let { return it }
+        val w = device.displayWidth
+        val h = device.displayHeight
+        repeat(SWIPES) {
+            device.swipe(w / 2, h * 8 / 10, w / 2, h * 2 / 10, SWIPE_STEPS)
+            device.waitForIdle()
+            findNow(text)?.let { return it }
+        }
+        return null
     }
 
     /** Polls the shade until the "Rest over" notification shows, or fails after [timeoutMs]. */
@@ -147,6 +170,9 @@ class DeviceSmokeTest {
         const val TODAY = "Today"
         const val SETTINGS = "Settings"
         const val TRAINING = "Training"
+        const val REST_TIMER = "Rest timer"
+        const val SWIPES = 8
+        const val SWIPE_STEPS = 25
         const val TEST_ALARM = "Test the alarm (15 s)"
         const val REST_OVER = "Rest over"
 

@@ -58,7 +58,8 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: ./gradlew connectedSideloadDebugAndroidTest
+          script: |
+            ./gradlew connectedSideloadDebugAndroidTest || (adb logcat -d -s DeviceSmokeTest:* TestRunner:* AndroidRuntime:*; exit 1)
 
       - name: Upload test reports
         if: always()
