@@ -132,7 +132,8 @@ class DeviceSmokeTest {
         val w = device.displayWidth
         val h = device.displayHeight
         repeat(SWIPES) {
-            device.swipe(w / 2, h * 8 / 10, w / 2, h * 2 / 10, SWIPE_STEPS)
+            // Away from the bottom edge: a swipe that starts there is the home gesture and leaves the app.
+            device.swipe(w / 2, h * 6 / 10, w / 2, h * 3 / 10, SWIPE_STEPS)
             device.waitForIdle()
             findNow(text)?.let { return it }
         }

@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.BodyMeasurement
@@ -79,8 +81,9 @@ class UnlikelyMeasurementTest {
         tapMinus(36)
         compose.onNodeWithText("Save").performClick()
 
-        // A semantics click: the touch input can fail while the dialog's window is being laid out.
-        dialogButton("Save").performSemanticsAction(SemanticsActions.OnClick)
+        // The sheet's Save is still there under the question (both windows count as dialogs): the question is the
+        // newest window, so its Save is the last match.
+        compose.onAllNodesWithText("Save").onLast().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
 
         assertEquals(listOf(MeasurementType.CHEST to 90.0), saved.map { it.second to it.third })

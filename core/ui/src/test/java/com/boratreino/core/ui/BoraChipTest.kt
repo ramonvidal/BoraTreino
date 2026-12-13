@@ -109,10 +109,10 @@ class BoraChipTest {
     }
 
     @Test
-    fun `a chip is at least 40 dp tall`() {
+    fun `a chip is at least 48 dp tall`() {
         setContent { BoraChip(label = "A", selected = false, onClick = {}) }
 
-        chip("A").assertHeightIsAtLeast(40.dp)
+        chip("A").assertHeightIsAtLeast(48.dp)
     }
 
     @Test
