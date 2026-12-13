@@ -44,3 +44,5 @@ include(":feature:routines")
 include(":feature:settings")
 include(":feature:setup")
 include(":feature:update")
+// Test-only: generates app/src/main/generated/baselineProfiles on an emulator. Never shipped.
+include(":baselineprofile")

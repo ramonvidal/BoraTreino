@@ -1,0 +1,104 @@
+name: Baseline profile
+
+# Generates the app's Baseline Profile on an emulator (:baselineprofile drives the real app) and commits it to
+# app/src/main/generated/baselineProfiles/, which every build then ships. Weekly and on demand; normal builds
+# never generate it (automaticGenerationDuringBuild = false in app/build.gradle.kts).
+on:
+  schedule:
+    # Mondays 05:17 UTC.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  # Pushing the updated profile.
+  contents: write
+
+concurrency:
+  group: baseline-profile-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Hardware acceleration for the emulator (the runner's documented KVM step).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Same AVD (and cache key) as device-tests.yml.
+      - name: AVD cache
+        uses: actions/cache@v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-x86_64-google_apis-pixel_6
+
+      - name: Create AVD and generate snapshot for caching
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: false
+          script: echo "Generated AVD snapshot for caching."
+
+      # Builds the sideload nonMinifiedRelease app and the generator, runs BaselineProfileGenerator on the
+      # emulator and copies the result into app/src/main/generated/baselineProfiles/.
+      - name: Generate the baseline profile
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            ./gradlew :app:generateBaselineProfile || (adb logcat -d -s Benchmark:* TestRunner:* AndroidRuntime:* ActivityManager:E; exit 1)
+
+      - name: Commit the profile if it changed
+        run: |
+          dir=app/src/main/generated/baselineProfiles
+          if [ -z "$(git status --porcelain -- "$dir")" ]; then
+            echo "profile unchanged"
+            exit 0
+          fi
+          git status --short -- "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898583+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dir"
+          git commit -m "Baseline profile: weekly update"
+          # Someone may have pushed while the emulator ran; the profile files are only ever written here.
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Upload the generator's reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-profile-reports
+          path: |
+            baselineprofile/build/outputs/androidTest-results
+            baselineprofile/build/outputs/connected_android_test_additional_output
+            app/src/main/generated/baselineProfiles
+          if-no-files-found: ignore

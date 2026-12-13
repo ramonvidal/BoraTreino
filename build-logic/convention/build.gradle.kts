@@ -46,6 +46,10 @@ gradlePlugin {
             id = "boratreino.android.compose.tests"
             implementationClass = "com.boratreino.buildlogic.AndroidComposeTestsConventionPlugin"
         }
+        register("androidBaselineProfile") {
+            id = "boratreino.android.baselineprofile"
+            implementationClass = "com.boratreino.buildlogic.AndroidBaselineProfileConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "boratreino.jvm.library"
             implementationClass = "com.boratreino.buildlogic.JvmLibraryConventionPlugin"

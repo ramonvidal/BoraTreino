@@ -3,6 +3,8 @@ plugins {
     id("boratreino.android.application")
     id("boratreino.android.compose")
     id("boratreino.android.hilt")
+    // Consumes the profile :baselineprofile generates; see .github/workflows/baseline-profile.yml.
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -96,6 +98,18 @@ android {
     }
 }
 
+// The app's own Baseline Profile, generated on an emulator by .github/workflows/baseline-profile.yml
+// (`./gradlew :app:generateBaselineProfile`) and committed. The plugin's extra build types (nonMinifiedRelease,
+// benchmarkRelease) are copies of `release`, which sets no signing config: they are signed like release (the
+// flavor's key, or the debug key when the secrets are missing), so they configure on any machine. Never published.
+baselineProfile {
+    // Normal builds never need an emulator: they ship the committed profile.
+    automaticGenerationDuringBuild = false
+    // One profile for both flavors, in app/src/main/generated/baselineProfiles/.
+    mergeIntoMain = true
+    saveInSrc = true
+}
+
 dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -123,6 +137,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // Installs the baseline profiles the Compose libraries ship, also for the GitHub APK (no Play cloud profiles).
     implementation(libs.androidx.profileinstaller)
+    baselineProfile(projects.baselineprofile)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.compose)
