@@ -14,6 +14,8 @@ android {
     defaultConfig {
         versionCode = buildNumber
         versionName = "0.$buildNumber"
+        // Device smoke tests (src/androidTest) run the real app with UiAutomator; see device-tests.yml.
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Two distributions of the same app. `sideload` is the GitHub APK with the in-app updater;
@@ -96,6 +98,9 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.uiautomator)
     implementation(projects.core.model)
     implementation(projects.core.ui)
     implementation(projects.core.notify)

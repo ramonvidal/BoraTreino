@@ -78,6 +78,9 @@ message naming the broken rule. Never weaken or bypass it to get a build green.
 - `./gradlew :core:model:test testDebugUnitTest`
 - `./gradlew assembleDebug`
 - `./gradlew lintSideloadDebug lintDebug` (Android Lint: errors fail the build; CI prints the report)
+- Device smoke tests (`.github/workflows/device-tests.yml`, `connectedSideloadDebugAndroidTest` on an API 34 emulator):
+  the real app opens and the rest alarm rings in the background and with the screen off. Behaviour that depends on
+  Android itself (permissions, alarms, background limits) needs a test here, not only Robolectric.
 - Screenshot tests (Roborazzi) for each screen's `XxxContent`; look at them after a UI change
 - `./gradlew -p build-logic :rules:test` when the module rules change
 

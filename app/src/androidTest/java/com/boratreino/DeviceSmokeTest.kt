@@ -1,0 +1,136 @@
+package com.boratreino
+
+import android.content.Context
+import android.content.Intent
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
+import androidx.test.uiautomator.Until
+import org.junit.After
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/**
+ * Smoke tests against the real installed app (no Hilt test setup, no fakes), driven with UiAutomator.
+ * They assume an English emulator, the sideload debug variant (application id `com.boratreino`).
+ */
+class DeviceSmokeTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val device = UiDevice.getInstance(instrumentation)
+    private val context: Context = instrumentation.targetContext
+    private val pkg = context.packageName
+
+    @Before
+    fun setUp() {
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
+        device.pressHome()
+        // Rest alarm needs both; the shell identity of UiAutomation is allowed to grant them.
+        device.executeShellCommand("pm grant $pkg android.permission.POST_NOTIFICATIONS")
+        device.executeShellCommand("appops set $pkg SCHEDULE_EXACT_ALARM allow")
+        device.executeShellCommand("am force-stop $pkg")
+        clearNotifications()
+    }
+
+    @After
+    fun tearDown() {
+        device.wakeUp()
+        device.executeShellCommand("cmd statusbar collapse")
+        device.pressHome()
+    }
+
+    @Test
+    fun appOpensOnTheTodayTab() {
+        launchApp()
+        assertNotNull("Today tab not shown", device.wait(Until.findObject(By.text(TODAY)), UI_TIMEOUT))
+        assertTrue("App crashed or left the foreground", device.hasObject(By.pkg(pkg)))
+    }
+
+    @Test
+    fun restOverNotificationArrivesWithAppInBackground() {
+        launchApp()
+        startRestAlarmTest()
+        device.pressHome()
+        assertRestOverNotification(WAIT_BACKGROUND_MS)
+    }
+
+    @Test
+    fun restOverNotificationArrivesWithScreenOff() {
+        launchApp()
+        startRestAlarmTest()
+        device.sleep()
+        Thread.sleep(SCREEN_OFF_WAIT_MS)
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
+        assertRestOverNotification(WAIT_AFTER_WAKE_MS)
+    }
+
+    private fun launchApp() {
+        val intent = context.packageManager.getLaunchIntentForPackage(pkg)!!
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        context.startActivity(intent)
+        assertTrue("App did not come to the foreground", device.wait(Until.hasObject(By.pkg(pkg).depth(0)), UI_TIMEOUT))
+    }
+
+    /** Settings tab, Training page, "Test the alarm (15 s)". */
+    private fun startRestAlarmTest() {
+        val settingsTab = device.wait(Until.findObject(By.text(SETTINGS)), UI_TIMEOUT)
+        assertNotNull("Settings tab not shown", settingsTab)
+        settingsTab.click()
+        val training = device.wait(Until.findObject(By.text(TRAINING)), UI_TIMEOUT)
+        assertNotNull("Training page row not shown", training)
+        training.click()
+        val button = device.wait(Until.findObject(By.text(TEST_ALARM)), UI_TIMEOUT) ?: run {
+            UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(TEST_ALARM))
+            device.findObject(By.text(TEST_ALARM))
+        }
+        assertNotNull("Test the alarm button not found", button)
+        button.click()
+    }
+
+    /** Polls the shade until the "Rest over" notification shows, or fails after [timeoutMs]. */
+    private fun assertRestOverNotification(timeoutMs: Long) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var found = false
+        while (!found && System.currentTimeMillis() < deadline) {
+            device.openNotification()
+            found = device.wait(Until.hasObject(By.text(REST_OVER)), SHADE_POLL_MS)
+            if (!found) {
+                device.executeShellCommand("cmd statusbar collapse")
+                Thread.sleep(POLL_PAUSE_MS)
+            }
+        }
+        assertTrue("\"$REST_OVER\" notification did not arrive", found)
+    }
+
+    /** Best effort: leaves the shade empty so an old notification can't satisfy a test. */
+    private fun clearNotifications() {
+        device.openNotification()
+        device.wait(Until.hasObject(By.res("com.android.systemui:id/notification_stack_scroller")), SHADE_POLL_MS)
+        val clear = device.findObject(By.text("Clear all")) ?: device.findObject(By.text("Clear"))
+        clear?.click()
+        device.executeShellCommand("cmd statusbar collapse")
+        device.pressHome()
+    }
+
+    private companion object {
+        // Strings from app, feature/settings and core/notify (English).
+        const val TODAY = "Today"
+        const val SETTINGS = "Settings"
+        const val TRAINING = "Training"
+        const val TEST_ALARM = "Test the alarm (15 s)"
+        const val REST_OVER = "Rest over"
+
+        const val UI_TIMEOUT = 20_000L
+        const val SHADE_POLL_MS = 5_000L
+        const val POLL_PAUSE_MS = 1_000L
+        // The alarm is 15 s; generous margins for a slow CI emulator.
+        const val WAIT_BACKGROUND_MS = 45_000L
+        const val SCREEN_OFF_WAIT_MS = 25_000L
+        const val WAIT_AFTER_WAKE_MS = 20_000L
+    }
+}
