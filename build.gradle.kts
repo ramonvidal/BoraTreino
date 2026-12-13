@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt) apply false
     alias(libs.plugins.androidx.room) apply false
+    // Static analysis; applied to each Kotlin module by the convention plugins (configureDetekt).
+    alias(libs.plugins.detekt) apply false
     // Fails the build when the module structure in CLAUDE.md is broken.
     id("boratreino.module-rules")
 }

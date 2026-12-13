@@ -251,6 +251,13 @@ internal class RoomWorkoutStore(private val db: BoraTreinoDatabase) : WorkoutSto
     override fun observeSessions(): Flow<List<Session>> =
         sessionDao.observeAll().map { list -> list.map { it.toModel() } }
 
+    override suspend fun previousSessionOfRoutine(
+        routineId: Long,
+        before: Instant,
+        excludeSessionId: Long,
+        finishedOnly: Boolean,
+    ): Session? = sessionDao.previousOfRoutine(routineId, before.toEpochMilli(), excludeSessionId, finishedOnly)?.toModel()
+
     override fun observePlannedWorkouts(): Flow<List<PlannedWorkout>> =
         plannedDao.observeAll().map { list -> list.map { it.toModel() } }
 

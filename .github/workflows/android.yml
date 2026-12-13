@@ -70,6 +70,19 @@ jobs:
         # --continue: report every failing module in one run; the step still fails if any test failed.
         run: ./gradlew --continue :core:model:test testDebugUnitTest
 
+      # Static analysis (config/detekt). Findings that existed before detekt was added are in
+      # config/detekt/baseline.xml; anything new fails. No SDK or compilation needed.
+      - name: Detekt
+        # detekt prints each finding to the log; on failure also dump any written text/markdown reports.
+        run: |
+          ./gradlew --continue detekt || {
+            status=$?
+            find . -path '*/build/reports/detekt/*' \( -name '*.md' -o -name '*.txt' \) | sort | while read -r f; do
+              echo "=== $f"; cat "$f"
+            done
+            exit $status
+          }
+
       # Room writes the database schema while compiling; it must be committed (CLAUDE.md, "Data").
       # On a mismatch the generated files are printed so they can be copied into the repo.
       - name: Room schemas are committed

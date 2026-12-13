@@ -121,6 +121,8 @@ dependencies {
     "sideloadImplementation"(projects.feature.update)
 
     implementation(libs.androidx.core.ktx)
+    // Installs the baseline profiles the Compose libraries ship, also for the GitHub APK (no Play cloud profiles).
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.compose)

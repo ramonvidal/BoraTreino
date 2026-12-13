@@ -172,9 +172,7 @@ internal class DefaultHistoryRepository @Inject constructor(
         routineId ?: return emptyList()
         val session = newSessionOn(date, now, routineId, isExtra)
         // Flows are read before the write transaction.
-        val previous = store.observeSessions().first()
-            .filter { it.routineId == routineId && it.startedAt < session.startedAt }
-            .maxByOrNull { it.startedAt }
+        val previous = store.previousSessionOfRoutine(routineId, session.startedAt, NO_SESSION, finishedOnly = false)
             ?: return emptyList()
         val items = store.routineItems(routineId)
         val suggestions = if (mode == RepeatMode.SUGGESTED) store.repeatSuggestions(items, NO_SESSION) else emptyMap()
@@ -244,9 +242,7 @@ internal class DefaultHistoryRepository @Inject constructor(
         // Flows are read before the write transaction.
         val session = store.session(sessionId) ?: throw IllegalArgumentException("No session $sessionId")
         val routineId = session.routineId ?: return emptyList()
-        val previous = store.observeSessions().first()
-            .filter { it.routineId == routineId && it.id != sessionId && it.startedAt < session.startedAt }
-            .maxByOrNull { it.startedAt }
+        val previous = store.previousSessionOfRoutine(routineId, session.startedAt, sessionId, finishedOnly = false)
             ?: return emptyList()
         val items = store.routineItems(routineId)
         val suggestions = if (mode == RepeatMode.SUGGESTED) store.repeatSuggestions(items, sessionId) else emptyMap()

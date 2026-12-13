@@ -88,6 +88,13 @@ internal interface SessionDao {
     @Query("UPDATE sessions SET isExtra = :extra WHERE id = :id")
     suspend fun setExtra(id: Long, extra: Boolean)
 
+    /** The latest session of [routineId] other than [excludeId] that started before [before]; ties on start take the lowest id. */
+    @Query(
+        "SELECT * FROM sessions WHERE routineId = :routineId AND id <> :excludeId AND startedAt < :before " +
+            "AND (:finishedOnly = 0 OR endedAt IS NOT NULL) ORDER BY startedAt DESC, id ASC LIMIT 1",
+    )
+    suspend fun previousOfRoutine(routineId: Long, before: Long, excludeId: Long, finishedOnly: Boolean): SessionEntity?
+
     /** Routine of the most recent finished session that had one. */
     @Query("SELECT routineId FROM sessions WHERE routineId IS NOT NULL AND endedAt IS NOT NULL AND isExtra = 0 ORDER BY startedAt DESC, id DESC LIMIT 1")
     fun observeLastRoutineId(): Flow<Long?>

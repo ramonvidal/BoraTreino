@@ -1,0 +1,77 @@
+# detekt configuration. Applied on top of detekt's defaults (buildUponDefaultConfig = true),
+# so only differences from the defaults are listed here.
+# Existing findings that this config still reports live in baseline.xml next to this file;
+# new findings fail the build. Regenerate it with config/detekt/regenerate-baseline.sh.
+
+complexity:
+  LongParameterList:
+    # Composables take state and callbacks as parameters; that is the Compose idiom.
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 8
+    ignoreDefaultParameters: true
+  LongMethod:
+    # Composable screens are long declarative trees, not long algorithms.
+    allowedLines: 80
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    allowedFunctionsPerFile: 25
+    allowedFunctionsPerClass: 25
+    allowedFunctionsPerInterface: 25
+    allowedFunctionsPerObject: 25
+    allowedFunctionsPerEnum: 25
+    ignoreOverridden: true
+    ignorePrivate: true
+  LargeClass:
+    allowedLines: 800
+
+naming:
+  FunctionNaming:
+    # @Composable functions are PascalCase; everything else is camelCase.
+    functionPattern: '[a-z][a-zA-Z0-9]*|[A-Z][a-zA-Z0-9]*'
+  MatchingDeclarationName:
+    # A screen file often holds its private state or helper types next to the composable.
+    active: false
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+style:
+  MagicNumber:
+    ignoreNamedArgument: true
+    ignoreRanges: true
+    ignoreEnums: true
+    ignoreAnnotation: true
+    ignoreNumbers: ['-1', '0', '1', '2', '3', '4', '5', '10', '100', '1000']
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/*.kts'
+      - '**/*Preview*.kt'
+      # Drawing and layout code is full of literal sizes, angles and fractions; business rules in
+      # :core:model, :core:data and the like still get the check.
+      - '**/feature/**'
+      - '**/core/ui/**'
+      - '**/app/src/**'
+  MaxLineLength:
+    # The code is formatted to 120 in most places but long Compose lines are common; 160 catches only outliers.
+    maxLineLength: 160
+    excludeCommentStatements: true
+  StringShouldBeRawString:
+    active: false
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+  ThrowsCount:
+    max: 3
+  ForbiddenComment:
+    # TODO and FIXME comments are allowed; STOPSHIP is not.
+    comments:
+      - reason: 'Address STOPSHIP before shipping the code.'
+        value: 'STOPSHIP:'
+
+exceptions:
+  TooGenericExceptionCaught:
+    # Backup/import and notification code deliberately guards against any failure.
+    active: false
+  SwallowedException:
+    active: false

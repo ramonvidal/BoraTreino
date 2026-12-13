@@ -158,6 +158,11 @@ interface WorkoutStore {
     fun observeAllSets(): Flow<List<WorkoutSet>>
     /** Every session, open or closed, by start time. */
     fun observeSessions(): Flow<List<Session>>
+    /**
+     * The latest session of [routineId] (by start, ties by lowest id) other than [excludeSessionId] that started
+     * before [before], and finished (has an end) when [finishedOnly]; null when none. One indexed query, not a history scan.
+     */
+    suspend fun previousSessionOfRoutine(routineId: Long, before: Instant, excludeSessionId: Long, finishedOnly: Boolean): Session?
 
     // Planned workouts
 

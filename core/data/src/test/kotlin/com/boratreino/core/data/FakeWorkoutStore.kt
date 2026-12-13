@@ -453,6 +453,20 @@ internal class FakeWorkoutStore : WorkoutStore {
 
     override fun observeSessions(): Flow<List<Session>> = observe { sessionsByStart() }
 
+    /** Latest start first, lowest id on equal starts; strictly before [before]; open ones out when [finishedOnly]. */
+    override suspend fun previousSessionOfRoutine(
+        routineId: Long,
+        before: Instant,
+        excludeSessionId: Long,
+        finishedOnly: Boolean,
+    ): Session? = sessions
+        .filter { it.routineId == routineId }
+        .filter { it.id != excludeSessionId }
+        .filter { it.startedAt.isBefore(before) }
+        .filter { !finishedOnly || it.endedAt != null }
+        .sortedWith(compareByDescending<Session> { it.startedAt }.thenBy { it.id })
+        .firstOrNull()
+
     // Body measurements
 
     /** Newest date first, then highest id first, like the store's query. */

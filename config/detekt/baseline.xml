@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:BodyMapCard.kt:most != null &amp;&amp; least != null &amp;&amp; sets.getValue(most) > 0 &amp;&amp; most != least</ID>
+    <ID>ComplexCondition:CardioRules.kt:CardioRules$distanceM != null &amp;&amp; seconds != null &amp;&amp; distanceM > 0 &amp;&amp; seconds > 0</ID>
+    <ID>ComplexCondition:Json.kt:Json.Parser$i &lt; s.length &amp;&amp; (s[i] == ' ' || s[i] == '\n' || s[i] == '\t' || s[i] == '\r')</ID>
+    <ID>ComplexCondition:Json.kt:Json.Parser$i &lt; s.length &amp;&amp; (s[i] in '0'..'9' || s[i] == '.' || s[i] == 'e' || s[i] == 'E' || s[i] == '+' || s[i] == '-')</ID>
+    <ID>ComplexCondition:MachineViewModel.kt:MachineViewModel$calculator &amp;&amp; kind.measure == SetMeasure.REPS &amp;&amp; log.thisSession.isEmpty() &amp;&amp; draft.weightKg > 0.0</ID>
+    <ID>ComplexCondition:StatsRules.kt:StatsRules$!isPush &amp;&amp; !isPull &amp;&amp; !isUpper &amp;&amp; !isLower</ID>
+    <ID>CyclomaticComplexMethod:Backup.kt:BackupCodec$private fun decodeOrThrow: BackupDecodeResult</ID>
+    <ID>CyclomaticComplexMethod:MachineEditorScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun MachineEditorContent</ID>
+    <ID>CyclomaticComplexMethod:MachineProgressViewModel.kt:internal fun buildMachineState: MachineProgressUiState</ID>
+    <ID>CyclomaticComplexMethod:MachineScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MachineContent</ID>
+    <ID>CyclomaticComplexMethod:MachineViewModel.kt:MachineViewModel$internal fun confirmPad</ID>
+    <ID>CyclomaticComplexMethod:Progress.kt:ProgressRules$fun points: List&lt;SessionPoint></ID>
+    <ID>CyclomaticComplexMethod:ProgressChart.kt:@Composable internal fun ProgressChart</ID>
+    <ID>CyclomaticComplexMethod:SessionSummaries.kt:SetSummary.Companion$fun of: SetSummary?</ID>
+    <ID>CyclomaticComplexMethod:SettingsContent.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsContent</ID>
+    <ID>CyclomaticComplexMethod:StatsContent.kt:@Composable internal fun AnalysisContent</ID>
+    <ID>CyclomaticComplexMethod:StatsRules.kt:StatsRules$private fun balance: BalanceStats</ID>
+    <ID>CyclomaticComplexMethod:SuspiciousJumpRules.kt:SuspiciousJumpRules$fun find: SuspiciousJump?</ID>
+    <ID>CyclomaticComplexMethod:TodayShare.kt:internal fun summaryTexts: SummaryTexts</ID>
+    <ID>EmptyFunctionBlock:UpdatesWiring.kt:{ }</ID>
+    <ID>LargeClass:MigrationTest.kt:MigrationTest</ID>
+    <ID>LargeClass:StatsRulesTest.kt:StatsRulesTest</ID>
+    <ID>LongMethod:Backup.kt:BackupCodec$fun encode: String</ID>
+    <ID>LongMethod:Backup.kt:BackupCodec$private fun decodeOrThrow: BackupDecodeResult</ID>
+    <ID>LongMethod:BodyCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun BodySection</ID>
+    <ID>LongMethod:BoraTreinoNavHost.kt:@Composable fun BoraTreinoNavHost</ID>
+    <ID>LongMethod:ExerciseLibraryScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ExerciseLibraryContent</ID>
+    <ID>LongMethod:MachineEditorScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun MachineEditorContent</ID>
+    <ID>LongMethod:MachineLogPanel.kt:@Composable internal fun LogPanel</ID>
+    <ID>LongMethod:MachineScreen.kt:@Composable internal fun MachineScreen</ID>
+    <ID>LongMethod:MachineSetTable.kt:@OptIn(ExperimentalFoundationApi::class) @Composable internal fun SetTable</ID>
+    <ID>LongMethod:MeasurementsCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun MeasurementsCard</ID>
+    <ID>LongMethod:OverviewContent.kt:@Composable internal fun OverviewContent</ID>
+    <ID>LongMethod:OverviewSections.kt:@Composable internal fun FrequencySection</ID>
+    <ID>LongMethod:ProgressChart.kt:@Composable internal fun ProgressChart</ID>
+    <ID>LongMethod:ProgressSamples.kt:ProgressSamples$fun point: SessionPoint</ID>
+    <ID>LongMethod:RoutineEditorScreen.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun RoutineEditorContent</ID>
+    <ID>LongMethod:RoutinesScreen.kt:@OptIn(ExperimentalLayoutApi::class) @Composable private fun RoutineCard</ID>
+    <ID>LongMethod:SessionEditorScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun EditSetSheet</ID>
+    <ID>LongMethod:SettingsScreen.kt:@Composable internal fun SettingsScreen</ID>
+    <ID>LongMethod:StatsContent.kt:@Composable internal fun AnalysisContent</ID>
+    <ID>LongMethod:TodayHero.kt:@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class) @Composable internal fun RoutineSwitcher</ID>
+    <ID>LoopWithTooManyJumpStatements:PatternRules.kt:PatternRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:Records.kt:RecordRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:RepeatSupport.kt:for</ID>
+    <ID>LoopWithTooManyJumpStatements:SuspiciousJumpRules.kt:SuspiciousJumpRules$for</ID>
+    <ID>LoopWithTooManyJumpStatements:WarmupRules.kt:WarmupRules$for</ID>
+    <ID>MagicNumber:CalendarRules.kt:CalendarRules$18</ID>
+    <ID>MagicNumber:CalendarRules.kt:CalendarRules$7</ID>
+    <ID>MagicNumber:CardioRules.kt:CardioRules$3.6</ID>
+    <ID>MagicNumber:CardioRules.kt:CardioRules$30L</ID>
+    <ID>MagicNumber:CardioRules.kt:CardioRules$60L</ID>
+    <ID>MagicNumber:CardioRules.kt:CardioRules$7</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$0.5f</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$12</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$1e9</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$2.5</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$45</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$6</ID>
+    <ID>MagicNumber:ChartRules.kt:ChartRules$7</ID>
+    <ID>MagicNumber:DataStoreTrainingSettings.kt:DataStoreTrainingSettings$60</ID>
+    <ID>MagicNumber:EnergyRules.kt:EnergyRules$3_600_000.0</ID>
+    <ID>MagicNumber:EnergyRules.kt:EnergyRules$6.25</ID>
+    <ID>MagicNumber:HealthExportRules.kt:HealthExportRules$1099511628211L</ID>
+    <ID>MagicNumber:OneRepMaxRules.kt:OneRepMaxRules$30.0</ID>
+    <ID>MagicNumber:PatternRules.kt:PatternRules$0.5</ID>
+    <ID>MagicNumber:PatternRules.kt:PatternRules$1e-14</ID>
+    <ID>MagicNumber:ReminderRules.kt:ReminderSettings$18</ID>
+    <ID>MagicNumber:RestTimerRules.kt:RestTimerRules$60</ID>
+    <ID>MagicNumber:RestTimerRules.kt:RestTimerRules$999</ID>
+    <ID>MagicNumber:SessionTimeRules.kt:SessionTimeRules$30L</ID>
+    <ID>MagicNumber:SessionTimeRules.kt:SessionTimeRules$60L</ID>
+    <ID>MagicNumber:StarterMachines.kt:StarterMachines$2.5</ID>
+    <ID>MagicNumber:StatsRules.kt:StatsRules$12</ID>
+    <ID>MagicNumber:StatsRules.kt:StatsRules$13</ID>
+    <ID>MagicNumber:StatsRules.kt:StatsRules$52</ID>
+    <ID>MagicNumber:StatsRules.kt:StatsRules$8</ID>
+    <ID>MagicNumber:TrendRules.kt:TrendRules$1.96</ID>
+    <ID>MaxLineLength:BackupCodecTest.kt:BackupCodecTest$"\"plannedWorkouts\":[{\"date\":\"2026-11-12\",\"routineId\":1,\"position\":0},{\"date\":\"2026-11-12\",\"routineId\":2,\"position\":1},{\"date\":\"2026-11-14\",\"routineId\":2,\"position\":0}]"</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.ABS, floatArrayOf(43.7f, 58.8f, 48.6f, 57.1f, 49f, 67.3f, 48.6f, 84.5f, 48.2f, 107.3f, 44.5f, 103.7f, 40.8f, 91.4f, 40.8f, 78.4f, 41.2f, 64.5f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.ABS, floatArrayOf(56.3f, 59.2f, 58f, 64.1f, 58.4f, 78f, 58.4f, 92.7f, 56.3f, 98.4f, 55.1f, 104.1f, 51.4f, 107.8f, 51f, 84.5f, 50.6f, 67.3f, 51f, 57.1f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.CALVES, floatArrayOf(24.9f, 194.7f, 27.8f, 164.9f, 28.2f, 160.4f, 26.1f, 154.3f, 24.9f, 157.6f, 22.4f, 161.6f, 20.8f, 167.8f, 22f, 188.2f, 20.8f, 195.5f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.CALVES, floatArrayOf(29.4f, 160.4f, 28.5f, 167.2f, 24.7f, 179.6f, 23.8f, 192.8f, 25.5f, 197f, 28.5f, 193.2f, 29.8f, 180f, 31.9f, 171.1f, 31.9f, 166.8f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.CALVES, floatArrayOf(35.5f, 158.4f, 35.9f, 162.4f, 35.9f, 166.9f, 35.1f, 172.2f, 35.1f, 176.7f, 32.2f, 182f, 30.6f, 187.3f, 26.9f, 194.7f, 27.3f, 187.8f, 28.2f, 180.4f, 28.6f, 175.5f, 29f, 169.8f, 29.8f, 164.1f, 30.2f, 158.8f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.CALVES, floatArrayOf(37.4f, 165.1f, 35.3f, 167.7f, 33.2f, 171.9f, 31.1f, 180.4f, 30.2f, 191.9f, 34f, 200f, 38.7f, 190.6f, 39.1f, 168.9f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.CALVES, floatArrayOf(70.6f, 160.4f, 72.3f, 168.5f, 75.7f, 179.1f, 76.6f, 192.8f, 74.5f, 196.6f, 72.3f, 193.6f, 70.6f, 179.6f, 68.1f, 168.1f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.HAMSTRINGS, floatArrayOf(28.9f, 122.1f, 31.1f, 129.4f, 36.6f, 126f, 35.3f, 135.3f, 34.5f, 150.2f, 29.4f, 158.3f, 28.9f, 146.8f, 27.7f, 141.3f, 27.2f, 131.5f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.HAMSTRINGS, floatArrayOf(71.5f, 121.7f, 69.4f, 128.9f, 63.8f, 126f, 65.5f, 136.6f, 66.4f, 150.2f, 71.1f, 158.3f, 71.5f, 147.7f, 72.8f, 142.1f, 73.6f, 131.9f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.HIPS, floatArrayOf(47.8f, 110.6f, 44.9f, 125.3f, 42f, 115.9f, 40.4f, 113.1f, 39.6f, 107.3f, 38f, 102.4f, 34.7f, 93.9f, 39.6f, 92.2f, 41.6f, 99.2f, 43.7f, 105.3f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.QUADRICEPS, floatArrayOf(34.7f, 98.8f, 37.1f, 108.2f, 37.1f, 127.8f, 34.3f, 137.1f, 31f, 132.7f, 29.4f, 120f, 28.2f, 111.4f, 29.4f, 100.8f, 32.2f, 94.7f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.QUADRICEPS, floatArrayOf(38.8f, 129.4f, 38.4f, 112.2f, 41.2f, 118.4f, 44.5f, 129.4f, 42.9f, 135.1f, 40f, 146.1f, 36.3f, 146.5f, 35.5f, 140f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.QUADRICEPS, floatArrayOf(63.3f, 105.7f, 64.5f, 100f, 66.9f, 94.7f, 70.2f, 101.2f, 71f, 111.8f, 68.2f, 133.1f, 65.3f, 137.6f, 62.4f, 128.6f, 62f, 111.4f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.TRAPS, floatArrayOf(44.7f, 21.7f, 47.7f, 21.7f, 47.2f, 38.3f, 47.7f, 64.7f, 38.3f, 53.2f, 35.3f, 40.9f, 31.1f, 36.6f, 39.1f, 33.2f, 43.8f, 27.2f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.TRAPS, floatArrayOf(52.3f, 21.7f, 55.7f, 21.7f, 56.6f, 27.2f, 60.9f, 32.8f, 68.9f, 36.6f, 64.7f, 40.4f, 61.7f, 53.2f, 52.3f, 64.7f, 53.2f, 38.3f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(Muscle.UPPER_BACK, floatArrayOf(68.9f, 38.7f, 71.9f, 49.4f, 71.5f, 56.2f, 66f, 75.3f, 52.8f, 71.1f, 52.8f, 66.4f, 63.4f, 54.5f, 66.4f, 41.7f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(null, floatArrayOf(33.9f, 140f, 34.7f, 143.3f, 35.5f, 147.3f, 36.3f, 151f, 35.1f, 156.7f, 29.8f, 156.7f, 27.3f, 152.7f, 27.3f, 147.3f, 30.2f, 144.1f))</ID>
+    <ID>MaxLineLength:BodyMapShapes.kt:BodyMapShapes$BodyShape(null, floatArrayOf(42.4f, 2.9f, 40f, 11.8f, 42f, 19.6f, 46.1f, 23.3f, 49.8f, 25.3f, 54.7f, 22.4f, 57.6f, 19.2f, 59.2f, 10.2f, 57.1f, 2.4f, 49.8f, 0f))</ID>
+    <ID>MaxLineLength:DatabaseModule.kt:DatabaseModule$.</ID>
+    <ID>MaxLineLength:ExerciseImages.kt:Text(text, modifier = modifier.clickable { uriHandler.openUri(ExerciseImages.LICENSE_URL) }, style = style.copy(color = MaterialTheme.colorScheme.onSurfaceVariant), textAlign = TextAlign.Start)</ID>
+    <ID>MaxLineLength:HistoryRepositoryTest.kt:HistoryRepositoryTest$Routine(id = 0, planId = plan.id, name = "Routine $shortName", shortName = shortName, position = store.allRoutines().size + 1, weekdays = emptySet())</ID>
+    <ID>MaxLineLength:MachineLogPanel.kt:Modifier.fillMaxWidth().navigationBarsPadding().heightIn(max = 380.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp)</ID>
+    <ID>MaxLineLength:MachineRoutineFinishTest.kt:MachineRoutineFinishTest.FakeTraining$val set = WorkoutSet(200L + setLogged.size, 5L, machineId, setLogged.size, draft.weightKg, draft.reps, null, null, null, Instant.parse("2026-11-09T18:11:00Z"), draft.type)</ID>
+    <ID>MaxLineLength:MigrationTest.kt:MigrationTest$db.query("SELECT id, sessionId, machineId, position, weightKg, reps, seconds, calories, distanceM, loggedAt, type FROM workout_sets ORDER BY id")</ID>
+    <ID>MaxLineLength:NextRoutineRulesTest.kt:NextRoutineRulesTest$assertEquals(listOf(b), dayOf(ownerRoutines, lastRoutineId = a.id, today = DayOfWeek.TUESDAY, trainingDays = ownerDays, planned = listOf(f), doneToday = setOf(f.id)))</ID>
+    <ID>MaxLineLength:PatternRulesTest.kt:PatternRulesTest$val speed = listOf(SessionPoint(90L, date(0), 10.0, WorkoutSet(90L, 90L, 7L, 0, null, null, 600, null, 1500, date(0).atStartOfDay(ZoneOffset.UTC).toInstant()), 1))</ID>
+    <ID>MaxLineLength:ProgressScreen.kt:ProgressMetric.INTENSITY -> stringResource(R.string.progress_from_to_intensity, formatIntensity(row.improvement.from), formatIntensity(row.improvement.to))</ID>
+    <ID>MaxLineLength:ProgressViewModel.kt:ProgressRules.improvement(progress.points, today)?.let { ImprovedRow(progress.machine, progress.metric, it, trendOf(progress.points.map { p -> p.value })) }</ID>
+    <ID>MaxLineLength:RestTimerViews.kt:TextButton</ID>
+    <ID>MaxLineLength:RestTimerViews.kt:colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)</ID>
+    <ID>MaxLineLength:RoutineUpdateRulesTest.kt:RoutineUpdateRulesTest$val applied = RoutineUpdateRules.apply(1, listOf(item(1, targetSets = 3, repsMin = 6, repsMax = 8), item(2, targetSets = 3, position = 1, repsMin = 15, repsMax = 20)), update)</ID>
+    <ID>MaxLineLength:RoutinesLibraryViewModelTest.kt:RoutinesLibraryViewModelTest$private val lateral = exercise("Side_Lateral_Raise", "Side Lateral Raise", "Elevação lateral", LibraryEquipment.DUMBBELL, LibraryLevel.BEGINNER, listOf("shoulders"))</ID>
+    <ID>MaxLineLength:SetTypeMappersTest.kt:SetTypeMappersTest$val e = WorkoutSetEntity(sessionId = 1, machineId = 1, position = 0, weightKg = null, reps = null, seconds = null, calories = null, distanceM = null, loggedAt = 0)</ID>
+    <ID>MaxLineLength:SettingsViewModelTest.kt:SettingsViewModelTest$assertTrue(SettingsUiState(reminders = noReminders, restTimer = RestTimerSettings(enabled = true), notificationsGranted = false).showNotificationsSection)</ID>
+    <ID>MaxLineLength:SettingsViewModelTest.kt:SettingsViewModelTest$viewModel = SettingsViewModel(settings, FakeBackup(), scheduler, health, access, FakeBodySettings(), StubBackupSettings(), StubAutoBackupScheduler(), context, Clock.systemUTC())</ID>
+    <ID>MaxLineLength:SmallStepper.kt:IconButton</ID>
+    <ID>MaxLineLength:TodayRoutineUpdateTest.kt:TodayRoutineUpdateTest$val vm = TodayViewModel(training, NoMachines(), routines, IdleRest(), FakeHistory(), FakeBodySettings(), com.boratreino.core.testing.StubMeasurementRepository(), TodayTestClock)</ID>
+    <ID>MaxLineLength:TodayViewModelEditTest.kt:TodayViewModelEditTest$viewModel = TodayViewModel(training, machines, routines, rest, FakeHistory(), FakeBodySettings(), com.boratreino.core.testing.StubMeasurementRepository(), TodayTestClock)</ID>
+    <ID>MaxLineLength:TodayViewModelMidnightTest.kt:TodayViewModelMidnightTest$viewModel = TodayViewModel(MidTraining(), MidMachines(), MidRoutines(), MidRest(), history, body, com.boratreino.core.testing.StubMeasurementRepository(), clock)</ID>
+    <ID>MaxLineLength:TodayViewModelSummaryTest.kt:TodayViewModelSummaryTest$val vm = TodayViewModel(training, NoMachines(), NoRoutines(), IdleRest(), FakeHistory(), FakeBodySettings(), com.boratreino.core.testing.StubMeasurementRepository(), TodayTestClock)</ID>
+    <ID>MaxLineLength:TrainingSummaryDataTest.kt:TrainingSummaryDataTest$RecordEvent(Machine(leg, "Leg press", MuscleGroup.LEGS, MachineKind.WEIGHT_REPS, 2.5, null, null, false), LocalDate.of(2026, 10, 30), Record.HeaviestWeight(105.0))</ID>
+    <ID>MaxLineLength:TrainingSummaryDataTest.kt:TrainingSummaryDataTest$RecordEvent(Machine(leg, "Leg press", MuscleGroup.LEGS, MachineKind.WEIGHT_REPS, 2.5, null, null, false), LocalDate.of(2026, 10, 30), Record.MostReps(105.0, 8))</ID>
+    <ID>MaxLineLength:TrainingSummaryDataTest.kt:TrainingSummaryDataTest$session(startedAt = t0.minus(Duration.ofDays(3)), endedAt = Duration.ofHours(1).after(t0.minus(Duration.ofDays(3))), routineId = null, sets = listOf(set(leg, 80.0, 10)))</ID>
+    <ID>NestedBlockDepth:UpdateInstaller.kt:UpdateInstaller$private fun download</ID>
+    <ID>ReturnCount:BodyCard.kt:BodyDraft$fun toProfile: BodyProfile?</ID>
+    <ID>ThrowsCount:Json.kt:Json.Parser$private fun readObject: Map&lt;String, Any?></ID>
+    <ID>ThrowsCount:Json.kt:Json.Parser$private fun readString: String</ID>
+    <ID>TooManyFunctions:MachineViewModel.kt:MachineViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:RoutinesViewModel.kt:RoutinesViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:SettingsViewModel.kt:SettingsViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:WorkoutStore.kt:WorkoutStore</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val A = MuscleGroup.ARMS</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val B = MuscleGroup.BACK</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val C = MuscleGroup.CHEST</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val K = MuscleGroup.CORE</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val L = MuscleGroup.LEGS</ID>
+    <ID>VariableNaming:StarterMachinesTest.kt:StarterMachinesTest$private val S = MuscleGroup.SHOULDERS</ID>
+  </CurrentIssues>
+</SmellBaseline>

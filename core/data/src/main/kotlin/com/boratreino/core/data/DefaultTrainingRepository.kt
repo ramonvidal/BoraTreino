@@ -346,9 +346,7 @@ internal class DefaultTrainingRepository @Inject constructor(
         if (routineId == null) return null
         val items = store.routineItems(routineId).filter { it.machineId !in skipped.value }
         val before = open?.startedAt ?: now
-        val previous = store.observeSessions().first()
-            .filter { it.routineId == routineId && it.id != open?.id && it.startedAt < before }
-            .maxByOrNull { it.startedAt }
+        val previous = store.previousSessionOfRoutine(routineId, before, open?.id ?: NO_SESSION, finishedOnly = false)
             ?: return null
         val suggestions = if (mode == RepeatMode.SUGGESTED) store.repeatSuggestions(items, open?.id ?: NO_SESSION) else emptyMap()
         return store.inTransaction {
@@ -583,9 +581,7 @@ internal class DefaultTrainingRepository @Inject constructor(
         val routineName = routineId?.let { id -> store.allRoutines().firstOrNull { it.id == id }?.name }
         val earlier = store.machinesSetsBefore(sets.map { it.machineId }.distinct(), session.startedAt).groupBy { it.machineId }
         val previousSession = routineId?.let { id ->
-            store.observeSessions().first()
-                .filter { it.routineId == id && it.id != sessionId && it.endedAt != null && it.startedAt < session.startedAt }
-                .maxByOrNull { it.startedAt }
+            store.previousSessionOfRoutine(id, session.startedAt, sessionId, finishedOnly = true)
         }
         return TrainingSummaryRules.build(
             session = session,
