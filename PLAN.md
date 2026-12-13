@@ -50,12 +50,12 @@ and no patience, so:
 | Calendar | Month view, one dot per training day, labelled with the routine's letter; tap a day for what you did there. Today has a ring. On top: **this week, 2 of 4** (weekly goal, set in Settings) and the streak of weeks that met the goal (weeks, not days, so rest days never break it). A day can be **planned ahead** with one or more routines (several per day allowed); planned routines come first that day and a planned rotation routine takes the rotation's place, while the day's other workouts still show |
 | Reminders | Optional. On the weekdays and at the time you pick, a notification says what's next: **"Gym today? Next up: Routine B"**. Skipped on days you already trained. If the week is running behind your goal (two sessions left and two days to go), the last reminder of the week says so. Tapping it opens Today on that routine |
 | Progress | Per machine: a simple line chart of the **top set weight** per session (3 months, 1 year, all), the record, and the last sessions as a list. A front page with the machines that went up the most this month. Charts drawn with Compose Canvas, no chart library |
-| Rest timer | Optional, on by default: logging a set starts a rest countdown (default 90 s, options 30 to 180 s, per machine if set) shown on the machine screen and as a notification. It ends on time even with the screen off (an alarm-clock alarm wakes the phone) and buzzes when it's time. Tap to add 30 s or skip |
+| Rest timer | Optional, on by default: logging a set starts a rest countdown (default 90 s, options 30 to 180 s, per machine if set) shown on the machine screen and as a notification. It ends on time even with the screen off (an alarm-clock alarm wakes the phone) and buzzes when it's time. Tap to add 30 s or skip. Since Android 12 the alarm needs the **exact alarm** permission (`SCHEDULE_EXACT_ALARM`, off by default on Android 14+): without it the app falls back to an inexact alarm, and Settings > Training warns with a button to allow it (and when Android restricts the app in the background) |
 | Cardio | **Later phase** (Phase 7). Cardio machines (treadmill, bike, elliptical, rower, stairs) log **time and/or calories**, as the machine's screen shows them, and optionally distance. Same quick logging: steppers prefilled from last time, one tap to log. Progress shows minutes and calories per week |
 | Health Connect | **Yes, optional, later** (Phase 8). Google Fit's own APIs are being shut down; **Health Connect** is Google's replacement and what Fitbit, Samsung Health and Google's apps read from. Free, on the phone, no account. Each session is written as a strength-training exercise session with its exercises and reps; cardio adds calories and distance. Health Connect has no field for the kg of each set, so the weight history stays in the app. Write-only at first; reading (heart rate from a watch during the session) maybe later. Switched on in Settings, with Android's own permission screen. Needs Android 9 or newer, so on Android 8 the switch is hidden |
 | Units | **kg** only |
 | Settings | One **Settings** screen, in sections, as its own tab: weekly goal, reminders, rest timer, language, backup export / import, Health Connect, app updates |
-| Look | **The family look, exactly ChoreMe's "Soft cards"**: light grey page (`#F4F4F2`), white cards, black and grey text, and **ChoreMe's green** (`#2E6B52`) as the one accent, for the main action and the selected tab. Red only for errors. Font: Figtree. The app always uses the light look, even when the phone is in dark mode (the owner's choice). No mascot, illustrations or playful copy inside the app: plain, calm and quick. The theme is copied from ChoreMe's `:core:ui` so the three apps match, and stays in step with it |
+| Look | **The Sunny design** (`:core:ui`, `Sunny` palette): warm light page, white cards, Ink text, BrandSoft/BrandDeep yellows and browns as accents, Figtree. The app always uses the light look whatever the phone's dark mode says (the owner's choice); dark colours exist only for tests and previews. No dynamic colour. No mascot or playful copy inside the app: plain, calm and quick. (It started as ChoreMe's Soft cards and green; this row was out of date until December 2026.) |
 | Routine colours | Routines are told apart by their **letter or short name** in a grey badge ("A", "B", "Push"), so the green stays the accent. The **Calendar** is the one place with a colour per routine, so its days read at a glance |
 | Pictures | **No emoji.** Muscle groups and machines use line drawings from **Tabler Icons** (MIT); controls use Google's **Material Symbols** (Apache 2.0), copied as vector drawables into `:core:ui`, the same sets ChoreMe uses |
 | Languages | **English** by default, with **Baianês** (Brazilian Portuguese with Bahia slang) as an option in Settings or Android's app language settings. Each module's `values-pt-rBR` is made from `translations/baianes.csv` by `translations/i18n.py`, as in ChoreMe |
@@ -96,9 +96,12 @@ sets            id, sessionId, machineId, position, weightKg, reps,
 ```
 
 `CARDIO` and the cardio columns are in the schema from the start (empty until Phase 7), so
-cardio needs no migration of existing data. The Room schema is at version 6 (training days in
-v3, planned workouts in v4 and v5, the library link in v6). The backup file is versioned
-(format 5); older backups still import.
+cardio needs no migration of existing data. The Room schema is at **version 13** (training days in v3, planned workouts in v4 and v5, the
+library link in v6, then set types, body measurements and the strength-by-time/distance kinds up to
+v13; each with its migration test). Machine kinds today: WEIGHT_REPS, BODYWEIGHT_REPS, CARDIO,
+WEIGHT_TIME, WEIGHT_DISTANCE, TIME. Body measurements live in `body_measurements`; body weight
+entries and the body profile live in `:core:settings`. The backup file is versioned (**format 12**);
+older backups still import.
 
 The rules for progression suggestions, records, session open/close, **which routine is
 next**, reminder text and weekly streaks live in `core/model` (`ProgressionRules`,
@@ -303,6 +306,23 @@ CI green, screenshots looked at).
       it done, a cardio-only routine finishes by itself, the exercise screen shows no "Set 2 of 3" or target.
 - [x] **C11: body map with five shades.** Sets a week: under 2, 2 to 3, 4 to 5, 6 to 9, 10 or more, from light to deep.
 - [x] **C12: rest alarm rings with the screen off.** SCHEDULE_EXACT_ALARM, inexact fallback, Settings warns when exact alarms are off or the app is background-restricted.
+- [ ] **C13: Android Lint in CI.** Errors fail the build; the report is printed in the CI log.
+- [ ] **C14: device smoke tests.** A separate workflow runs the real app on an emulator: it opens, and the rest
+      alarm rings with the app in the background and with the screen off.
+- [ ] **C15: BoraButton wraps its content.** Callers ask for full width; a button next to text leaves it room.
+      Accessibility checks on one main screen per feature.
+- [x] **C16: PLAN.md matches the app.** Data (Room v13, backup format 12), look (Sunny), rest timer permission.
+
+### Features approved after the quality phase (December 2026)
+
+- [ ] **F1: log from the rest notification.** "Same again" on the rest notification logs the set without opening
+      the app (owner approved; it removes taps from the logging path).
+- [ ] **F2: automatic backup.** A weekly backup file in a folder the owner picks; the backup also carries the body
+      profile and the body weight log (today they live only in DataStore and are not in the backup).
+- [ ] **F3: fatigue alert.** A finding in Evolução when performance drops in several exercises in the same week.
+- [ ] **F4: body composition and protein.** Body fat and lean mass from neck, waist (and hips) and height (US Navy
+      formula); a daily protein target from lean mass next to the energy estimate.
+- [ ] **F5: unlikely measurements.** Saving a measurement or weight far from the previous one asks to confirm.
 
 ## Settled questions
 
