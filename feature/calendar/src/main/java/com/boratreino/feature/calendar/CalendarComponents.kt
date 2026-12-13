@@ -152,7 +152,7 @@ internal fun CellText(number: String, letter: String?, color: Color, bold: Boole
 internal fun DangerTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, leadingIcon: Int? = null) {
     TextButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 44.dp),
+        modifier = modifier.heightIn(min = 48.dp),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
     ) {
         if (leadingIcon != null) {

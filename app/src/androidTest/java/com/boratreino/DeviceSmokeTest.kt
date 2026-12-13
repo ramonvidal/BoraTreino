@@ -115,7 +115,7 @@ class DeviceSmokeTest {
         )
         val button = findOnPage(TEST_ALARM)
         assertNotNull("Test the alarm button not found on the Training page (\"$REST_TIMER\" was shown)", button)
-        button.click()
+        button!!.click()
     }
 
     private fun findNow(text: String) =

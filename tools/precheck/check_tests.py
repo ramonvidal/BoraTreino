@@ -10,6 +10,7 @@ NEEDS_IMPORT = (
     "onFirst", "onLast", "assertCountEquals",
     "onNodeWithText", "onAllNodesWithText", "onNodeWithContentDescription",
     "onAllNodesWithContentDescription", "onNodeWithTag", "onAllNodesWithTag", "onRoot",
+    "performSemanticsAction", "performClick", "performTouchInput", "performScrollTo",
 )
 # Classes that live in androidx.compose.ui.test, not where their name suggests.
 TEST_PACKAGE = ("SemanticsMatcher", "SemanticsNodeInteraction", "SemanticsNodeInteractionCollection")

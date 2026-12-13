@@ -456,7 +456,7 @@ private fun Legend() {
 }
 
 /**
- * One day of the grid, 44 dp tall: a round mark with the day number (and the routine letter under it when the day
+ * One day of the grid, 48 dp tall (the minimum touch target): a round mark with the day number (and the routine letter under it when the day
  * is trained or planned). Trained = filled green, planned = dashed outline, rotation = lighter dashed outline, today = ink ring, selected = yellow.
  */
 @Composable
@@ -481,7 +481,7 @@ private fun DayCell(
         else -> projected?.shortName?.takeIf { it.isNotBlank() }
     }
     Box(
-        Modifier.fillMaxWidth().height(44.dp).clickable(onClick = onClick),
+        Modifier.fillMaxWidth().height(48.dp).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         DayMark(kind = kind, size = 40.dp, isToday = isToday, selected = isSelected) {
