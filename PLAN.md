@@ -335,6 +335,13 @@ CI green, screenshots looked at).
 - [x] **O1: large screen files split.** Today, exercise, Calendar and Settings screens in files under ~400 lines.
 - [x] **O2: detekt in CI.** detekt 2.0 on every module; findings already in the code are in a baseline.
 
+### Monolito look (December 2026)
+
+- [x] **M1: Monolito theme.** Always dark, lime accent (#D4FF3A), Space Grotesk numbers and headings, Inter text;
+      components, window, system bars and widget follow it. The light Sunny look is retired.
+- [x] **M2: screens in the Monolito language.** Today, exercise, Calendar, Progress, Routines, Settings, setup and
+      the update banner: big numbers, dividers instead of cards, one lime action per screen.
+
 ## Settled questions
 
 - **Language**: English by default, Baianês as an option.

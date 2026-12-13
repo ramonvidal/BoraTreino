@@ -63,7 +63,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
 
-/** Setup note, "Last: ..." and target as one muted line, then the tappable "Try 125 kg" chip. */
+/** Setup note, "Last: ..." and target as muted lines, then the tappable "Try 125 kg" chip. */
 @Composable
 internal fun InfoChips(machine: Machine, state: MachineUiState, onApplySuggestion: () -> Unit) {
     val last = state.lastTime
@@ -81,11 +81,12 @@ internal fun InfoChips(machine: Machine, state: MachineUiState, onApplySuggestio
     val targetLine = state.target?.takeIf { machine.kind != MachineKind.CARDIO }?.let {
         stringResource(R.string.today_target, targetText(it, machine.kind))
     }
-    Text(
-        listOfNotNull(note, lastText, targetLine).joinToString(" · "),
-        style = MaterialTheme.typography.bodyMedium,
-        color = Monolito.Muted,
-    )
+    // Each part is its own muted line (and its own node).
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        listOfNotNull(note, lastText, targetLine).forEach {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = Monolito.Muted)
+        }
+    }
     state.suggestion?.let { suggestion ->
         BoraChip(label = suggestionText(suggestion), selected = true, onClick = onApplySuggestion)
     }
