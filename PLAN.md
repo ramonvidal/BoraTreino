@@ -306,23 +306,25 @@ CI green, screenshots looked at).
       it done, a cardio-only routine finishes by itself, the exercise screen shows no "Set 2 of 3" or target.
 - [x] **C11: body map with five shades.** Sets a week: under 2, 2 to 3, 4 to 5, 6 to 9, 10 or more, from light to deep.
 - [x] **C12: rest alarm rings with the screen off.** SCHEDULE_EXACT_ALARM, inexact fallback, Settings warns when exact alarms are off or the app is background-restricted.
-- [ ] **C13: Android Lint in CI.** Errors fail the build; the report is printed in the CI log.
-- [ ] **C14: device smoke tests.** A separate workflow runs the real app on an emulator: it opens, and the rest
+- [x] **C13: Android Lint in CI.** Errors fail the build; the report is printed in the CI log.
+- [x] **C14: device smoke tests.** A separate workflow runs the real app on an emulator: it opens, and the rest
       alarm rings with the app in the background and with the screen off.
-- [ ] **C15: BoraButton wraps its content.** Callers ask for full width; a button next to text leaves it room.
+- [x] **C15: BoraButton wraps its content.** Callers ask for full width; a button next to text leaves it room.
       Accessibility checks on one main screen per feature.
-- [x] **C16: PLAN.md matches the app.** Data (Room v13, backup format 12), look (Sunny), rest timer permission.
+- [x] **C16: PLAN.md matches the app.** Data (Room v13, backup format 13), look (Sunny), rest timer permission.
 
 ### Features approved after the quality phase (December 2026)
 
-- [ ] **F1: log from the rest notification.** "Same again" on the rest notification logs the set without opening
+- [x] **F1: log from the rest notification.** "Same again" on the rest notification logs the set without opening
       the app (owner approved; it removes taps from the logging path).
-- [ ] **F2: automatic backup.** A weekly backup file in a folder the owner picks; the backup also carries the body
+- [x] **F2: automatic backup.** A weekly backup file in a folder the owner picks; the backup also carries the body
       profile and the body weight log (today they live only in DataStore and are not in the backup).
-- [ ] **F3: fatigue alert.** A finding in Evolução when performance drops in several exercises in the same week.
-- [ ] **F4: body composition and protein.** Body fat and lean mass from neck, waist (and hips) and height (US Navy
+- [x] **F3: fatigue alert.** A finding in Evolução when performance drops in several exercises in the same week.
+- [x] **F4: body composition and protein.** Body fat and lean mass from neck, waist (and hips) and height (US Navy
       formula); a daily protein target from lean mass next to the energy estimate.
-- [ ] **F5: unlikely measurements.** Saving a measurement or weight far from the previous one asks to confirm.
+- [x] **F5: unlikely measurements.** Saving a measurement or weight far from the previous one asks to confirm.
+- [x] **F6: training burn per day.** Tapping a day in Calendar shows that day's training calories, gross and
+      above rest, split into strength and cardio, above the daily estimate.
 
 ## Settled questions
 
