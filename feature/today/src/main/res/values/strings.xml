@@ -5,6 +5,8 @@
     <!-- Daily energy estimate -->
     <string name="today_energy_day">About %1$s kcal today</string>
     <string name="today_energy_rest">Rest day: about %1$s kcal</string>
+    <string name="today_protein">Protein: about %1$d g</string>
+    <string name="today_energy_with_protein">%1$s · %2$s</string>
 
     <!-- Today tab -->
     <string name="today_pick_to_start">Pick an exercise to start</string>

@@ -1,6 +1,7 @@
 package com.boratreino.feature.progress
 
 import com.boratreino.core.model.BodyMeasurement
+import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.BodySnapshot
 import com.boratreino.core.model.EnergyHistory
 import com.boratreino.core.model.Finding
@@ -21,6 +22,8 @@ internal data class StatsUiState(
     val weeklyGoal: Int = 4,
     /** Latest weight entry's kg, else the profile's weight; null when neither exists. */
     val bodyWeightKg: Double? = null,
+    /** The body profile from Settings; null until it is filled in. */
+    val profile: BodyProfile? = null,
     /** Weight entries, newest first as stored. */
     val weights: List<WeightEntry> = emptyList(),
     /** Body measurements, newest date first as stored. */
@@ -39,6 +42,7 @@ internal enum class AnalysisCard {
     TREND, WORKLOAD, PATTERNS, HARD_SETS, BALANCE, STRENGTH, RECORDS, MUSCLE_VOLUME,
     WEEK_MUSCLES, BODY_MAP, MUSCLES, REP_RANGES, WEEKLY_VOLUME, STRENGTH_VS_WEIGHT, RELATIVE_STRENGTH,
     SUMMARY, ENERGY, CARDIO, TIMES, RECENCY, MEASUREMENTS, PROPORTIONS,
+    BODY_COMPOSITION,
 }
 
 /** The Analysis level shows one section at a time; the chips at its top pick it. */
@@ -54,7 +58,7 @@ internal fun sectionOf(card: AnalysisCard): AnalysisSection = when (card) {
     AnalysisCard.WEEKLY_VOLUME -> AnalysisSection.MUSCLES
     AnalysisCard.SUMMARY, AnalysisCard.ENERGY, AnalysisCard.CARDIO, AnalysisCard.TIMES,
     AnalysisCard.RECENCY -> AnalysisSection.HABIT
-    AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS -> AnalysisSection.BODY
+    AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION -> AnalysisSection.BODY
 }
 
 /** What the Stats page can ask for. */

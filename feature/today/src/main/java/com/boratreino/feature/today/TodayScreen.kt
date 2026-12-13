@@ -819,9 +819,11 @@ private fun LazyListScope.energyLine(energy: DayEnergyUi?) {
     if (energy == null) return
     item(key = "energy") {
         val amount = NumberFormat.getIntegerInstance().format(energy.kcal)
+        val kcalText = if (energy.kind == DayKind.REST) stringResource(R.string.today_energy_rest, amount)
+        else stringResource(R.string.today_energy_day, amount)
+        val proteinText = energy.proteinGrams?.let { stringResource(R.string.today_protein, it) }
         Text(
-            if (energy.kind == DayKind.REST) stringResource(R.string.today_energy_rest, amount)
-            else stringResource(R.string.today_energy_day, amount),
+            if (proteinText == null) kcalText else stringResource(R.string.today_energy_with_protein, kcalText, proteinText),
             modifier = Modifier.padding(horizontal = 4.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

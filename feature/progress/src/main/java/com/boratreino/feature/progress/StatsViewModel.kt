@@ -9,6 +9,7 @@ import com.boratreino.core.data.MeasurementRepository
 import com.boratreino.core.data.RoutineRepository
 import com.boratreino.core.data.StatsRepository
 import com.boratreino.core.model.BodyMeasurement
+import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.MeasurementType
 import com.boratreino.core.model.EnergyHistory
 import com.boratreino.core.model.EnergyRules
@@ -49,6 +50,7 @@ private data class StatsInputs(
     val goal: Int,
     val body: Pair<Double?, List<WeightEntry>>,
     val measurements: List<BodyMeasurement>,
+    val profile: BodyProfile?,
 )
 
 /** What the Overview needs besides the report: training dates, machine groups, the plan and the next workout. */
@@ -137,10 +139,11 @@ class StatsViewModel @Inject constructor(
         settings.weeklyGoal,
         bodyWeight,
         measurements.observeAll(),
-    ) { period, goal, bodyPair, measured -> StatsInputs(period, goal, bodyPair, measured) }
+        body.profile,
+    ) { period, goal, bodyPair, measured, profile -> StatsInputs(period, goal, bodyPair, measured, profile) }
         .combine(overviewInputs) { inputs, overview -> inputs to overview }
         .flatMapLatest { (inputs, overview) ->
-            val (period, goal, bodyPair, measured) = inputs
+            val (period, goal, bodyPair, measured, profile) = inputs
             stats.observeStats(period, goal).flatMapLatest { report ->
                 energy(report.from, report.to).map { energy -> StatsUiState(
                     loaded = true,
@@ -148,6 +151,7 @@ class StatsViewModel @Inject constructor(
                     report = report,
                     weeklyGoal = goal,
                     bodyWeightKg = bodyPair.first,
+                    profile = profile,
                     weights = bodyPair.second,
                     measurements = measured,
                     findings = InsightRules.findings(

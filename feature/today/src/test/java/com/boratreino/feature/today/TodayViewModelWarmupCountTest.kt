@@ -92,7 +92,7 @@ class TodayViewModelWarmupCountTest {
     private class Rest : RestTimer {
         override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
         override val finished: SharedFlow<Unit> = MutableSharedFlow()
-        override fun start(seconds: Int) = Unit
+        override fun start(seconds: Int, machineId: Long?) = Unit
         override fun extend(seconds: Int) = Unit
         override fun skip() = Unit
     }
@@ -128,6 +128,7 @@ class TodayViewModelWarmupCountTest {
             Rest(),
             FakeHistory(),
             FakeBodySettings(),
+            com.boratreino.core.testing.StubMeasurementRepository(),
             TodayTestClock,
         )
         backgroundScope.launch { viewModel.state.collect {} }

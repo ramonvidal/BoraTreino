@@ -49,6 +49,7 @@ internal fun findingTitle(finding: Finding): String = when (finding) {
                 pluralStringResource(R.plurals.finding_falling_title, finding.sessions, name, finding.sessions)
         }
     }
+    is Finding.PerformanceDrop -> stringResource(R.string.finding_performance_drop_title)
     is Finding.NewRecord -> {
         val event = finding.event
         // A property from another module can't be smart-cast: read it into a local first.
@@ -93,6 +94,10 @@ internal fun findingHint(finding: Finding): String? = when (finding) {
             is StallHint.MoreWeight -> stringResource(R.string.finding_hint_more_weight, formatKg(hint.kg))
             null -> null
         }
+    }
+    is Finding.PerformanceDrop -> {
+        val names = finding.machines.map { it.name }.joinToString(", ")
+        stringResource(R.string.finding_performance_drop_hint, finding.machines.size, names)
     }
     is Finding.NewRecord -> finding.event?.let { event ->
         val date = formatWeekdayDate(event.date)

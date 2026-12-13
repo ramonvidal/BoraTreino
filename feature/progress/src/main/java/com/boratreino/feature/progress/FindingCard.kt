@@ -38,6 +38,7 @@ internal fun findingTarget(finding: Finding): FindingTarget = when (finding) {
     is Finding.FrequencyDrop -> FindingTarget.Frequency
     is Finding.LowVolume -> FindingTarget.Analysis(AnalysisCard.HARD_SETS)
     is Finding.Stalled -> FindingTarget.Machine(finding.machine.id)
+    is Finding.PerformanceDrop -> FindingTarget.Analysis(AnalysisCard.STRENGTH)
     is Finding.NewRecord -> FindingTarget.Analysis(AnalysisCard.RECORDS)
 }
 
@@ -52,6 +53,7 @@ internal fun FindingCard(finding: Finding, onClick: () -> Unit, modifier: Modifi
             StallDirection.FLAT -> Triple(CoreUiR.drawable.ic_arrow_forward, colors.surfaceVariant, colors.onSurfaceVariant)
             StallDirection.FALLING -> Triple(CoreUiR.drawable.ic_arrow_downward, colors.surfaceVariant, colors.error)
         }
+        is Finding.PerformanceDrop -> Triple(CoreUiR.drawable.ic_arrow_downward, colors.surfaceVariant, colors.error)
         is Finding.NewRecord -> Triple(CoreUiR.drawable.ic_emoji_events, colors.secondaryContainer, colors.onSecondaryContainer)
     }
     val title = findingTitle(finding)

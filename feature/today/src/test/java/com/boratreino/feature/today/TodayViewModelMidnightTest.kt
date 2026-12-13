@@ -125,7 +125,7 @@ class TodayViewModelMidnightTest {
     private class MidRest : RestTimer {
         override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
         override val finished: SharedFlow<Unit> = MutableSharedFlow()
-        override fun start(seconds: Int) = Unit
+        override fun start(seconds: Int, machineId: Long?) = Unit
         override fun extend(seconds: Int) = Unit
         override fun skip() = Unit
     }
@@ -150,7 +150,7 @@ class TodayViewModelMidnightTest {
     }
 
     private fun TestScope.start() {
-        viewModel = TodayViewModel(MidTraining(), MidMachines(), MidRoutines(), MidRest(), history, body, clock)
+        viewModel = TodayViewModel(MidTraining(), MidMachines(), MidRoutines(), MidRest(), history, body, com.boratreino.core.testing.StubMeasurementRepository(), clock)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
     }

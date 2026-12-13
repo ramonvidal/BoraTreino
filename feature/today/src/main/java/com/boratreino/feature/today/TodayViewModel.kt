@@ -14,6 +14,8 @@ import com.boratreino.core.data.RoutineRepository
 import com.boratreino.core.data.RemovedSets
 import com.boratreino.core.data.TrainingRepository
 import com.boratreino.core.data.HistoryRepository
+import com.boratreino.core.data.MeasurementRepository
+import com.boratreino.core.model.BodyCompositionRules
 import com.boratreino.core.model.DayKind
 import com.boratreino.core.model.EnergyRules
 import com.boratreino.core.model.Machine
@@ -131,8 +133,11 @@ private const val MIDNIGHT_MARGIN_MS = 1_000L
 private const val RECHECK_MS = 60_000L
 private const val MAX_UNCHANGED_WAKES = 2
 
-/** The quiet energy line: today's estimate in [kcal] (rounded to 10) and what kind of day it is. */
-internal data class DayEnergyUi(val kcal: Int, val kind: DayKind)
+/**
+ * The quiet energy line: today's estimate in [kcal] (rounded to 10), what kind of day it is, and the daily
+ * protein target in grams ([proteinGrams], null when it can't be worked out).
+ */
+internal data class DayEnergyUi(val kcal: Int, val kind: DayKind, val proteinGrams: Int? = null)
 
 /** The UI-only flows of the state, merged so the main combine stays within five flows. */
 private data class SideState(
@@ -198,6 +203,7 @@ class TodayViewModel @Inject constructor(
     private val restTimer: RestTimer,
     history: HistoryRepository,
     body: BodySettings,
+    measurements: MeasurementRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -233,6 +239,14 @@ class TodayViewModel @Inject constructor(
         }
     }.distinctUntilChanged()
 
+    /** The daily protein target in grams, from lean mass when waist and neck are measured; null without a profile. */
+    private val protein: Flow<Int?> = combine(body.profile, body.weights, measurements.observeAll()) { profile, weights, measured ->
+        profile ?: return@combine null
+        val date = LocalDate.now(clock)
+        val composition = BodyCompositionRules.composition(profile, measured, weights, date)
+        BodyCompositionRules.proteinTarget(EnergyRules.weightOn(profile, weights, date), composition).grams
+    }
+
     /**
      * Today's energy estimate. Read-only on the sessions flows: logging a set updates it without
      * any work on the logging path. Null without a profile or when the switch is off.
@@ -245,7 +259,8 @@ class TodayViewModel @Inject constructor(
             history.observeDay(date),
             training.observeOpenSession(),
             training.observeTodayPlan(),
-        ) { profile, show, day, open, plan ->
+            protein,
+        ) { profile, show, day, open, plan, proteinGrams ->
             if (profile == null || !show) return@combine null
             val sessions = day.map { detail -> SessionSets(detail.session, detail.machines.flatMap { it.sets }) }.toMutableList()
             if (open != null && sessions.none { it.session.id == open.session.id }) {
@@ -258,7 +273,7 @@ class TodayViewModel @Inject constructor(
                 sessions = sessions,
                 trainingExpected = plan.suggested != null || open != null,
             )
-            DayEnergyUi(result.kcal, result.kind)
+            DayEnergyUi(result.kcal, result.kind, proteinGrams)
         }
     }
 

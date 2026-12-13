@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -34,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.BodyInsightRules
+import com.boratreino.core.model.MeasurementRules
+import com.boratreino.core.model.MeasurementSanityRules
 import com.boratreino.core.model.MeasurementType
 import com.boratreino.core.model.MuscleRecency
 import com.boratreino.core.model.Record
@@ -86,6 +89,7 @@ private fun isPresent(card: AnalysisCard, state: StatsUiState, report: StatsRepo
     AnalysisCard.RECENCY -> true
     AnalysisCard.MEASUREMENTS -> true
     AnalysisCard.PROPORTIONS -> report.waistHip.isNotEmpty()
+    AnalysisCard.BODY_COMPOSITION -> hasBodyComposition(state)
 }
 
 /** Every card in display order (section by section, then the card order within each section). */
@@ -96,7 +100,7 @@ private val AllCardsInOrder: List<AnalysisCard> = listOf(
     AnalysisCard.MUSCLE_VOLUME, AnalysisCard.WEEK_MUSCLES, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES,
     AnalysisCard.WEEKLY_VOLUME,
     AnalysisCard.SUMMARY, AnalysisCard.ENERGY, AnalysisCard.CARDIO, AnalysisCard.TIMES, AnalysisCard.RECENCY,
-    AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS,
+    AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION,
 )
 
 /** The present cards in display order; the empty period shows only the measurements. Empty when there is no report. */
@@ -168,6 +172,7 @@ internal fun AnalysisContent(
     val report = state.report
     var measureType by rememberSaveable { mutableStateOf<String?>(null) }
     var logSheetOpen by rememberSaveable { mutableStateOf(false) }
+    var unlikely by remember { mutableStateOf<UnlikelyMeasurement?>(null) }
     val selectedMeasure = MeasurementType.entries.firstOrNull { it.name == measureType }
     val sections = analysisSections(state)
     val shown = if (section in sections) section else sections.firstOrNull()
@@ -228,18 +233,36 @@ internal fun AnalysisContent(
                         onUndo = actions.onUndoDeleteMeasurement,
                     )
                     AnalysisCard.PROPORTIONS -> ProportionsCard(report.waistHip, report.to)
+                    AnalysisCard.BODY_COMPOSITION -> BodyCompositionCard(state, report.to)
                 }
             }
         }
+    }
+    unlikely?.let { pending ->
+        UnlikelyMeasurementDialog(
+            pending = pending,
+            onSave = {
+                actions.onAddMeasurement(LocalDate.now(), pending.type, pending.valueCm)
+                measureType = pending.type.name
+                logSheetOpen = false
+                unlikely = null
+            },
+            onCancel = { unlikely = null },
+        )
     }
     if (logSheetOpen) {
         LogMeasurementSheet(
             measurements = state.measurements,
             initialType = selectedMeasure ?: defaultMeasurementType(state.measurements),
             onSave = { type, valueCm ->
-                actions.onAddMeasurement(LocalDate.now(), type, valueCm)
-                measureType = type.name
-                logSheetOpen = false
+                val previous = MeasurementRules.latest(state.measurements, type)?.valueCm
+                if (MeasurementSanityRules.isUnlikely(type, valueCm, previous)) {
+                    unlikely = UnlikelyMeasurement(type, valueCm, previous)
+                } else {
+                    actions.onAddMeasurement(LocalDate.now(), type, valueCm)
+                    measureType = type.name
+                    logSheetOpen = false
+                }
             },
             onDismiss = { logSheetOpen = false },
         )

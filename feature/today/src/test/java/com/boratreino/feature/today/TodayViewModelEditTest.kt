@@ -134,7 +134,7 @@ class TodayViewModelEditTest {
         var skips = 0
         override val state: StateFlow<RestTimerState> = MutableStateFlow(RestTimerState())
         override val finished: SharedFlow<Unit> = MutableSharedFlow()
-        override fun start(seconds: Int) = Unit
+        override fun start(seconds: Int, machineId: Long?) = Unit
         override fun extend(seconds: Int) = Unit
         override fun skip() {
             skips++
@@ -183,7 +183,7 @@ class TodayViewModelEditTest {
         val machines = FakeMachines(
             listOf(sample.legPress, sample.legExtension, sample.latPulldown, sample.chestPress, sample.seatedRow),
         )
-        viewModel = TodayViewModel(training, machines, routines, rest, FakeHistory(), FakeBodySettings(), TodayTestClock)
+        viewModel = TodayViewModel(training, machines, routines, rest, FakeHistory(), FakeBodySettings(), com.boratreino.core.testing.StubMeasurementRepository(), TodayTestClock)
         backgroundScope.launch { viewModel.state.collect {} }
         backgroundScope.launch { viewModel.events.collect { events += it } }
         runCurrent()
