@@ -154,30 +154,15 @@ private fun RestAlarmWarning(state: SettingsUiState, actions: SettingsActions) {
 
 @Composable
 private fun RestAlarmWarningRow(text: String, button: String, onClick: () -> Unit) {
-    // Stacked, not side by side: long warnings read better above a full-width button.
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-        )
-        BoraButton(text = button, onClick = onClick, style = BoraButtonStyle.Tonal, modifier = Modifier.fillMaxWidth())
-    }
+    WarnBlock(text = text, button = button, onClick = onClick)
 }
 
 @Composable
 internal fun NotificationsSection(actions: SettingsActions) {
-    SectionCard(stringResource(R.string.settings_notifications_title)) {
-        // Stacked: the warning reads better above a full-width button.
-        Text(
-            stringResource(R.string.settings_notifications_off),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        BoraButton(
-            text = stringResource(R.string.settings_notifications_allow),
-            onClick = actions.onAllowNotifications,
-            style = BoraButtonStyle.Tonal,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    WarnBlock(
+        title = stringResource(R.string.settings_notifications_title),
+        text = stringResource(R.string.settings_notifications_off),
+        button = stringResource(R.string.settings_notifications_allow),
+        onClick = actions.onAllowNotifications,
+    )
 }

@@ -3,20 +3,22 @@ package com.boratreino.feature.update
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.boratreino.core.ui.BoraButton
+import com.boratreino.core.ui.BoraButtonStyle
+import com.boratreino.core.ui.theme.Monolito
 
 internal data class UpdatesCardActions(
     val onCheckForUpdates: () -> Unit = {},
@@ -50,28 +52,32 @@ internal fun UpdatesCardContent(
         is UpdatesCardStatus.Available -> stringResource(R.string.updates_card_available, s.version)
         UpdatesCardStatus.Unreachable -> stringResource(R.string.updates_card_unreachable)
     }
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.updates_card_title), style = MaterialTheme.typography.titleMedium)
+    Column(modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(R.string.updates_card_title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.updates_card_version, state.installedVersion),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        BoraButton(
+            text = stringResource(R.string.updates_card_check),
+            onClick = actions.onCheckForUpdates,
+            enabled = state.status != UpdatesCardStatus.Checking,
+            style = BoraButtonStyle.Tonal,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (status != null) {
             Text(
-                stringResource(R.string.updates_card_version, state.installedVersion),
-                style = MaterialTheme.typography.bodyLarge,
+                status,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(
-                onClick = actions.onCheckForUpdates,
-                enabled = state.status != UpdatesCardStatus.Checking,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.updates_card_check)) }
-            if (status != null) {
-                Text(
-                    status,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
+        HorizontalDivider(color = Monolito.Line)
     }
 }

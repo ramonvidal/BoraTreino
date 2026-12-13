@@ -1,7 +1,7 @@
 package com.boratreino.feature.settings
 
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -19,8 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,14 +34,16 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.boratreino.core.ui.BoraCard
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 
 /** The sub-pages of Settings; the main screen is a list of rows that open them. */
 internal enum class SettingsPage { TRAINING, BODY, DATA, APP }
 
 /** Drawn from its state alone, so screenshot tests can render it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SettingsContent(
     state: SettingsUiState,
@@ -59,19 +60,9 @@ internal fun SettingsContent(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             val open = page
-            TopAppBar(
-                title = { Text(stringResource(if (open == null) R.string.settings_title else open.titleRes())) },
-                navigationIcon = {
-                    if (open != null) {
-                        IconButton(onClick = { page = null }) {
-                            Icon(
-                                painterResource(CoreUiR.drawable.ic_back),
-                                contentDescription = stringResource(CoreUiR.string.back),
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            SettingsHeader(
+                title = stringResource(if (open == null) R.string.settings_title else open.titleRes()),
+                onBack = if (open != null) ({ page = null }) else null,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -81,7 +72,7 @@ internal fun SettingsContent(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize().padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when (page) {
@@ -97,9 +88,9 @@ internal fun SettingsContent(
                         }
                     }
                     SettingsPage.TRAINING -> {
+                        if (state.showNotificationsSection) item { NotificationsSection(actions) }
                         item { GoalSection(state, actions) }
                         item { RemindersSection(state, actions) }
-                        if (state.showNotificationsSection) item { NotificationsSection(actions) }
                         item { RestTimerSection(state, actions) }
                         item { WarmupSection(state, actions) }
                     }
@@ -123,6 +114,34 @@ internal fun SettingsContent(
     if (state.body.dialog != null) BodyDialog(state.body, state.body.dialog, actions)
     if (state.importConfirm != null) ImportDialog(state.importConfirm, actions)
     if (state.weightConfirm != null) WeightConfirmDialog(state.weightConfirm, actions)
+}
+
+/** The big title in the Numbers font; sub-pages add a back button before it. */
+@Composable
+private fun SettingsHeader(title: String, onBack: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(start = if (onBack != null) 12.dp else 24.dp, end = 24.dp, top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painterResource(CoreUiR.drawable.ic_back),
+                    contentDescription = stringResource(CoreUiR.string.back),
+                )
+            }
+        }
+        Text(
+            title,
+            style = MaterialTheme.typography.displaySmall,
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Bold,
+            fontSize = if (onBack == null) 48.sp else 36.sp,
+            lineHeight = if (onBack == null) 50.sp else 40.sp,
+            letterSpacing = (-0.03).em,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
 }
 
 private fun SettingsPage.titleRes(): Int = when (this) {
@@ -157,17 +176,17 @@ private fun SettingsPage.summary(state: SettingsUiState): String = when (this) {
     SettingsPage.APP -> stringResource(R.string.settings_app_summary, state.language.label, state.installedVersion)
 }
 
-/** One row of the main list: title, current value, chevron. */
+/** One row of the main list: title, current value, chevron, a divider under it. */
 @Composable
 private fun PageRow(title: String, summary: String, onClick: () -> Unit) {
-    BoraCard(Modifier.fillMaxWidth(), onClick = onClick) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(onClick = onClick).padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,
@@ -181,5 +200,6 @@ private fun PageRow(title: String, summary: String, onClick: () -> Unit) {
                 modifier = Modifier.rotate(-90f),
             )
         }
+        HorizontalDivider(color = Monolito.Line)
     }
 }

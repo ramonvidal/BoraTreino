@@ -1,5 +1,6 @@
 package com.boratreino.feature.update
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -8,14 +9,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,6 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.boratreino.core.ui.BoraButton
+import com.boratreino.core.ui.BoraButtonStyle
+import com.boratreino.core.ui.theme.Monolito
 
 /** Which banner [UpdateBannerContent] draws. */
 internal enum class UpdateBannerKind { IDLE, AVAILABLE, DOWNLOADING, NEEDS_PERMISSION, FAILED }
@@ -97,37 +98,41 @@ internal fun UpdateBannerContent(
         UpdateBannerKind.IDLE -> Unit
         UpdateBannerKind.AVAILABLE -> BannerCard(modifier) {
             MessageRow(stringResource(R.string.update_available, state.versionName)) {
-                TextButton(onClick = actions.onLater) { Text(stringResource(R.string.update_later)) }
-                Button(onClick = actions.onInstall) { Text(stringResource(R.string.update_install)) }
+                BoraButton(stringResource(R.string.update_later), actions.onLater, style = BoraButtonStyle.Text)
+                BoraButton(stringResource(R.string.update_install), actions.onInstall)
             }
         }
         UpdateBannerKind.DOWNLOADING -> BannerCard(modifier) {
-            Text(stringResource(R.string.update_downloading), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.update_downloading), style = MaterialTheme.typography.bodyMedium, color = Monolito.Ink)
             LinearProgressIndicator(
                 progress = { state.progress.coerceIn(0f, 1f) },
                 // The card's end padding is narrow for the buttons; even it out for the bar.
                 modifier = Modifier.fillMaxWidth().padding(end = 8.dp, bottom = 4.dp),
+                color = Monolito.Brand,
+                trackColor = Monolito.Tile,
             )
         }
         UpdateBannerKind.NEEDS_PERMISSION -> BannerCard(modifier) {
             MessageRow(stringResource(R.string.update_allow)) {
-                FilledTonalButton(onClick = actions.onAllow) { Text(stringResource(R.string.update_allow_button)) }
+                BoraButton(stringResource(R.string.update_allow_button), actions.onAllow)
             }
         }
         UpdateBannerKind.FAILED -> BannerCard(modifier) {
             MessageRow(stringResource(R.string.update_failed)) {
-                TextButton(onClick = actions.onRetry) { Text(stringResource(R.string.update_retry)) }
+                BoraButton(stringResource(R.string.update_retry), actions.onRetry)
             }
         }
     }
 }
 
-/** A soft white card on the grey page, like the rest of the app. */
+/** A soft-lime block (BrandSoft with a thin accent border) on the dark page. */
 @Composable
 private fun BannerCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = Monolito.BrandSoft),
+        border = BorderStroke(1.dp, Monolito.Brand.copy(alpha = 0.35f)),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -140,7 +145,7 @@ private fun BannerCard(modifier: Modifier, content: @Composable ColumnScope.() -
 @Composable
 private fun MessageRow(text: String, actions: @Composable RowScope.() -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Monolito.Ink, modifier = Modifier.weight(1f))
         actions()
     }
 }

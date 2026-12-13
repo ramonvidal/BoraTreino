@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -35,19 +36,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.boratreino.core.model.MuscleGroup
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
-import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.Mascot
 import com.boratreino.core.ui.MachineThumb
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.shortLabel
+import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import java.time.DayOfWeek
 import com.boratreino.core.ui.R as CoreUiR
 
@@ -92,7 +97,7 @@ internal fun SetupContent(state: SetupUiState, callbacks: SetupCallbacks, modifi
 @Composable
 private fun StepHeader(step: Int, onSkip: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -105,7 +110,7 @@ private fun StepHeader(step: Int, onSkip: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(SETUP_STEPS) { index ->
                     val color = if (index <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                    Box(Modifier.size(width = 24.dp, height = 6.dp).clip(CircleShape).background(color))
+                    Box(Modifier.size(width = 28.dp, height = 4.dp).clip(CircleShape).background(color))
                 }
             }
         }
@@ -143,8 +148,8 @@ private fun StepButtons(state: SetupUiState, callbacks: SetupCallbacks) {
 
 @Composable
 private fun StepTitle(title: String, hint: String) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = BigTitle)
         Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -159,13 +164,12 @@ private fun GymStep(state: SetupUiState, callbacks: SetupCallbacks) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
     ) {
         item(key = "header") {
-            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Mascot(state.mascotSex, size = 72.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(
                     stringResource(R.string.setup_gym_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = BigTitle,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -175,14 +179,14 @@ private fun GymStep(state: SetupUiState, callbacks: SetupCallbacks) {
                 stringResource(R.string.setup_gym_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
         }
         item(key = "search") {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = callbacks.onQuery,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 placeholder = { Text(stringResource(R.string.setup_search)) },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
@@ -198,7 +202,7 @@ private fun GymStep(state: SetupUiState, callbacks: SetupCallbacks) {
                 count,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
         }
         items(state.groups, key = { it.muscleGroup.name }) { group ->
@@ -209,14 +213,16 @@ private fun GymStep(state: SetupUiState, callbacks: SetupCallbacks) {
 
 @Composable
 private fun GroupCard(group: SetupGroup, state: SetupUiState, callbacks: SetupCallbacks) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) {
         Text(
             group.muscleGroup.label(),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 4.dp),
         )
-        BoraCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth()) {
             group.starters.forEach { starter ->
                 ExerciseRow(
                     name = starter.displayName(state.portuguese),
@@ -230,19 +236,37 @@ private fun GroupCard(group: SetupGroup, state: SetupUiState, callbacks: SetupCa
     }
 }
 
-/** A checkable row: thumbnail, name and the yellow check circle. The whole row is the tap target. */
+/** A checkable row: thumbnail, name and the lime check circle. The whole row is the tap target. */
 @Composable
 private fun ExerciseRow(name: String, thumbName: String, muscleGroup: MuscleGroup, checked: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        MachineThumb(name = thumbName, muscleGroup = muscleGroup, size = 40.dp)
-        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        CheckCircle(checked)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).clickable(onClick = onClick).padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MachineThumb(name = thumbName, muscleGroup = muscleGroup, size = 40.dp)
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            CheckCircle(checked)
+        }
+        HorizontalDivider(color = Monolito.Line)
     }
 }
+
+/** Screen title: Space Grotesk Bold, tight, as on the other Monolito screens. */
+private val BigTitle = TextStyle(
+    fontFamily = Numbers,
+    fontWeight = FontWeight.Bold,
+    fontSize = 36.sp,
+    lineHeight = 40.sp,
+    letterSpacing = (-0.03).em,
+    color = Monolito.Ink,
+)
 
 /** Step 2: the exercises chosen in step 1 (all ticked) and the routine's name. */
 @Composable
@@ -257,7 +281,7 @@ private fun RoutineStep(state: SetupUiState, callbacks: SetupCallbacks) {
         OutlinedTextField(
             value = state.routineName ?: defaultName,
             onValueChange = callbacks.onRoutineName,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             label = { Text(stringResource(R.string.setup_routine_name)) },
             singleLine = true,
             shape = RoundedCornerShape(18.dp),
@@ -268,9 +292,9 @@ private fun RoutineStep(state: SetupUiState, callbacks: SetupCallbacks) {
             ),
         )
         Spacer(Modifier.height(12.dp))
-        LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
             item(key = "card") {
-                BoraCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
                     state.chosen.forEach { exercise ->
                         ExerciseRow(
                             name = exercise.name,
@@ -295,7 +319,7 @@ private fun DaysStep(state: SetupUiState, callbacks: SetupCallbacks) {
     Column(Modifier.fillMaxWidth()) {
         StepTitle(stringResource(R.string.setup_days_title), stringResource(R.string.setup_days_hint))
         FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -310,7 +334,7 @@ private fun DaysStep(state: SetupUiState, callbacks: SetupCallbacks) {
     }
 }
 
-/** The selection mark: a yellow circle with a check when selected, an empty outlined circle otherwise. */
+/** The selection mark: a lime circle with a check when selected, an empty outlined circle otherwise. */
 @Composable
 private fun CheckCircle(checked: Boolean) {
     val scheme = MaterialTheme.colorScheme
