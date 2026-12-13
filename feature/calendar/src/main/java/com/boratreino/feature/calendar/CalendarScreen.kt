@@ -540,6 +540,25 @@ private fun DayDetail(state: CalendarUiState, actions: CalendarActions) {
             actions = actions,
         )
     }
+    state.training?.let { training ->
+        val format = NumberFormat.getIntegerInstance()
+        val quiet = MaterialTheme.typography.bodySmall
+        val tint = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(
+            stringResource(R.string.calendar_training_burn, format.format(training.gross), format.format(training.net)),
+            modifier = Modifier.padding(horizontal = 4.dp),
+            style = quiet,
+            color = tint,
+        )
+        if (training.strength > 0 && training.cardio > 0) {
+            Text(
+                stringResource(R.string.calendar_training_split, format.format(training.strength), format.format(training.cardio)),
+                modifier = Modifier.padding(horizontal = 4.dp),
+                style = quiet,
+                color = tint,
+            )
+        }
+    }
     state.energy?.let { energy ->
         val amount = NumberFormat.getIntegerInstance().format(energy.kcal)
         Text(

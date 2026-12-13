@@ -38,6 +38,8 @@
     <string name="calendar_delete_message">O treino e todas as séries dele serão removidos.</string>
     <string name="calendar_deleted">Treino apagado</string>
     <string name="calendar_free">Sem ficha</string>
+    <string name="calendar_training_burn">Treino: uns %1$s kcal (uns %2$s a mais que em repouso)</string>
+    <string name="calendar_training_split">Musculação %1$s · Cardio %2$s kcal</string>
     <string name="calendar_energy_day">Cerca de %1$s kcal nesse dia</string>
     <string name="calendar_energy_rest">Dia de descanso: cerca de %1$s kcal</string>
     <string name="calendar_no_sets">Nenhuma série ainda. Adicione um exercício pra começar.</string>

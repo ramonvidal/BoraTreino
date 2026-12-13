@@ -59,6 +59,8 @@
 
     <!-- Session editor -->
     <string name="calendar_free">No routine</string>
+    <string name="calendar_training_burn">Training: about %1$s kcal (about %2$s more than at rest)</string>
+    <string name="calendar_training_split">Strength %1$s · Cardio %2$s kcal</string>
     <string name="calendar_energy_day">About %1$s kcal that day</string>
     <string name="calendar_energy_rest">Rest day: about %1$s kcal</string>
     <string name="calendar_no_sets">No sets yet. Add an exercise to start.</string>

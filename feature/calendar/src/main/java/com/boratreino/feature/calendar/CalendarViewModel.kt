@@ -8,6 +8,7 @@ import com.boratreino.core.model.CalendarRules
 import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.DayKind
 import com.boratreino.core.model.EnergyRules
+import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.model.PlannedWorkout
 import com.boratreino.core.model.Routine
 import com.boratreino.core.model.RotationProjection
@@ -47,6 +48,9 @@ import kotlinx.coroutines.launch
 
 /** The quiet energy line of the selected day: the estimate in [kcal] (rounded to 10) and what kind of day it was. */
 internal data class DayEnergyUi(val kcal: Int, val kind: DayKind)
+
+/** What the selected day's sessions burned (kcal, rounded to 10): [gross] as a watch shows it, [net] over the resting day. */
+internal data class TrainingBurnUi(val gross: Int, val net: Int, val strength: Int, val cardio: Int)
 
 /** A routine planned for a day: its id and the texts shown (name on the card, short name in the grid). */
 internal data class PlannedUi(val routineId: Long, val name: String, val shortName: String)
@@ -106,6 +110,8 @@ internal data class CalendarUiState(
     val sessions: List<SessionDetail> = emptyList(),
     /** Null for future days, without a profile, or when the owner switched the estimate off. */
     val energy: DayEnergyUi? = null,
+    /** The day's training calories; same conditions as [energy], and null when nothing working was logged. */
+    val training: TrainingBurnUi? = null,
     /** Routines planned for today and later days; past plans are ignored. */
     val planned: Map<LocalDate, List<PlannedUi>> = emptyMap(),
     /** The routines the chooser lists. */
@@ -226,9 +232,11 @@ class CalendarViewModel @Inject constructor(
             history.observeTrainingDates(),
             settings.weeklyGoal,
             // combine() takes at most five flows with a typed lambda: the body flows and the plans go in as one.
-            combine(body.profile, body.showEnergyEstimate, planning) { profile, show, plan -> Pair(profile.takeIf { show }, plan) },
+            combine(body.profile, body.showEnergyEstimate, body.weights, planning) { profile, show, weights, plan ->
+                Triple(profile.takeIf { show }, weights, plan)
+            },
         ) { month, day, dates, goal, extras ->
-            val (profile, plan) = extras
+            val (profile, weights, plan) = extras
             val today = LocalDate.now(clock)
             CalendarUiState(
                 loaded = true,
@@ -249,6 +257,7 @@ class CalendarViewModel @Inject constructor(
                 projectedMore = plan.projectedMore,
                 sessions = day,
                 energy = dayEnergy(profile, view.selected, today, day),
+                training = dayTraining(profile, weights, view.selected, today, day),
                 planned = plan.planned,
                 routines = plan.routines,
                 scheduleMode = plan.scheduleMode,
@@ -262,6 +271,20 @@ class CalendarViewModel @Inject constructor(
         val sessions = day.map { detail -> SessionSets(detail.session, detail.machines.flatMap { it.sets }) }
         val result = EnergyRules.day(profile, date, Instant.now(clock), sessions, trainingExpected = false)
         return DayEnergyUi(result.kcal, result.kind)
+    }
+
+    private fun dayTraining(
+        profile: BodyProfile?,
+        weights: List<WeightEntry>,
+        date: LocalDate,
+        today: LocalDate,
+        day: List<SessionDetail>,
+    ): TrainingBurnUi? {
+        if (profile == null || date.isAfter(today)) return null
+        val sessions = day.map { detail -> SessionSets(detail.session, detail.machines.flatMap { it.sets }) }
+        val dayProfile = profile.copy(weightKg = EnergyRules.weightOn(profile, weights, date))
+        val burn = EnergyRules.trainingBurn(dayProfile, date, sessions, Instant.now(clock)) ?: return null
+        return TrainingBurnUi(burn.grossKcal, burn.netKcal, burn.strengthGrossKcal, burn.cardioGrossKcal)
     }
 
     internal val state: StateFlow<CalendarUiState> = combine(content, goalEditor, confirmDelete, planChooser) { s, goal, delete, chooser ->

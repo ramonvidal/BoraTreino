@@ -10,6 +10,13 @@ data class SessionSets(val session: Session, val sets: List<WorkoutSet>)
 /** All values are rounded to 10 kcal. */
 data class DayEnergy(val kcal: Int, val restDayKcal: Int, val trainingBurnKcal: Int, val kind: DayKind)
 
+/**
+ * What a day's sessions burned, all rounded to 10 kcal. [grossKcal] is what a watch or the machine shows (it includes
+ * the resting burn of that time); [netKcal] is the extra over the resting day and is what the daily estimate adds.
+ * [grossKcal] = [strengthGrossKcal] + [cardioGrossKcal] before rounding.
+ */
+data class TrainingBurn(val grossKcal: Int, val netKcal: Int, val strengthGrossKcal: Int, val cardioGrossKcal: Int)
+
 enum class DayKind { TRAINED, TRAINING_EXPECTED, REST }
 
 /** One day of [EnergyHistory]: [kcal] the day's estimate, [burnKcal] its net training part, both rounded to 10. */
@@ -67,6 +74,26 @@ object EnergyRules {
             val hasStrength = sets.filterNot { CardioRules.isCardio(it) }.working().isNotEmpty()
             cardio + if (hasStrength) (STRENGTH_MET - 1.0) * profile.weightKg * hours(session, sets, now) else 0.0
         }
+    }
+
+    /**
+     * The gross and net burn of [date]'s sessions, or null when none has a working set (warm-ups only or empty).
+     * Strength gross: STRENGTH_MET x kg x hours, with the hours and the "has working non-cardio sets" rule of
+     * [trainingBurnKcal]. Cardio gross: the logged calories of cardio sets (none logged = 0). Net is
+     * [trainingBurnKcal]. [profile]'s weight should be the day's weight, as [history] passes.
+     */
+    fun trainingBurn(profile: BodyProfile, date: LocalDate, sessions: List<SessionSets>, now: Instant): TrainingBurn? {
+        if (sessions.none { (_, sets) -> sets.working().isNotEmpty() }) return null
+        var strength = 0.0
+        var cardio = 0.0
+        for ((session, sets) in sessions) {
+            cardio += sets.filter { CardioRules.isCardio(it) }.sumOf { (it.calories ?: 0).toDouble() }
+            if (sets.filterNot { CardioRules.isCardio(it) }.working().isNotEmpty()) {
+                strength += STRENGTH_MET * profile.weightKg * hours(session, sets, now)
+            }
+        }
+        val net = trainingBurnKcal(profile, date, sessions, now)
+        return TrainingBurn(roundTo10(strength + cardio), roundTo10(net), roundTo10(strength), roundTo10(cardio))
     }
 
     /**
