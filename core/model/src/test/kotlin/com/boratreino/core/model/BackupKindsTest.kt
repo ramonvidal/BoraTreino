@@ -38,10 +38,10 @@ class BackupKindsTest {
     )
 
     @Test
-    fun `the new kinds and their sets come back unchanged from a version 12 file`() {
+    fun `the new kinds and their sets come back unchanged from a version 13 file`() {
         val text = BackupCodec.encode(timedAndDistance, exportedAt)
 
-        assertTrue(text.startsWith("{\"app\":\"boratreino\",\"version\":12,"))
+        assertTrue(text.startsWith("{\"app\":\"boratreino\",\"version\":13,"))
         assertTrue(text.contains("\"kind\":\"WEIGHT_TIME\""))
         assertTrue(text.contains("\"kind\":\"WEIGHT_DISTANCE\""))
         assertTrue(text.contains("\"kind\":\"TIME\""))
@@ -50,7 +50,7 @@ class BackupKindsTest {
 
     @Test
     fun `a version 11 file with reps sets still imports unchanged`() {
-        val v11 = BackupCodec.encode(weightAndReps, exportedAt).replace("\"version\":12", "\"version\":11")
+        val v11 = BackupCodec.encode(weightAndReps, exportedAt).replace("\"version\":13", "\"version\":11")
 
         assertEquals(BackupDecodeResult.Ok(weightAndReps, exportedAt), BackupCodec.decode(v11))
     }
@@ -60,7 +60,7 @@ class BackupKindsTest {
         val v11 = BackupCodec.encode(timedAndDistance.copy(
             machines = listOf(Machine(1L, "Leg press", MuscleGroup.LEGS, MachineKind.WEIGHT_REPS, 5.0, null, 120, false)),
             sets = listOf(WorkoutSet(1L, 1L, 1L, 0, 100.0, 5, null, null, null, at)),
-        ), exportedAt).replace("\"version\":12", "\"version\":11")
+        ), exportedAt).replace("\"version\":13", "\"version\":11")
 
         val ok = BackupCodec.decode(v11) as BackupDecodeResult.Ok
 
@@ -69,7 +69,7 @@ class BackupKindsTest {
     }
 
     @Test
-    fun `the format version is 12`() {
-        assertEquals(12, BackupCodec.FORMAT_VERSION)
+    fun `the format version is 13`() {
+        assertEquals(13, BackupCodec.FORMAT_VERSION)
     }
 }

@@ -16,6 +16,10 @@ data class BackupData(
     val plannedWorkouts: List<PlannedWorkout> = emptyList(),
     /** Body measurements; empty for backups made before version 7. */
     val measurements: List<BodyMeasurement> = emptyList(),
+    /** The owner's body profile; null for backups made before version 13 (or when none was set). */
+    val body: BodyProfile? = null,
+    /** Weigh-ins; empty for backups made before version 13. */
+    val weights: List<WeightEntry> = emptyList(),
 )
 
 /** Counts and date range of a backup; days come from each session's startedAt in the given zone. */
@@ -59,8 +63,8 @@ sealed interface BackupDecodeResult {
 }
 
 object BackupCodec {
-    /** 12: kinds WEIGHT_TIME, WEIGHT_DISTANCE, TIME. */
-    const val FORMAT_VERSION = 12
+    /** 13: body profile and weigh-ins. 12: kinds WEIGHT_TIME, WEIGHT_DISTANCE, TIME. */
+    const val FORMAT_VERSION = 13
     private const val APP = "boratreino"
 
     fun encode(data: BackupData, exportedAt: Instant): String {
@@ -147,6 +151,22 @@ object BackupCodec {
                     "date" to it.date.toString(),
                     "type" to it.type.name,
                     "valueCm" to it.valueCm,
+                )
+            },
+            "body" to data.body?.let {
+                linkedMapOf(
+                    "sex" to it.sex.name,
+                    "birthYear" to it.birthYear,
+                    "heightCm" to it.heightCm,
+                    "weightKg" to it.weightKg,
+                    "goalAdjustmentPercent" to it.goalAdjustmentPercent,
+                    "manualBmrKcal" to it.manualBmrKcal,
+                )
+            },
+            "weights" to data.weights.sortedBy { it.date }.map {
+                linkedMapOf(
+                    "date" to it.date.toString(),
+                    "kg" to it.kg,
                 )
             },
         )
@@ -298,6 +318,28 @@ object BackupCodec {
             else -> problem("\"measurements\" must be a list")
         }
 
+        val body = when (val raw = root["body"]) {
+            null -> null
+            is Map<*, *> -> BodyProfile(
+                sex = enumOf<Sex>(raw, "sex"),
+                birthYear = intOf(raw, "birthYear"),
+                heightCm = intOf(raw, "heightCm"),
+                weightKg = doubleOf(raw, "weightKg"),
+                goalAdjustmentPercent = optInt(raw, "goalAdjustmentPercent") ?: 0,
+                manualBmrKcal = optInt(raw, "manualBmrKcal"),
+            )
+            else -> problem("\"body\" must be an object")
+        }
+
+        val weights = when (val raw = root["weights"]) {
+            null -> emptyList()
+            is List<*> -> raw.map {
+                val o = it as? Map<*, *> ?: problem("\"weights\" must hold objects")
+                WeightEntry(dateOf(stringOf(o, "date"), "date"), doubleOf(o, "kg"))
+            }
+            else -> problem("\"weights\" must be a list")
+        }
+
         val machineIds = machines.map { it.id }.toSet()
         val planIds = plans.map { it.id }.toSet()
         val routineIds = routines.map { it.id }.toSet()
@@ -317,7 +359,7 @@ object BackupCodec {
         if (sets.any { it.sessionId !in sessionIds }) problem("A set points to a missing session")
         if (sets.any { it.machineId !in machineIds }) problem("A set points to a missing machine")
 
-        return BackupDecodeResult.Ok(BackupData(machines, plans, routines, items, sessions, sets, plannedWorkouts, measurements), exportedAt)
+        return BackupDecodeResult.Ok(BackupData(machines, plans, routines, items, sessions, sets, plannedWorkouts, measurements, body, weights), exportedAt)
     }
 
     private fun objects(root: Map<*, *>, key: String): List<Map<*, *>> {
@@ -372,4 +414,34 @@ object BackupCodec {
         } catch (e: Exception) {
             problem("\"$key\" is not a valid time")
         }
+}
+
+/** Names and pruning of the automatic backups kept next to the manual ones. */
+object AutoBackupRules {
+    /** How many automatic backups are kept. */
+    const val KEEP = 4
+
+    private const val PREFIX = "boratreino-auto-"
+    private const val SUFFIX = ".json"
+
+    fun fileName(date: LocalDate): String = "$PREFIX$date$SUFFIX"
+
+    /** True for a name made by [fileName]: the prefix, a valid ISO date and the suffix. */
+    fun isAutoFile(name: String): Boolean = dateOf(name) != null
+
+    /** The automatic files beyond the [KEEP] newest (by the date in the name); other files are never listed. */
+    fun toDelete(names: List<String>): List<String> =
+        names.mapNotNull { n -> dateOf(n)?.let { n to it } }
+            .sortedWith(compareByDescending<Pair<String, LocalDate>> { it.second }.thenByDescending { it.first })
+            .drop(KEEP)
+            .map { it.first }
+
+    private fun dateOf(name: String): LocalDate? {
+        if (!name.startsWith(PREFIX) || !name.endsWith(SUFFIX)) return null
+        return try {
+            LocalDate.parse(name.substring(PREFIX.length, name.length - SUFFIX.length))
+        } catch (e: Exception) {
+            null
+        }
+    }
 }

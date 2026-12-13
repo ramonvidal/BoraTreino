@@ -38,6 +38,14 @@ sealed interface Finding {
         override val isPositive = false
     }
 
+    /**
+     * Fatigue: several machines were clearly weaker this week than usual. [machines] sorted by drop size, biggest
+     * first; [days] is the window length.
+     */
+    data class PerformanceDrop(val machines: List<Machine>, val days: Int = InsightRules.WINDOW_DAYS) : Finding {
+        override val isPositive = false
+    }
+
     /** [event] null when every record of the window is on a flagged machine. [others] = records in the window minus the named one. */
     data class NewRecord(val event: RecordEvent?, val others: Int) : Finding {
         override val isPositive = true
@@ -59,6 +67,13 @@ object InsightRules {
     const val DROP_USUAL_WEEKS = 4
     const val DROP_MIN_DIFF = 1.0
 
+    /** A machine dropped when its best estimate this week is this many percent below its recent usual. */
+    const val DROP_PERCENT = 5.0
+    const val MIN_MACHINES = 3
+    const val MIN_SHARE = 0.4
+    const val WINDOW_DAYS = 7
+    const val BASELINE_SESSIONS = 3
+
     /** Problems first (frequency, volume, stall), then the good news; at most [MAX_FINDINGS]. */
     fun findings(
         report: StatsReport,
@@ -69,6 +84,7 @@ object InsightRules {
         machineGroups: Map<Long, MuscleGroup>,
     ): List<Finding> = listOfNotNull(
         frequencyDrop(trainingDates, weeklyGoal, report.to, firstDayOfWeek),
+        performanceDrop(report),
         lowVolume(report, routines, machineGroups),
         stalled(report),
         newRecord(report),
@@ -93,6 +109,40 @@ object InsightRules {
         val usual = mean(1 + DROP_RECENT_WEEKS, DROP_USUAL_WEEKS)
         if (recent >= goal || usual - recent < DROP_MIN_DIFF) return null
         return Finding.FrequencyDrop(recent, usual, goal)
+    }
+
+    /** [performanceDrop] over the report's estimated 1RM series, without the machines flagged as suspicious jumps. */
+    fun performanceDrop(report: StatsReport): Finding.PerformanceDrop? {
+        val flagged = report.suspiciousJumps.map { it.machine.id }.toSet()
+        return performanceDrop(report.oneRmHistory.filter { it.machine.id !in flagged }, report.to)
+    }
+
+    /**
+     * Fires when at least [MIN_MACHINES] machines, and at least [MIN_SHARE] of the machines trained in the last
+     * [WINDOW_DAYS] days (ending [today]), dropped: their best estimated 1RM in the window is at least
+     * [DROP_PERCENT] % below the mean of their previous [BASELINE_SESSIONS] sessions (which need to exist).
+     * Archived machines are ignored. Machines sorted by drop size, biggest first.
+     */
+    fun performanceDrop(series: List<MachineSeries>, today: LocalDate): Finding.PerformanceDrop? {
+        val windowStart = today.minusDays((WINDOW_DAYS - 1).toLong())
+        val trained = series.filter { s ->
+            !s.machine.archived && s.points.any { it.date >= windowStart && it.date <= today }
+        }
+        if (trained.isEmpty()) return null
+        val dropped = trained.mapNotNull { s ->
+            val inWindow = s.points.filter { it.date >= windowStart && it.date <= today }
+            val before = s.points.filter { it.date < windowStart }.takeLast(BASELINE_SESSIONS)
+            if (before.size < BASELINE_SESSIONS) return@mapNotNull null
+            val usual = before.map { it.value }.average()
+            if (usual <= 0.0) return@mapNotNull null
+            val drop = (usual - inWindow.maxOf { it.value }) / usual * 100.0
+            if (drop >= DROP_PERCENT) s.machine to drop else null
+        }
+        if (dropped.size < MIN_MACHINES || dropped.size < MIN_SHARE * trained.size) return null
+        return Finding.PerformanceDrop(
+            machines = dropped.sortedWith(compareByDescending<Pair<Machine, Double>> { it.second }.thenBy { it.first.name }).map { it.first },
+            days = WINDOW_DAYS,
+        )
     }
 
     fun lowVolume(
