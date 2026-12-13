@@ -53,7 +53,9 @@ import com.boratreino.core.model.SetMeasure
 import com.boratreino.core.model.measure
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
-import com.boratreino.core.ui.BoraCard
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.MachineThumb
 import com.boratreino.core.ui.MoveButtons
@@ -61,6 +63,7 @@ import com.boratreino.core.ui.SmallStepper
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.shortLabel
 import com.boratreino.core.ui.targetText
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 import java.time.DayOfWeek
 
@@ -121,7 +124,11 @@ internal fun RoutineEditorContent(
                             onValueChange = callbacks.onNameChange,
                             modifier = Modifier.weight(1f),
                             placeholder = { Text(stringResource(R.string.routine_name)) },
-                            textStyle = MaterialTheme.typography.titleLarge,
+                            textStyle = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = Numbers,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 28.sp,
+                            ),
                             singleLine = true,
                             colors = titleFieldColors(),
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -172,15 +179,15 @@ internal fun RoutineEditorContent(
         },
     ) { innerPadding ->
         Column(
-            Modifier.padding(innerPadding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.padding(innerPadding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             var specificDays by rememberSaveable { mutableStateOf(state.weekdays.isNotEmpty()) }
             val daysSelected = specificDays || state.weekdays.isNotEmpty()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.routine_when_title),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.08.em),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -227,11 +234,13 @@ internal fun RoutineEditorContent(
                 )
             }
             if (state.items.isNotEmpty()) {
-                BoraCard(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     state.items.forEachIndexed { index, entry ->
                         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         ItemRow(entry, index, lastIndex = state.items.lastIndex, callbacks = callbacks)
                     }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
             BoraButton(
@@ -293,7 +302,7 @@ private fun ItemRow(entry: RoutineEditorItem, index: Int, lastIndex: Int, callba
                 if (!cardio) {
                     Text(
                         targetText(entry.item, entry.kind),
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = Numbers, fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }

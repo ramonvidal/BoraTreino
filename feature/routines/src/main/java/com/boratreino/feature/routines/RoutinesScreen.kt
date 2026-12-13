@@ -1,5 +1,7 @@
 package com.boratreino.feature.routines
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,6 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -48,9 +55,10 @@ import com.boratreino.core.ui.BoraButtonStyle
 import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.MachineThumb
-import com.boratreino.core.ui.RoutineBadge
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.shortLabel
+import com.boratreino.core.ui.theme.Monolito
+import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
 import java.time.DayOfWeek
 
@@ -121,17 +129,37 @@ internal fun RoutinesContent(
         ?: if (state.gymCount > 0) RoutinesPage.ROUTINES else RoutinesPage.GYM
     // This tab has no Scaffold of its own, so it keeps itself clear of the status bar.
     Column(modifier.statusBarsPadding()) {
-        Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp)) {
-            Text(stringResource(R.string.routines_title), style = MaterialTheme.typography.headlineMedium)
+        Column(Modifier.padding(start = 24.dp, top = 28.dp, end = 24.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                Text(
+                    stringResource(R.string.routines_title),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = Numbers,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 48.sp,
+                        lineHeight = 48.sp,
+                        letterSpacing = (-0.03).em,
+                    ),
+                )
+                if (page == RoutinesPage.ROUTINES && state.loaded) {
+                    // The one primary action of the page: it creates a routine and opens its editor.
+                    BoraButton(
+                        text = stringResource(R.string.routines_new_routine),
+                        onClick = callbacks.onNewRoutine,
+                        leadingIcon = CoreUiR.drawable.ic_add,
+                    )
+                }
+            }
             if (page == RoutinesPage.ROUTINES) {
                 Text(
                     stringResource(R.string.routines_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RoutinesPage.values().forEach { option ->
                     BoraChip(
                         label = stringResource(
@@ -181,8 +209,8 @@ internal fun RoutinesContent(
 private fun RoutinesPageList(state: RoutinesUiState, callbacks: RoutinesCallbacks, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (state.routines.isEmpty()) {
             item {
@@ -200,14 +228,6 @@ private fun RoutinesPageList(state: RoutinesUiState, callbacks: RoutinesCallback
                 callbacks = callbacks,
             )
         }
-        item {
-            BoraButton(
-                text = stringResource(R.string.routines_new_routine),
-                onClick = callbacks.onNewRoutine,
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = CoreUiR.drawable.ic_add,
-            )
-        }
     }
 }
 
@@ -216,7 +236,7 @@ private fun RoutinesPageList(state: RoutinesUiState, callbacks: RoutinesCallback
 private fun GymPageList(state: RoutinesUiState, callbacks: RoutinesCallbacks, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "heading") {
@@ -273,7 +293,7 @@ private fun GymPageList(state: RoutinesUiState, callbacks: RoutinesCallbacks, mo
     }
 }
 
-/** A white card with a short explanation, with an optional bold title. */
+/** A card with a short explanation, with an optional bold title. */
 @Composable
 private fun InfoCard(title: String?, body: String) {
     BoraCard(modifier = Modifier.fillMaxWidth()) {
@@ -310,14 +330,19 @@ private fun RoutineCard(row: RoutineRow, canMoveUp: Boolean, canMoveDown: Boolea
     var menuOpen by remember { mutableStateOf(false) }
     BoraCard(
         onClick = { callbacks.onOpenRoutine(row.routine.id) },
-        modifier = Modifier.fillMaxWidth(),
+        // The routine due next gets an accent border (and badge); the rest sit quietly on the card colour.
+        modifier = Modifier.fillMaxWidth().border(
+            width = 1.dp,
+            color = if (row.isNext) Monolito.Brand else Color.Transparent,
+            shape = RoundedCornerShape(20.dp),
+        ),
     ) {
         Row(
             Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            RoutineBadge(shortName = row.routine.shortName)
+            RoutineLetterBadge(shortName = row.routine.shortName, next = row.isNext)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -325,10 +350,10 @@ private fun RoutineCard(row: RoutineRow, canMoveUp: Boolean, canMoveDown: Boolea
                 ) {
                     Text(
                         row.routine.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                         modifier = Modifier.weight(1f, fill = false),
                     )
-                    if (row.isNext) NextPill()
+                    if (row.isNext) NextTag()
                 }
                 Text(
                     scheduleText,
@@ -392,15 +417,27 @@ private fun RoutineCard(row: RoutineRow, canMoveUp: Boolean, canMoveDown: Boolea
 
 private const val MAX_GROUP_PILLS = 4
 
-/** The small yellow "Next" pill beside the name of the routine due today. */
+/** The "Next" tag beside the name of the routine due today: plain accent text, as in the prototype. */
 @Composable
-private fun NextPill() {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+private fun NextTag() {
+    Text(
+        stringResource(R.string.routines_next_pill),
+        style = MaterialTheme.typography.labelMedium,
+        color = Monolito.Brand,
+    )
+}
+
+/** The routine's letter in a 48 dp tile: accent fill for the next routine, Tile fill for the others. */
+@Composable
+private fun RoutineLetterBadge(shortName: String, next: Boolean) {
+    Box(
+        Modifier.size(48.dp).background(if (next) Monolito.Brand else Monolito.Tile, RoundedCornerShape(14.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
-            stringResource(R.string.routines_next_pill),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            shortName,
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = Numbers, fontWeight = FontWeight.Bold, fontSize = 24.sp),
+            color = if (next) Monolito.OnBrand else Monolito.Ink,
         )
     }
 }
@@ -408,7 +445,7 @@ private fun NextPill() {
 /** A small, plain, not clickable pill with a muscle group's name. */
 @Composable
 private fun GroupPill(label: String) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
@@ -418,19 +455,21 @@ private fun GroupPill(label: String) {
     }
 }
 
-/** A white card with an optional muscle group heading and its rows inside. */
+/** An optional small muscle group heading and its rows, separated by dividers (no card). */
 @Composable
 private fun GroupCard(title: String?, content: @Composable () -> Unit) {
-    BoraCard(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth()) {
         if (title != null) {
             Text(
                 title,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.08.em),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         content()
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
