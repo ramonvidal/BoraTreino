@@ -22,7 +22,7 @@ class AnalysisSectionsTest {
         AnalysisSection.HABIT to listOf(
             AnalysisCard.SUMMARY, AnalysisCard.ENERGY, AnalysisCard.CARDIO, AnalysisCard.TIMES, AnalysisCard.RECENCY,
         ),
-        AnalysisSection.BODY to listOf(AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS),
+        AnalysisSection.BODY to listOf(AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION),
     )
 
     private val noHighlights = StatsSamples.full.copy(

@@ -1,0 +1,110 @@
+package com.boratreino.feature.progress
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.boratreino.core.model.BodyMeasurement
+import com.boratreino.core.model.MeasurementType
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * Logging a measurement that looks unlikely: the owner is asked first and the value is saved only on Save.
+ * Chest was 108 cm; 36 taps of minus (half a centimetre each) make 90 cm, which is more than 15 % away.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = "en-w500dp-h6000dp")
+class UnlikelyMeasurementTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val today = StatsSamples.today
+    private val saved = mutableListOf<Triple<LocalDate, MeasurementType, Double>>()
+
+    private fun show() {
+        val state = StatsSamples.state().copy(
+            measurements = listOf(BodyMeasurement(id = 1, date = today.minusDays(3), type = MeasurementType.CHEST, valueCm = 108.0)),
+        )
+        compose.setContent {
+            AnalysisHost(
+                state = state,
+                actions = StatsActions(onAddMeasurement = { date, type, cm -> saved += Triple(date, type, cm) }),
+                section = AnalysisSection.BODY,
+            )
+        }
+    }
+
+    private fun tapMinus(times: Int) = repeat(times) {
+        compose.onNodeWithContentDescription("Decrease Value in cm").performClick()
+    }
+
+    /** Opens the log sheet, which starts at the last chest value. */
+    private fun openSheet() {
+        compose.onNodeWithText("Log measurement").performClick()
+    }
+
+    private fun dialogButton(text: String) = compose.onNode(hasText(text) and hasAnyAncestor(isDialog()))
+
+    private fun notShown(text: String) = compose.onNodeWithText(text).assertDoesNotExist()
+
+    @Test
+    fun `a chest value far from the last one asks before it is saved`() {
+        show()
+        openSheet()
+        tapMinus(36)
+
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onNodeWithText("Save this value?").assertIsDisplayed()
+        compose.onNodeWithText("Save 90 cm for chest? Your last was 108 cm.").assertExists()
+        assertEquals(emptyList<Triple<LocalDate, MeasurementType, Double>>(), saved)
+    }
+
+    @Test
+    fun `the owner's save of the unlikely value saves it`() {
+        show()
+        openSheet()
+        tapMinus(36)
+        compose.onNodeWithText("Save").performClick()
+
+        dialogButton("Save").performClick()
+
+        assertEquals(listOf(MeasurementType.CHEST to 90.0), saved.map { it.second to it.third })
+        notShown("Save this value?")
+    }
+
+    @Test
+    fun `cancelling the unlikely value saves nothing and closes the question`() {
+        show()
+        openSheet()
+        tapMinus(36)
+        compose.onNodeWithText("Save").performClick()
+
+        dialogButton("Cancel").performClick()
+
+        assertEquals(emptyList<Triple<LocalDate, MeasurementType, Double>>(), saved)
+        notShown("Save this value?")
+    }
+
+    @Test
+    fun `a value close to the last one is saved without asking`() {
+        show()
+        openSheet()
+        tapMinus(1)
+
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(MeasurementType.CHEST to 107.5), saved.map { it.second to it.third })
+        notShown("Save this value?")
+    }
+}
