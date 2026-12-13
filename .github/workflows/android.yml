@@ -10,7 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     permissions:
       # Publishing the APK (and the Play bundle) as a release.
       contents: write
@@ -134,7 +134,10 @@ jobs:
       - name: Build the APK and the bundle
         env:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
-        run: ./gradlew assembleSideloadDebug assembleSideloadRelease assemblePlayDebug bundlePlayRelease
+        # A fresh Gradle daemon: after the tests, Lint and detekt the old one is short of memory and R8 crawls.
+        run: |
+          ./gradlew --stop
+          ./gradlew assembleSideloadDebug assembleSideloadRelease assemblePlayDebug bundlePlayRelease
 
       # Google Play forbids apps that update themselves or that don't need the network from asking
       # for it: the play build must carry neither permission.
