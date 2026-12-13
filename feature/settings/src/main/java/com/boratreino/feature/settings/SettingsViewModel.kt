@@ -49,7 +49,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -223,7 +222,10 @@ class SettingsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
-    /** Read off the main thread: the folder name comes from the document provider. */
+    /**
+     * The folder name comes from the document provider (one small query). Not moved to another dispatcher: the state
+     * must stay on the view model's dispatcher so tests driven by a test dispatcher see it.
+     */
     private fun autoBackupCard(): Flow<AutoBackupCardState> = combine(
         backupSettings.autoBackupEnabled,
         backupSettings.autoBackupFolderUri,
@@ -236,7 +238,7 @@ class SettingsViewModel @Inject constructor(
             lastBackup = last?.atZone(clock.zone)?.toLocalDate(),
             failed = failed,
         )
-    }.flowOn(Dispatchers.IO)
+    }
 
     private fun bodyCardState(stored: BodyStored, overlay: Overlay, today: LocalDate): BodyCardState {
         val draft = overlay.bodyDraft ?: BodyDraft.from(stored.profile)

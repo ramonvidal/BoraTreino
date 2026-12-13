@@ -97,10 +97,10 @@ class BoraButtonTest {
     }
 
     @Test
-    fun `a text button is at least 44 dp tall`() {
+    fun `a text button is at least 48 dp tall`() {
         setContent { BoraButton(text = "Text", onClick = {}, style = BoraButtonStyle.Text) }
 
-        compose.onNodeWithText("Text").assertHeightIsAtLeast(44.dp)
+        compose.onNodeWithText("Text").assertHeightIsAtLeast(48.dp)
     }
 
     @Test

@@ -28,7 +28,7 @@ enum class BoraButtonStyle { Filled, Tonal, Text }
 
 /**
  * The app's button. [BoraButtonStyle.Filled] = Ink with white text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
- * BrandSoft with Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 44 dp. The button wraps its content: callers pass
+ * BrandSoft with Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 48 dp (the minimum touch target). The button wraps its content: callers pass
  * `Modifier.fillMaxWidth()` for a full-width button (or `Modifier.weight(1f)` to share a Row). In a wider button the
  * label stays centred.
  * Disabled buttons are drawn at 38 % alpha.
@@ -62,7 +62,7 @@ fun BoraButton(
     when (style) {
         BoraButtonStyle.Text -> TextButton(
             onClick = onClick,
-            modifier = modifier.heightIn(min = 44.dp),
+            modifier = modifier.heightIn(min = 48.dp),
             enabled = enabled,
             colors = ButtonDefaults.textButtonColors(
                 contentColor = Sunny.Ink,

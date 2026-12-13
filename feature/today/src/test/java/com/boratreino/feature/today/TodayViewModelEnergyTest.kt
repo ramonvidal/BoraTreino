@@ -199,7 +199,7 @@ class TodayViewModelEnergyTest {
         body.profileFlow.value = profile
         start()
 
-        assertEquals(DayEnergyUi(2100, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2100, DayKind.REST), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -218,9 +218,9 @@ class TodayViewModelEnergyTest {
         start()
 
         // 2100 + 3 * 80 * 1 h = 2340
-        assertEquals(DayEnergyUi(2340, DayKind.TRAINING_EXPECTED), energy)
+        assertEquals(DayEnergyUi(2340, DayKind.TRAINING_EXPECTED), energy?.copy(proteinGrams = null))
         val result = expected(emptyList(), trainingExpected = true)
-        assertEquals(DayEnergyUi(result.kcal, result.kind), energy)
+        assertEquals(DayEnergyUi(result.kcal, result.kind), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -232,9 +232,9 @@ class TodayViewModelEnergyTest {
         start()
 
         // half an hour: 2100 + 3 * 80 * 0.5 = 2220
-        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy)
+        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy?.copy(proteinGrams = null))
         val result = expected(listOf(SessionSets(done, listOf(strengthSet()))), trainingExpected = true)
-        assertEquals(DayEnergyUi(result.kcal, result.kind), energy)
+        assertEquals(DayEnergyUi(result.kcal, result.kind), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -254,7 +254,7 @@ class TodayViewModelEnergyTest {
         start()
 
         // open for 30 minutes up to the clock: 2100 + 120 = 2220
-        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy)
+        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -266,7 +266,7 @@ class TodayViewModelEnergyTest {
         history.day.value = listOf(SessionDetail(open, null, listOf(SessionMachine(sample.legPress, sets))))
         start()
 
-        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy)
+        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -275,7 +275,7 @@ class TodayViewModelEnergyTest {
         training.open.value = OpenSession(session(id = 2L, startedAt = "2026-11-05T11:55:00Z", endedAt = null), emptyList())
         start()
 
-        assertEquals(DayEnergyUi(2340, DayKind.TRAINING_EXPECTED), energy)
+        assertEquals(DayEnergyUi(2340, DayKind.TRAINING_EXPECTED), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -290,7 +290,7 @@ class TodayViewModelEnergyTest {
         runCurrent()
 
         // one hour open: 2100 + 3 * 80 * 1 = 2340
-        assertEquals(DayEnergyUi(2340, DayKind.TRAINED), energy)
+        assertEquals(DayEnergyUi(2340, DayKind.TRAINED), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -314,7 +314,7 @@ class TodayViewModelEnergyTest {
         start()
 
         // 2100 * 1.1 = 2310
-        assertEquals(DayEnergyUi(2310, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2310, DayKind.REST), energy?.copy(proteinGrams = null))
     }
 
     private companion object {

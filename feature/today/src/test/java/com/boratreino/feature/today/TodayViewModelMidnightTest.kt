@@ -198,18 +198,18 @@ class TodayViewModelMidnightTest {
         history.day(day1).value = listOf(SessionDetail(yesterdaySession(), null, listOf(SessionMachine(sample.legPress, listOf(yesterdaySet())))))
         start()
         // half an hour of training, net of the baseline: 2100 + (4 - 1) * 80 * 0.5 = 2220
-        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy)
+        assertEquals(DayEnergyUi(2220, DayKind.TRAINED), energy?.copy(proteinGrams = null))
 
         passMidnight("2026-11-06T00:00:05Z", firstWakeMs)
 
         // the new day is empty and no routine is suggested: a rest day, 2100
-        assertEquals(DayEnergyUi(2100, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2100, DayKind.REST), energy?.copy(proteinGrams = null))
     }
 
     @Test
     fun `the new day's sessions are used`() = runTest {
         start()
-        assertEquals(DayEnergyUi(2100, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2100, DayKind.REST), energy?.copy(proteinGrams = null))
 
         passMidnight("2026-11-06T00:00:05Z", firstWakeMs)
         val session = Session(
@@ -234,7 +234,7 @@ class TodayViewModelMidnightTest {
         passMidnight("2026-11-07T00:00:05Z", fullDayWakeMs)
 
         assertEquals(listOf(day1, day2, day3), history.asked)
-        assertEquals(DayEnergyUi(2100, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2100, DayKind.REST), energy?.copy(proteinGrams = null))
     }
 
     @Test
@@ -244,6 +244,6 @@ class TodayViewModelMidnightTest {
         advanceUntilIdle()
 
         assertEquals(listOf(day1), history.asked)
-        assertEquals(DayEnergyUi(2100, DayKind.REST), energy)
+        assertEquals(DayEnergyUi(2100, DayKind.REST), energy?.copy(proteinGrams = null))
     }
 }
