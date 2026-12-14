@@ -33,6 +33,7 @@ import com.boratreino.core.model.TrainingSummary
 import com.boratreino.core.model.TrainingSummaryRules
 import com.boratreino.core.model.withoutMachines
 import com.boratreino.core.model.WorkoutSet
+import com.boratreino.core.model.working
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -152,7 +153,20 @@ internal class DefaultTrainingRepository @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeTodayPlan(): Flow<TodayPlan> = dayFlow.flatMapLatest { date -> observePlanFor(date) }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observePlanFor(date: LocalDate): Flow<TodayPlan> =
+        observePlanAndFinished(date).flatMapLatest { (plan, finished) ->
+            if (finished == null) {
+                flowOf(plan)
+            } else {
+                store.observeSessionSets(finished.id).map { sets ->
+                    plan.copy(finishedToday = sets.working().groupingBy { it.machineId }.eachCount())
+                }
+            }
+        }
+
+    /** The plan plus, when no session is open, today's latest finished session of the active routine. */
+    private fun observePlanAndFinished(date: LocalDate): Flow<Pair<TodayPlan, Session?>> =
         combine(
             routines.observePlan(),
             combine(
@@ -185,7 +199,7 @@ internal class DefaultTrainingRepository @Inject constructor(
                     is RoutineChoice.Chosen -> choice.routineId
                 }
             }
-            TodayPlan(
+            val plan = TodayPlan(
                 mode = mode,
                 routines = all,
                 suggested = suggested,
@@ -202,6 +216,14 @@ internal class DefaultTrainingRepository @Inject constructor(
                 skipped = skippedIds,
                 plannedToday = plannedToday.isNotEmpty(),
             )
+            val finished = if (open == null && activeId != null) {
+                todaySessions
+                    .filter { it.endedAt != null && it.routineId == activeId }
+                    .maxWithOrNull(compareBy({ it.startedAt }, { it.id }))
+            } else {
+                null
+            }
+            plan to finished
         }
 
     override suspend fun chooseRoutine(choice: RoutineChoice) {

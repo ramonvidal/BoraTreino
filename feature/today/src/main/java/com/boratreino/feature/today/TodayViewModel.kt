@@ -120,10 +120,13 @@ internal enum class HeroAction {
     ADD,
 }
 
-/** The hero's main action for the routines [routines] (null: no routines at all). */
-internal fun heroActionFor(routines: RoutineUi?): HeroAction {
+/**
+ * The hero's main action for the routines [routines] (null: no routines at all). [sessionOpen] false with every
+ * exercise done means the routine already finished today: nothing left to finish, so the action is ADD.
+ */
+internal fun heroActionFor(routines: RoutineUi?, sessionOpen: Boolean = true): HeroAction {
     if (routines == null || routines.activeName == null || routines.machines.isEmpty()) return HeroAction.ADD
-    if (routines.machines.all { it.done }) return HeroAction.FINISH
+    if (routines.machines.all { it.done }) return if (sessionOpen) HeroAction.FINISH else HeroAction.ADD
     if (routines.machines.none { it.highlighted }) return HeroAction.ADD
     return if (routines.machines.any { it.setCount > 0 }) HeroAction.CONTINUE else HeroAction.START
 }
@@ -297,7 +300,11 @@ class TodayViewModel @Inject constructor(
             null
         } else {
             val active = plan.active
-            val setCounts = open?.machines.orEmpty().associate { it.machine.id to it.sets.working().size }
+            val setCounts = if (open != null) {
+                open.machines.associate { it.machine.id to it.sets.working().size }
+            } else {
+                plan.finishedToday
+            }
             val setsByMachine = open?.machines.orEmpty().associate { it.machine.id to it.sets }
             val itemIds = active?.items?.map { it.machineId }.orEmpty().toSet()
             var highlightedGiven = false
@@ -338,7 +345,7 @@ class TodayViewModel @Inject constructor(
             energy = uiOnly.energy,
             summary = uiOnly.summary,
             mascotSex = uiOnly.mascotSex,
-            heroPrimary = heroActionFor(routines),
+            heroPrimary = heroActionFor(routines, sessionOpen = open != null),
             nextExerciseId = routines?.machines?.firstOrNull { it.highlighted }?.machine?.id,
             today = LocalDate.now(clock),
             session = open?.let { s ->

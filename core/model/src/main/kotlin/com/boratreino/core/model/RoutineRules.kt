@@ -39,6 +39,9 @@ data class TodayPlan(
     val upcoming: UpcomingTraining? = null,
     /** True when [suggested] comes from a workout planned for today. */
     val plannedToday: Boolean = false,
+    /** Working-set count per machine from today's latest FINISHED session of [active]'s routine, used when no
+     *  session is open. Empty when there is an open session, no active routine, or it wasn't finished today. */
+    val finishedToday: Map<Long, Int> = emptyMap(),
 )
 
 /** The next training day (strictly after a date) and the routine suggested then. */
