@@ -98,39 +98,43 @@ internal fun DayDetail(state: CalendarUiState, actions: CalendarActions) {
             actions = actions,
         )
     }
-    if (state.training != null || state.energy != null) {
-        BoraCard(modifier = Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val format = NumberFormat.getIntegerInstance()
-                val quiet = MaterialTheme.typography.bodySmall
-                val tint = MaterialTheme.colorScheme.onSurfaceVariant
-                state.training?.let { training ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
-                        BigNumber(format.format(training.gross), "kcal")
-                        BigNumber("+" + format.format(training.net), "kcal")
-                    }
-                    Text(
-                        stringResource(R.string.calendar_training_burn, format.format(training.gross), format.format(training.net)),
-                        style = quiet,
-                        color = tint,
-                    )
-                    if (training.strength > 0 && training.cardio > 0) {
-                        Text(
-                            stringResource(R.string.calendar_training_split, format.format(training.strength), format.format(training.cardio)),
-                            style = quiet,
-                            color = tint,
-                        )
-                    }
+    if (state.training != null || state.energy != null) TrainingEnergyCard(state)
+}
+
+/** The training kcal numbers (big) with their quiet lines, and the day's energy line. */
+@Composable
+private fun TrainingEnergyCard(state: CalendarUiState) {
+    BoraCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val format = NumberFormat.getIntegerInstance()
+            val quiet = MaterialTheme.typography.bodySmall
+            val tint = MaterialTheme.colorScheme.onSurfaceVariant
+            state.training?.let { training ->
+                Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.Bottom) {
+                    BigNumber(format.format(training.gross), "kcal")
+                    BigNumber("+" + format.format(training.net), "kcal")
                 }
-                state.energy?.let { energy ->
-                    val amount = format.format(energy.kcal)
+                Text(
+                    stringResource(R.string.calendar_training_burn, format.format(training.gross), format.format(training.net)),
+                    style = quiet,
+                    color = tint,
+                )
+                if (training.strength > 0 && training.cardio > 0) {
                     Text(
-                        if (energy.kind == DayKind.REST) stringResource(R.string.calendar_energy_rest, amount)
-                        else stringResource(R.string.calendar_energy_day, amount),
+                        stringResource(R.string.calendar_training_split, format.format(training.strength), format.format(training.cardio)),
                         style = quiet,
                         color = tint,
                     )
                 }
+            }
+            state.energy?.let { energy ->
+                val amount = format.format(energy.kcal)
+                Text(
+                    if (energy.kind == DayKind.REST) stringResource(R.string.calendar_energy_rest, amount)
+                    else stringResource(R.string.calendar_energy_day, amount),
+                    style = quiet,
+                    color = tint,
+                )
             }
         }
     }

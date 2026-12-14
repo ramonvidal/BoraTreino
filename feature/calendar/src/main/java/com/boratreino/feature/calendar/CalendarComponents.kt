@@ -95,7 +95,11 @@ internal fun DayMark(
         drawCircle(color = scheme.onSurface, style = Stroke(width = 3.dp.toPx()))
     }
     if (isToday) mark = mark.drawBehind {
-        drawCircle(color = if (kind == DayMarkKind.Trained) scheme.onSecondary else scheme.primary, radius = (this.size.minDimension - 2.dp.toPx()) / 2f, style = Stroke(width = 2.dp.toPx()))
+        drawCircle(
+            color = if (kind == DayMarkKind.Trained) scheme.onSecondary else scheme.primary,
+            radius = (this.size.minDimension - 2.dp.toPx()) / 2f,
+            style = Stroke(width = 2.dp.toPx()),
+        )
     }
     Box(mark, contentAlignment = Alignment.Center) { content() }
 }

@@ -165,12 +165,8 @@ private fun RoutineExerciseRow(
 ) {
     var menuOpen by rememberSaveable(row.machine.id) { mutableStateOf(false) }
     val current = row.highlighted && !editing
-    val supporting = if (row.machine.kind == MachineKind.CARDIO) {
-        row.cardioSummary?.let { summaryLabel(row.machine, it) }
-    } else {
-        targetText(row.target, row.machine.kind)
-    }
-    val doneText = stringResource(R.string.today_machine_done)
+    // A finished exercise is dimmed, not ticked.
+    val dim = if (row.done && !editing) 0.45f else 1f
     Box {
         Row(
             Modifier.fillMaxWidth()
@@ -184,72 +180,98 @@ private fun RoutineExerciseRow(
                 .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // A finished exercise is dimmed, not ticked.
-            val dim = if (row.done && !editing) 0.45f else 1f
-            Row(Modifier.weight(1f).alpha(dim), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "%02d".format(index + 1),
-                    modifier = Modifier.width(36.dp),
-                    fontFamily = Numbers,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 22.sp,
-                    color = if (current) Monolito.Brand else Monolito.Muted,
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(row.machine.name, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
-                    if (supporting != null) {
-                        Text(
-                            supporting,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Monolito.Muted,
-                        )
-                    }
-                }
-            }
+            RowTitle(row, index, current, Modifier.weight(1f).alpha(dim))
             Spacer(Modifier.width(8.dp))
-            when {
-                editing -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    MoveButtons(
-                        canMoveUp = index > 0,
-                        canMoveDown = index < lastIndex,
-                        onUp = { actions.onMoveMachine(row.machine.id, true) },
-                        onDown = { actions.onMoveMachine(row.machine.id, false) },
-                    )
-                    IconButton(onClick = { actions.onRemoveMachine(row.machine.id) }) {
-                        Icon(
-                            painterResource(CoreUiR.drawable.ic_close),
-                            contentDescription = stringResource(R.string.today_remove_machine, row.machine.name),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                row.machine.kind != MachineKind.CARDIO -> SetCount(
-                    done = row.setCount,
-                    target = row.target.targetSets,
-                    modifier = Modifier.alpha(dim).semantics { if (row.done) contentDescription = doneText },
-                    color = if (current) Monolito.Brand else Monolito.Muted,
-                )
-                row.done -> Icon(
-                    painterResource(CoreUiR.drawable.ic_check),
-                    contentDescription = doneText,
-                    modifier = Modifier.alpha(dim).size(20.dp),
-                    tint = Monolito.Muted,
+            RowTrailing(row, index, lastIndex, editing, current, dim, actions)
+        }
+        RowMenu(row, expanded = menuOpen && !editing, onDismiss = { menuOpen = false }, actions = actions)
+    }
+}
+
+/** The number, the name and the plan line of a routine row. */
+@Composable
+private fun RowTitle(row: RoutineMachineUi, index: Int, current: Boolean, modifier: Modifier) {
+    val supporting = if (row.machine.kind == MachineKind.CARDIO) {
+        row.cardioSummary?.let { summaryLabel(row.machine, it) }
+    } else {
+        targetText(row.target, row.machine.kind)
+    }
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "%02d".format(index + 1),
+            modifier = Modifier.width(36.dp),
+            fontFamily = Numbers,
+            fontWeight = FontWeight.Medium,
+            fontSize = 22.sp,
+            color = if (current) Monolito.Brand else Monolito.Muted,
+        )
+        Column(Modifier.weight(1f)) {
+            Text(row.machine.name, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
+            if (supporting != null) {
+                Text(supporting, style = MaterialTheme.typography.bodyMedium, color = Monolito.Muted)
+            }
+        }
+    }
+}
+
+/** The right end of a routine row: the edit controls, the "n/3" count, or a check for a done cardio row. */
+@Composable
+private fun RowTrailing(
+    row: RoutineMachineUi,
+    index: Int,
+    lastIndex: Int,
+    editing: Boolean,
+    current: Boolean,
+    dim: Float,
+    actions: TodayActions,
+) {
+    val doneText = stringResource(R.string.today_machine_done)
+    when {
+        editing -> Row(verticalAlignment = Alignment.CenterVertically) {
+            MoveButtons(
+                canMoveUp = index > 0,
+                canMoveDown = index < lastIndex,
+                onUp = { actions.onMoveMachine(row.machine.id, true) },
+                onDown = { actions.onMoveMachine(row.machine.id, false) },
+            )
+            IconButton(onClick = { actions.onRemoveMachine(row.machine.id) }) {
+                Icon(
+                    painterResource(CoreUiR.drawable.ic_close),
+                    contentDescription = stringResource(R.string.today_remove_machine, row.machine.name),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        DropdownMenu(expanded = menuOpen && !editing, onDismissRequest = { menuOpen = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.today_menu_edit)) },
-                onClick = { menuOpen = false; actions.onEditMachine(row.machine.id) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.today_menu_skip)) },
-                onClick = { menuOpen = false; actions.onMenuSkip(row.machine.id) },
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.today_menu_remove)) },
-                onClick = { menuOpen = false; actions.onRemoveMachine(row.machine.id) },
-            )
-        }
+        row.machine.kind != MachineKind.CARDIO -> SetCount(
+            done = row.setCount,
+            target = row.target.targetSets,
+            modifier = Modifier.alpha(dim).semantics { if (row.done) contentDescription = doneText },
+            color = if (current) Monolito.Brand else Monolito.Muted,
+        )
+        row.done -> Icon(
+            painterResource(CoreUiR.drawable.ic_check),
+            contentDescription = doneText,
+            modifier = Modifier.alpha(dim).size(20.dp),
+            tint = Monolito.Muted,
+        )
+    }
+}
+
+/** The long-press menu of a routine row. */
+@Composable
+private fun RowMenu(row: RoutineMachineUi, expanded: Boolean, onDismiss: () -> Unit, actions: TodayActions) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.today_menu_edit)) },
+            onClick = { onDismiss(); actions.onEditMachine(row.machine.id) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.today_menu_skip)) },
+            onClick = { onDismiss(); actions.onMenuSkip(row.machine.id) },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.today_menu_remove)) },
+            onClick = { onDismiss(); actions.onRemoveMachine(row.machine.id) },
+        )
     }
 }

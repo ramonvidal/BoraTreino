@@ -57,6 +57,7 @@ import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
 import com.boratreino.core.model.MuscleGroup
 import com.boratreino.core.model.RepeatMode
+import com.boratreino.core.model.SessionDetail
 import com.boratreino.core.model.SessionMachine
 import com.boratreino.core.model.SetMeasure
 import com.boratreino.core.model.SetType
@@ -209,30 +210,7 @@ internal fun SessionEditorContent(
                 title = stringResource(R.string.calendar_session_not_found),
                 modifier = Modifier.padding(innerPadding),
             )
-            else -> Column(
-                Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                RoutineChips(state, actions.onChooseRoutine)
-                if (detail.session.routineId != null) {
-                    ExtraSwitchRow(detail.session.isExtra, actions.onExtraChange)
-                }
-                if (detail.machines.isEmpty()) {
-                    if (detail.session.routineId != null) RepeatButtons(actions)
-                    Text(
-                        stringResource(R.string.calendar_no_sets),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                detail.machines.forEach { entry -> MachineCard(entry, actions) }
-                BoraButton(
-                    text = stringResource(R.string.calendar_add_machine),
-                    onClick = actions.onAddMachine,
-                    modifier = Modifier.fillMaxWidth(),
-                    leadingIcon = CoreUiR.drawable.ic_add,
-                )
-            }
+            else -> SessionEditorBody(state, detail, actions, Modifier.padding(innerPadding))
         }
     }
 
@@ -261,6 +239,43 @@ internal fun SessionEditorContent(
             allowDecimal = if (cardioField != null) CardioRules.allowsDecimal(cardioField) else pad.target == PadTarget.EDIT_WEIGHT,
             onConfirm = actions.onConfirmPad,
             onDismiss = actions.onDismissPad,
+        )
+    }
+}
+
+/** The session's chips, extra switch, exercises and the Add exercise button. */
+@Composable
+private fun SessionEditorBody(
+    state: SessionEditorUiState,
+    detail: SessionDetail,
+    actions: SessionEditorActions,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RoutineChips(state, actions.onChooseRoutine)
+        if (detail.session.routineId != null) {
+            ExtraSwitchRow(detail.session.isExtra, actions.onExtraChange)
+        }
+        if (detail.machines.isEmpty()) {
+            if (detail.session.routineId != null) RepeatButtons(actions)
+            Text(
+                stringResource(R.string.calendar_no_sets),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        detail.machines.forEach { entry -> MachineCard(entry, actions) }
+        BoraButton(
+            text = stringResource(R.string.calendar_add_machine),
+            onClick = actions.onAddMachine,
+            modifier = Modifier.fillMaxWidth(),
+            leadingIcon = CoreUiR.drawable.ic_add,
         )
     }
 }
