@@ -5,13 +5,14 @@ import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.core.content.res.ResourcesCompat
 import com.boratreino.core.model.Record
 import com.boratreino.core.model.TrainingSummary
 import com.boratreino.core.ui.formatKg
+import com.boratreino.core.ui.R as CoreUiR
 import java.io.File
 import java.io.FileOutputStream
 import java.text.NumberFormat
@@ -123,14 +124,21 @@ internal fun summaryTexts(resources: Resources, summary: TrainingSummary, locale
 
 private const val WIDTH = 1080
 private const val HEIGHT = 1350
-// Sunny tokens (see core/ui theme): Ok green, Page, Ink, Muted.
-private const val GREEN = 0xFF2E6B52.toInt()
-private const val PAGE = 0xFFFAF7F0.toInt()
-private const val INK = 0xFF1F1B16.toInt()
-private const val GREY = 0xFF6B645A.toInt()
+// Monolito tokens (see core/ui theme): Page, Ink, Muted, Brand, Line.
+private const val PAGE = 0xFF0E0F0C.toInt()
+private const val INK = 0xFFF2F2EC.toInt()
+private const val MUTED = 0xFF9A9C93.toInt()
+private const val BRAND = 0xFFD4FF3A.toInt()
+private const val LINE = 0xFF23251F.toInt()
+private const val MARGIN = 90f
+private const val DIVIDER_Y = 1080f
+private const val DIVIDER_HEIGHT = 2f
+
+private fun loadFont(context: Context, id: Int, fallback: Typeface): Typeface =
+    runCatching { ResourcesCompat.getFont(context, id) }.getOrNull() ?: fallback
 
 /**
- * Draws the 1080 x 1350 share picture with plain android.graphics and writes it to
+ * Draws the 1080 x 1350 dark Monolito share picture with plain android.graphics and writes it to
  * cacheDir/shared/training-<sessionId>.png. Nothing leaves the phone until the owner picks an app.
  */
 internal fun renderSummaryPng(context: Context, summary: SummaryUi, texts: SummaryTexts): File {
@@ -138,41 +146,54 @@ internal fun renderSummaryPng(context: Context, summary: SummaryUi, texts: Summa
     val canvas = Canvas(bitmap)
     canvas.drawColor(PAGE)
 
-    val card = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() }
-    canvas.drawRoundRect(RectF(60f, 60f, WIDTH - 60f, HEIGHT - 60f), 48f, 48f, card)
+    val grotesk = loadFont(context, CoreUiR.font.spacegrotesk_bold, Typeface.DEFAULT_BOLD)
+    val interBold = loadFont(context, CoreUiR.font.inter_bold, Typeface.DEFAULT_BOLD)
+    val inter = loadFont(context, CoreUiR.font.inter_regular, Typeface.DEFAULT)
+    val innerWidth = WIDTH - 2 * MARGIN
 
-    val left = 120f
-    val innerWidth = WIDTH - 2 * left
-
-    fun paint(size: Float, color: Int, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    fun paint(size: Float, color: Int, face: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = size
         this.color = color
-        typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        typeface = face
     }
 
     fun text(value: String, x: Float, y: Float, paint: TextPaint, width: Float = innerWidth) {
         canvas.drawText(TextUtils.ellipsize(value, paint, width, TextUtils.TruncateAt.END).toString(), x, y, paint)
     }
 
-    text(texts.appName, left, 160f, paint(44f, GREEN, bold = true))
-    text(texts.date, left, 225f, paint(40f, GREY))
-    text(texts.routineName, left, 340f, paint(84f, INK, bold = true))
+    // Header: app name left, date right-aligned on the same baseline.
+    val date = paint(36f, MUTED, inter).apply { textAlign = Paint.Align.RIGHT }
+    val appName = paint(44f, BRAND, interBold)
+    val dateWidth = date.measureText(texts.date)
+    text(texts.appName, MARGIN, 150f, appName, innerWidth - dateWidth - 30f)
+    text(texts.date, WIDTH - MARGIN, 150f, date, innerWidth)
 
-    // The numbers in a 2-column grid (up to 5, so up to 3 rows), so long values like "62 min" and "12.4 t" always fit.
+    text(texts.title, MARGIN, 300f, paint(34f, MUTED, inter))
+    text(texts.routineName, MARGIN, 470f, paint(160f, INK, grotesk))
+
+    // The numbers in a 2-column grid (up to 5, so up to 3 rows); a third row gets a tighter step to clear the divider.
     val columnWidth = innerWidth / 2
-    val rowHeight = if (texts.stats.size > 4) 190f else 230f
+    val rowStep = if (texts.stats.size > 4) 170f else 210f
     texts.stats.take(5).forEachIndexed { index, stat ->
-        val x = left + (index % 2) * columnWidth
-        val y = 520f + (index / 2) * rowHeight
-        text(stat.value, x, y, paint(100f, INK, bold = true), columnWidth - 20f)
-        text(stat.label, x, y + 56f, paint(38f, GREY), columnWidth - 20f)
+        val x = MARGIN + (index % 2) * columnWidth
+        val y = 650f + (index / 2) * rowStep
+        text(stat.value, x, y, paint(100f, INK, grotesk), columnWidth - 20f)
+        text(stat.label, x, y + 50f, paint(36f, MUTED, inter), columnWidth - 20f)
     }
 
     val records = texts.records.take(PICTURE_RECORDS)
+    val compare = texts.comparison.joinToString("  ·  ")
+    if (records.isNotEmpty() || compare.isNotEmpty()) {
+        val divider = Paint().apply { color = LINE }
+        canvas.drawRect(MARGIN, DIVIDER_Y, WIDTH - MARGIN, DIVIDER_Y + DIVIDER_HEIGHT, divider)
+    }
     if (records.isNotEmpty()) {
-        text(texts.recordsTitle, left, 1030f, paint(38f, GREEN, bold = true))
-        val line = paint(42f, INK)
-        records.forEachIndexed { index, record -> text(record, left, 1096f + index * 62f, line) }
+        text(texts.recordsTitle, MARGIN, 1130f, paint(34f, BRAND, interBold))
+        val line = paint(38f, INK, inter)
+        records.forEachIndexed { index, record -> text(record, MARGIN, 1182f + index * 48f, line) }
+    }
+    if (compare.isNotEmpty()) {
+        text(compare, MARGIN, if (records.isEmpty()) 1140f else 1325f, paint(32f, MUTED, inter))
     }
 
     val dir = File(context.cacheDir, "shared").apply { mkdirs() }
