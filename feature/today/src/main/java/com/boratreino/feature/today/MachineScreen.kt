@@ -10,6 +10,9 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import com.boratreino.core.ui.theme.Monolito
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.boratreino.core.ui.weightLabel
@@ -271,7 +274,12 @@ internal fun MachineContent(
                         .padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ExerciseTitle(machine.name, Modifier.onGloballyPositioned { titleTop = it.positionInParent().y.toInt() })
+                    val titleAlpha by animateFloatAsState(if (titleHidden) 0f else 1f, tween(TITLE_FADE_MS), label = "titleAlpha")
+                    ExerciseTitle(
+                        machine.name,
+                        Modifier.onGloballyPositioned { titleTop = it.positionInParent().y.toInt() }
+                            .graphicsLayer { alpha = titleAlpha },
+                    )
                     InfoChips(machine, state, actions.onApplySuggestion)
                     state.record?.let { RecordCard(recordText(it)) }
                     SetTable(machine, state, if (isCardio) actions.onOpenCardioSet else actions.onOpenSet, actions.onDeleteSet)
@@ -403,3 +411,5 @@ private fun KeepBlocksInView(scroll: ScrollState, setCount: Int, resting: Boolea
         }
     }
 }
+
+private const val TITLE_FADE_MS = 150
