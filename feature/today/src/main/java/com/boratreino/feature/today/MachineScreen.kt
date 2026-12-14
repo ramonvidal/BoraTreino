@@ -1,5 +1,15 @@
 package com.boratreino.feature.today
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.text.font.FontWeight
+import com.boratreino.core.ui.theme.Monolito
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.boratreino.core.ui.weightLabel
@@ -229,10 +239,14 @@ internal fun MachineContent(
 ) {
     val machine = state.machine
     val isCardio = machine?.kind == MachineKind.CARDIO
+    val scroll = rememberScrollState()
+    var titleTop by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    // The big title is not fully in view: the top bar shows the name small instead.
+    val titleHidden by remember { derivedStateOf { scroll.value > titleTop } }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { ExerciseHeader(state, actions) },
+        topBar = { ExerciseHeader(state, actions, titleHidden) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (state.loaded && machine != null) {
@@ -251,14 +265,13 @@ internal fun MachineContent(
                 modifier = Modifier.padding(innerPadding),
             )
             else -> {
-                val scroll = rememberScrollState()
                 KeepBlocksInView(scroll, state.sets.size, state.restSeconds != null)
                 Column(
-                    Modifier.fillMaxSize().padding(innerPadding).verticalScroll(scroll)
+                    Modifier.fillMaxSize().padding(innerPadding).clipToBounds().verticalScroll(scroll)
                         .padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ExerciseTitle(machine.name)
+                    ExerciseTitle(machine.name, Modifier.onGloballyPositioned { titleTop = it.positionInParent().y.toInt() })
                     InfoChips(machine, state, actions.onApplySuggestion)
                     state.record?.let { RecordCard(recordText(it)) }
                     SetTable(machine, state, if (isCardio) actions.onOpenCardioSet else actions.onOpenSet, actions.onDeleteSet)
@@ -306,7 +319,7 @@ internal fun MachineContent(
  * pencil on one row, then the exercise name big in the numbers font.
  */
 @Composable
-private fun ExerciseHeader(state: MachineUiState, actions: MachineActions) {
+private fun ExerciseHeader(state: MachineUiState, actions: MachineActions, showName: Boolean) {
     val machine = state.machine
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         Row(
@@ -321,14 +334,25 @@ private fun ExerciseHeader(state: MachineUiState, actions: MachineActions) {
                 if (state.loaded) {
                     val programmed = state.programmedSets
                     val number = state.doneSets + 1
-                    SmallLabel(
-                        text = if (programmed != null && !state.exerciseComplete) {
-                            stringResource(R.string.machine_set_of, number, programmed)
-                        } else {
-                            stringResource(R.string.machine_set_number, number)
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        AnimatedVisibility(showName, Modifier.weight(1f, fill = false), enter = fadeIn(), exit = fadeOut()) {
+                            Text(
+                                "${machine.name} \u00B7 ",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = Monolito.Ink,
+                            )
+                        }
+                        SmallLabel(
+                            text = if (programmed != null && !state.exerciseComplete) {
+                                stringResource(R.string.machine_set_of, number, programmed)
+                            } else {
+                                stringResource(R.string.machine_set_number, number)
+                            },
+                        )
+                    }
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
@@ -348,9 +372,10 @@ private fun ExerciseHeader(state: MachineUiState, actions: MachineActions) {
 
 /** The exercise name, big in the numbers font; scrolls with the sets so they always get room. */
 @Composable
-private fun ExerciseTitle(name: String) {
+private fun ExerciseTitle(name: String, modifier: Modifier = Modifier) {
     Text(
         name,
+        modifier = modifier,
         style = MaterialTheme.typography.displayLarge,
         fontSize = 44.sp,
         lineHeight = 44.sp,
