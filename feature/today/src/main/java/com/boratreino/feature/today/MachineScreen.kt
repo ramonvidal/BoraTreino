@@ -5,7 +5,6 @@ import androidx.compose.runtime.setValue
 import com.boratreino.core.ui.weightLabel
 import com.boratreino.core.ui.amountLabel
 import com.boratreino.core.ui.showUndo
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -252,12 +252,7 @@ internal fun MachineContent(
             )
             else -> {
                 val scroll = rememberScrollState()
-                var shownCount by remember { mutableIntStateOf(state.sets.size) }
-                LaunchedEffect(state.sets.size) {
-                    // A newly logged set: bring its row (and the next one) into view.
-                    if (state.sets.size > shownCount) scroll.animateScrollTo(Int.MAX_VALUE)
-                    shownCount = state.sets.size
-                }
+                KeepBlocksInView(scroll, state.sets.size, state.restSeconds != null)
                 Column(
                     Modifier.fillMaxSize().padding(innerPadding).verticalScroll(scroll)
                         .padding(horizontal = 24.dp, vertical = 8.dp),
@@ -363,4 +358,23 @@ private fun ExerciseTitle(name: String) {
         overflow = TextOverflow.Ellipsis,
         color = MaterialTheme.colorScheme.onSurface,
     )
+}
+
+/**
+ * Keeps the column scrolled to its end, where the set blocks are, so they are always fully visible above the pinned
+ * panel: jumps there once the first layout has something to scroll (no animation), then glides after a logged set,
+ * a rest starting or ending, or the panel changing size.
+ */
+@Composable
+private fun KeepBlocksInView(scroll: ScrollState, setCount: Int, resting: Boolean) {
+    var placed by remember { mutableStateOf(false) }
+    LaunchedEffect(scroll.maxValue, setCount, resting) {
+        if (scroll.maxValue <= 0) return@LaunchedEffect
+        if (placed) {
+            scroll.animateScrollTo(scroll.maxValue)
+        } else {
+            scroll.scrollTo(scroll.maxValue)
+            placed = true
+        }
+    }
 }
