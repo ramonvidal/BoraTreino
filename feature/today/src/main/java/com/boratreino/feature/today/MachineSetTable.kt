@@ -241,20 +241,9 @@ private fun SetBlockCell(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(block.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelMedium, color = Monolito.Muted)
-                    if (block.state == BlockState.LOGGED) {
-                        Spacer(Modifier.weight(1f))
-                        if (block.record) {
-                            Icon(
-                                painterResource(CoreUiR.drawable.ic_emoji_events),
-                                contentDescription = stringResource(R.string.machine_record_mark),
-                                modifier = Modifier.padding(end = 4.dp).size(16.dp).recordScaleIn(),
-                                tint = MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                        Icon(painterResource(CoreUiR.drawable.ic_check), contentDescription = null, modifier = Modifier.size(16.dp), tint = Monolito.Brand)
-                    }
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(block.label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Monolito.Muted)
+                    if (block.state == BlockState.LOGGED) BlockMarks(block.record)
                 }
                 Text(
                     block.value,
@@ -269,6 +258,25 @@ private fun SetBlockCell(
             if (set != null) SetMenu(menuOpen, { menuOpen = false }, { onOpenSet(set) }, { onDeleteSet(set) })
         }
     }
+}
+
+/** Record trophy (last set when a record was set) and the check, at the end of the label row. */
+@Composable
+private fun BlockMarks(record: Boolean) {
+    if (record) {
+        Icon(
+            painterResource(CoreUiR.drawable.ic_emoji_events),
+            contentDescription = stringResource(R.string.machine_record_mark),
+            modifier = Modifier.padding(start = 4.dp).size(16.dp).recordScaleIn(),
+            tint = MaterialTheme.colorScheme.secondary,
+        )
+    }
+    Icon(
+        painterResource(CoreUiR.drawable.ic_check),
+        contentDescription = null,
+        modifier = Modifier.padding(start = 4.dp).size(16.dp),
+        tint = Monolito.Brand,
+    )
 }
 
 @Composable

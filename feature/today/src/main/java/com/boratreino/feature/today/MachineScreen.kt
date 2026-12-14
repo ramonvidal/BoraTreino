@@ -260,9 +260,10 @@ internal fun MachineContent(
                 }
                 Column(
                     Modifier.fillMaxSize().padding(innerPadding).verticalScroll(scroll)
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    ExerciseTitle(machine.name)
                     InfoChips(machine, state, actions.onApplySuggestion)
                     state.record?.let { RecordCard(recordText(it)) }
                     SetTable(machine, state, if (isCardio) actions.onOpenCardioSet else actions.onOpenSet, actions.onDeleteSet)
@@ -347,17 +348,19 @@ private fun ExerciseHeader(state: MachineUiState, actions: MachineActions) {
                 Spacer(Modifier.weight(1f))
             }
         }
-        if (machine != null) {
-            Text(
-                machine.name,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 4.dp),
-                style = MaterialTheme.typography.displayLarge,
-                fontSize = 44.sp,
-                lineHeight = 44.sp,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
     }
+}
+
+/** The exercise name, big in the numbers font; scrolls with the sets so they always get room. */
+@Composable
+private fun ExerciseTitle(name: String) {
+    Text(
+        name,
+        style = MaterialTheme.typography.displayLarge,
+        fontSize = 44.sp,
+        lineHeight = 44.sp,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
 }
