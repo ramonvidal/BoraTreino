@@ -37,6 +37,24 @@ class TodayHeroActionTest {
     }
 
     @Test
+    fun `when every exercise is done and a session is open the hero still finishes`() {
+        val allDone = inProgress.copy(
+            machines = inProgress.machines.map { it.copy(done = true, highlighted = false, setCount = it.target.targetSets) },
+        )
+
+        assertEquals(HeroAction.FINISH, heroActionFor(allDone, sessionOpen = true))
+    }
+
+    @Test
+    fun `when every exercise is done but no session is open the hero adds an exercise`() {
+        val allDone = inProgress.copy(
+            machines = inProgress.machines.map { it.copy(done = true, highlighted = false, setCount = it.target.targetSets) },
+        )
+
+        assertEquals(HeroAction.ADD, heroActionFor(allDone, sessionOpen = false))
+    }
+
+    @Test
     fun `once some set is logged the hero continues`() {
         assertEquals(HeroAction.CONTINUE, heroActionFor(inProgress))
     }
