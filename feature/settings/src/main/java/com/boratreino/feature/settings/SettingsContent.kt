@@ -70,50 +70,75 @@ internal fun SettingsContent(
         if (!state.loaded) {
             Column(Modifier.fillMaxSize().padding(innerPadding)) {}
         } else {
-            LazyColumn(
-                Modifier.fillMaxSize().padding(innerPadding),
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                when (page) {
-                    null -> {
-                        SettingsPage.entries.forEach { entry ->
-                            item(key = entry.name) {
-                                PageRow(
-                                    title = stringResource(entry.titleRes()),
-                                    summary = entry.summary(state),
-                                    onClick = { page = entry },
-                                )
-                            }
-                        }
-                    }
-                    SettingsPage.TRAINING -> {
-                        if (state.showNotificationsSection) item { NotificationsSection(actions) }
-                        item { GoalSection(state, actions) }
-                        item { RemindersSection(state, actions) }
-                        item { RestTimerSection(state, actions) }
-                        item { WarmupSection(state, actions) }
-                    }
-                    SettingsPage.BODY -> item { BodySection(state.body, actions) }
-                    SettingsPage.DATA -> {
-                        item { BackupSection(actions) }
-                        item { AutoBackupSection(state.autoBackup, actions) }
-                        if (state.health != HealthCardState.Hidden) item { HealthSection(state.health, actions) }
-                    }
-                    SettingsPage.APP -> {
-                        if (updatesCard != null) item { updatesCard() }
-                        item { LanguageSection(state, actions) }
-                        item { AboutSection(state) }
-                    }
-                }
-            }
+            SettingsPageList(
+                page = page,
+                state = state,
+                actions = actions,
+                updatesCard = updatesCard,
+                onOpen = { page = it },
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
         }
     }
 
+    SettingsDialogsHost(state, actions)
+}
+
+@Composable
+private fun SettingsDialogsHost(state: SettingsUiState, actions: SettingsActions) {
     if (state.timePickerOpen) TimeDialog(state, actions)
     if (state.body.dialog != null) BodyDialog(state.body, state.body.dialog, actions)
     if (state.importConfirm != null) ImportDialog(state.importConfirm, actions)
     if (state.weightConfirm != null) WeightConfirmDialog(state.weightConfirm, actions)
+}
+
+/** The rows of the main list, or the sections of the open [page]. */
+@Composable
+private fun SettingsPageList(
+    page: SettingsPage?,
+    state: SettingsUiState,
+    actions: SettingsActions,
+    updatesCard: (@Composable () -> Unit)?,
+    onOpen: (SettingsPage) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier,
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        when (page) {
+            null -> {
+                SettingsPage.entries.forEach { entry ->
+                    item(key = entry.name) {
+                        PageRow(
+                            title = stringResource(entry.titleRes()),
+                            summary = entry.summary(state),
+                            onClick = { onOpen(entry) },
+                        )
+                    }
+                }
+            }
+            SettingsPage.TRAINING -> {
+                if (state.showNotificationsSection) item { NotificationsSection(actions) }
+                item { GoalSection(state, actions) }
+                item { RemindersSection(state, actions) }
+                item { RestTimerSection(state, actions) }
+                item { WarmupSection(state, actions) }
+            }
+            SettingsPage.BODY -> item { BodySection(state.body, actions) }
+            SettingsPage.DATA -> {
+                item { BackupSection(actions) }
+                item { AutoBackupSection(state.autoBackup, actions) }
+                if (state.health != HealthCardState.Hidden) item { HealthSection(state.health, actions) }
+            }
+            SettingsPage.APP -> {
+                if (updatesCard != null) item { updatesCard() }
+                item { LanguageSection(state, actions) }
+                item { AboutSection(state) }
+            }
+        }
+    }
 }
 
 /** The big title in the Numbers font; sub-pages add a back button before it. */
