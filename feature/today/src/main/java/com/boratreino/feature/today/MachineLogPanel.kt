@@ -76,44 +76,48 @@ import androidx.compose.runtime.mutableStateOf
 import com.boratreino.core.ui.targetText
 import com.boratreino.core.ui.R as CoreUiR
 
-/** The rest timer while a rest runs: a Card block with a ring, "Rest 1:12" big, +30 s and Skip. */
+/**
+ * The rest timer while a rest runs: a Card block with the ring and "Rest 1:12" big on the first row, +30 s and Skip
+ * on a second row at the right (so the text never fights the buttons for width, even in Portuguese or at font scale 2).
+ */
 @Composable
 private fun RestBar(remainingSeconds: Int, totalSeconds: Int, onExtend: () -> Unit, onSkip: () -> Unit) {
-    Row(
+    Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(Monolito.Card)
-            .padding(start = 18.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
     ) {
-        RestRing(RestTimerRules.progress(remainingSeconds, totalSeconds))
-        Text(
-            stringResource(R.string.today_rest, RestTimerRules.format(remainingSeconds)),
-            modifier = Modifier.weight(1f),
-            fontFamily = Numbers,
-            fontWeight = FontWeight.Medium,
-            fontSize = 24.sp,
-            maxLines = 1,
-            color = Monolito.Ink,
-        )
-        OutlinedButton(
-            onClick = onExtend,
-            modifier = Modifier.heightIn(min = 48.dp),
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, Monolito.Outline),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Monolito.Ink),
-            contentPadding = PaddingValues(horizontal = 14.dp),
-        ) {
-            Text(stringResource(R.string.today_rest_extend, RestTimerRules.EXTEND_SECONDS))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            RestRing(RestTimerRules.progress(remainingSeconds, totalSeconds))
+            Text(
+                stringResource(R.string.today_rest, RestTimerRules.format(remainingSeconds)),
+                modifier = Modifier.weight(1f).padding(end = 10.dp),
+                fontFamily = Numbers,
+                fontWeight = FontWeight.Medium,
+                fontSize = 26.sp,
+                color = Monolito.Ink,
+            )
         }
-        TextButton(
-            onClick = onSkip,
-            modifier = Modifier.heightIn(min = 48.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = Monolito.Muted),
-            contentPadding = PaddingValues(horizontal = 12.dp),
-        ) {
-            Text(stringResource(R.string.today_rest_skip))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = onExtend,
+                modifier = Modifier.heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, Monolito.Outline),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Monolito.Ink),
+                contentPadding = PaddingValues(horizontal = 14.dp),
+            ) {
+                Text(stringResource(R.string.today_rest_extend, RestTimerRules.EXTEND_SECONDS))
+            }
+            TextButton(
+                onClick = onSkip,
+                modifier = Modifier.heightIn(min = 48.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = Monolito.Muted),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+            ) {
+                Text(stringResource(R.string.today_rest_skip))
+            }
         }
     }
 }
