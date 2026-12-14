@@ -175,7 +175,8 @@ class TodayStoreScreenshotPtTest {
         shoot("store-pt-2-machine") {
             MachineContent(state = state, actions = MachineActions(), modifier = Modifier.fillMaxSize())
         }
-        compose.onNodeWithText("Anterior").assertExists()
+        compose.onNodeWithText("Anterior").assertDoesNotExist()
+        compose.onNodeWithText("Hoje").assertDoesNotExist()
     }
 
     /** A rest day with no session: the mascot, the recent machines and no exercise list, as on the English sample. */

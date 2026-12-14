@@ -15,6 +15,15 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.size
@@ -22,8 +31,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
@@ -109,12 +116,57 @@ private fun setValueText(machine: Machine, set: WorkoutSet): String =
         setLabel(machine, set)
     }
 
+/** What one block of the grid shows. */
+private enum class BlockState { LOGGED, CURRENT, UPCOMING }
+
+private data class SetBlock(
+    val key: Any,
+    val state: BlockState,
+    val label: String,
+    val value: String,
+    val before: String?,
+    val set: WorkoutSet? = null,
+    val record: Boolean = false,
+)
+
+/** The blocks in order: logged sets, the one about to be logged, then the planned sets still to come. */
+@Composable
+private fun setBlocks(machine: Machine, state: MachineUiState): List<SetBlock> {
+    val sets = state.sets
+    val previous = state.lastTimeSets
+    val beforeTexts = (0..sets.size + (state.programmedSets ?: 0)).map { i ->
+        previous.getOrNull(i)?.let { stringResource(R.string.machine_set_before, setValueText(machine, it)) }
+    }
+    val nextText = if (machine.kind == MachineKind.CARDIO) cardioRowText(state.cardio) else draftText(machine, currentDraft(state))
+    val nextIsWarmup = state.logType == SetType.WARMUP || (state.logType == SetType.NORMAL && state.warmupOn)
+    val nextLabel = if (nextIsWarmup) setTypeLabel(SetType.WARMUP) else stringResource(R.string.machine_set_number, sets.size + 1)
+    val recordId = if (state.record != null) sets.lastOrNull()?.id else null
+    val blocks = ArrayList<SetBlock>()
+    sets.forEachIndexed { index, set ->
+        val number = stringResource(R.string.machine_set_number, index + 1)
+        val label = when (set.type) {
+            SetType.NORMAL -> number
+            SetType.WARMUP -> setTypeLabel(set.type)
+            else -> number + " \u00B7 " + setTypeLabel(set.type)
+        }
+        blocks += SetBlock(set.id, BlockState.LOGGED, label, setValueText(machine, set), beforeTexts[index], set, set.id == recordId)
+    }
+    val showCurrent = !state.exerciseComplete || state.extraSet
+    if (showCurrent) blocks += SetBlock("current", BlockState.CURRENT, nextLabel, nextText, beforeTexts[sets.size])
+    val upcoming = if (state.programmedSets != null && showCurrent) (state.programmedSets - state.doneSets - 1).coerceAtLeast(0) else 0
+    for (n in 1..upcoming) {
+        val index = sets.size + n
+        blocks += SetBlock("upcoming$n", BlockState.UPCOMING, stringResource(R.string.machine_set_number, index + 1), UPCOMING_VALUE, beforeTexts[index])
+    }
+    return blocks
+}
+
 /**
- * Set | Previous | Today. One row per set of this session (tap = edit), then one muted "next"
- * row showing the stepper values about to be logged. Rows added after the first composition
- * slide in and flash the accent tint.
+ * The set blocks: one per set of this session (tap = edit), then the block about to be logged
+ * (the stepper values) and one empty outline per programmed set still to come. 3 per row, 2 on
+ * narrow screens or at large font scales. Blocks added after the first composition slide in and
+ * flash the accent tint.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun SetTable(
     machine: Machine,
@@ -123,139 +175,126 @@ internal fun SetTable(
     onDeleteSet: (WorkoutSet) -> Unit,
 ) {
     val sets = state.sets
-    val isCardio = machine.kind == MachineKind.CARDIO
-    val none = stringResource(R.string.machine_no_previous)
-    val previous = state.lastTimeSets
-    val previousTexts = (0..sets.size).map { i -> previous.getOrNull(i)?.let { setValueText(machine, it) } ?: none }
-    val todayTexts = sets.map { setValueText(machine, it) }
-    val nextText = if (isCardio) {
-        cardioRowText(state.cardio)
-    } else {
-        draftText(machine, currentDraft(state))
-    }
+    val blocks = setBlocks(machine, state)
     val initialIds = remember { sets.map { it.id }.toSet() }
-    val recordId = if (state.record != null) sets.lastOrNull()?.id else null
-    run {
-        Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TableCell(stringResource(R.string.machine_col_set), Modifier.weight(0.4f), header = true)
-                TableCell(stringResource(R.string.machine_col_previous), Modifier.weight(1.2f), header = true)
-                TableCell(stringResource(R.string.machine_col_today), Modifier.weight(1.3f), header = true)
-            }
-            sets.forEachIndexed { index, set ->
-                key(set.id) {
-                    val fresh = set.id !in initialIds
-                    val visible = remember { MutableTransitionState(!fresh) }
-                    LaunchedEffect(Unit) { visible.targetState = true }
-                    AnimatedVisibility(
-                        visibleState = visible,
-                        enter = fadeIn(tween(200)) + expandVertically(tween(200)) + slideInVertically(tween(200)) { it / 2 },
-                    ) {
-                        val flash = remember { Animatable(if (fresh) 1f else 0f) }
-                        LaunchedEffect(Unit) { if (fresh) flash.animateTo(0f, tween(600)) }
-                        val tint = MaterialTheme.colorScheme.primaryContainer
-                        var menuOpen by remember { mutableStateOf(false) }
-                        Box(Modifier.padding(bottom = 6.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth()
-                                .clip(SetBlockShape)
-                                .background(Monolito.Card)
-                                .drawBehind { drawRect(tint.copy(alpha = 0.18f * flash.value)) }
-                                .heightIn(min = 52.dp)
-                                .combinedClickable(
-                                    onClickLabel = stringResource(R.string.today_edit_set),
-                                    onClick = { onOpenSet(set) },
-                                    onLongClick = { menuOpen = true },
-                                )
-                                .padding(horizontal = 12.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            TableCell("${index + 1}", Modifier.weight(0.4f))
-                            TableCell(previousTexts[index], Modifier.weight(1.2f))
-                            Row(Modifier.weight(1.3f), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f, fill = false)) {
-                                    Text(
-                                        todayTexts[index],
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontFamily = Numbers,
-                                        fontWeight = FontWeight.Medium,
-                                        fontSize = 18.sp,
-                                        color = Monolito.Ink,
-                                    )
-                                    if (set.type != SetType.NORMAL) {
-                                        Text(
-                                            setTypeLabel(set.type),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                                if (set.id == recordId) {
-                                    Icon(
-                                        painterResource(CoreUiR.drawable.ic_emoji_events),
-                                        contentDescription = stringResource(R.string.machine_record_mark),
-                                        modifier = Modifier.padding(start = 4.dp).size(18.dp).recordScaleIn(),
-                                        tint = MaterialTheme.colorScheme.secondary,
-                                    )
-                                }
-                            }
-                        }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.machine_menu_edit)) },
-                                onClick = {
-                                    menuOpen = false
-                                    onOpenSet(set)
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.today_delete)) },
-                                onClick = {
-                                    menuOpen = false
-                                    onDeleteSet(set)
-                                },
-                            )
-                        }
+    val narrow = LocalDensity.current.fontScale >= LARGE_FONT_SCALE || LocalConfiguration.current.screenWidthDp < NARROW_WIDTH_DP
+    val perRow = if (narrow) 2 else 3
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        blocks.chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { block ->
+                    key(block.key) {
+                        Box(Modifier.weight(1f).fillMaxHeight()) {
+                            SetBlockCell(block, fresh = block.set != null && block.set.id !in initialIds, onOpenSet, onDeleteSet)
                         }
                     }
                 }
-            }
-            // The set about to be logged (none while the complete panel is up).
-            if (!state.exerciseComplete || state.extraSet) Row(
-                Modifier.fillMaxWidth()
-                    .clip(SetBlockShape)
-                    .border(1.dp, Monolito.Brand, SetBlockShape)
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TableCell("${sets.size + 1}", Modifier.weight(0.4f))
-                TableCell(previousTexts[sets.size], Modifier.weight(1.2f))
-                Text(
-                    nextText,
-                    modifier = Modifier.weight(1.3f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Numbers,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
-                    color = Monolito.Ink,
-                )
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TableCell(text: String, modifier: Modifier, header: Boolean = false) {
-    Text(
-        text,
-        modifier = modifier,
-        style = if (header) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyLarge,
-        letterSpacing = if (header) 0.08.em else TextUnit.Unspecified,
-        color = Monolito.Muted,
-    )
+private fun SetBlockCell(
+    block: SetBlock,
+    fresh: Boolean,
+    onOpenSet: (WorkoutSet) -> Unit,
+    onDeleteSet: (WorkoutSet) -> Unit,
+) {
+    val visible = remember { MutableTransitionState(!fresh) }
+    LaunchedEffect(Unit) { visible.targetState = true }
+    AnimatedVisibility(
+        visibleState = visible,
+        enter = fadeIn(tween(200)) + expandVertically(tween(200)) + slideInVertically(tween(200)) { it / 2 },
+    ) {
+        val flash = remember { Animatable(if (fresh) 1f else 0f) }
+        LaunchedEffect(Unit) { if (fresh) flash.animateTo(0f, tween(600)) }
+        val tint = MaterialTheme.colorScheme.primaryContainer
+        var menuOpen by remember { mutableStateOf(false) }
+        val fill = when (block.state) {
+            BlockState.LOGGED -> Monolito.Card
+            BlockState.CURRENT -> Monolito.BrandSoft
+            BlockState.UPCOMING -> Color.Transparent
+        }
+        val borderColor = when (block.state) {
+            BlockState.LOGGED -> null
+            BlockState.CURRENT -> Monolito.Brand
+            BlockState.UPCOMING -> Monolito.Outline
+        }
+        val set = block.set
+        val editLabel = stringResource(R.string.today_edit_set)
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize()
+                    .clip(SetBlockShape)
+                    .background(fill)
+                    .drawBehind { drawRect(tint.copy(alpha = 0.18f * flash.value)) }
+                    .let { if (borderColor != null) it.border(BLOCK_BORDER, borderColor, SetBlockShape) else it }
+                    .heightIn(min = 64.dp)
+                    .let {
+                        if (set != null) {
+                            it.combinedClickable(onClickLabel = editLabel, onClick = { onOpenSet(set) }, onLongClick = { menuOpen = true })
+                        } else {
+                            it.semantics(mergeDescendants = true) {}
+                        }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(block.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelMedium, color = Monolito.Muted)
+                    if (block.state == BlockState.LOGGED) {
+                        Spacer(Modifier.weight(1f))
+                        if (block.record) {
+                            Icon(
+                                painterResource(CoreUiR.drawable.ic_emoji_events),
+                                contentDescription = stringResource(R.string.machine_record_mark),
+                                modifier = Modifier.padding(end = 4.dp).size(16.dp).recordScaleIn(),
+                                tint = MaterialTheme.colorScheme.secondary,
+                            )
+                        }
+                        Icon(painterResource(CoreUiR.drawable.ic_check), contentDescription = null, modifier = Modifier.size(16.dp), tint = Monolito.Brand)
+                    }
+                }
+                Text(
+                    block.value,
+                    fontFamily = Numbers,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 18.sp,
+                    color = if (block.state == BlockState.UPCOMING) Monolito.Muted else Monolito.Ink,
+                )
+                block.before?.let { Text(it, fontSize = 12.sp, color = Monolito.Muted) }
+            }
+            if (set != null) SetMenu(menuOpen, { menuOpen = false }, { onOpenSet(set) }, { onDeleteSet(set) })
+        }
+    }
+}
+
+@Composable
+private fun SetMenu(expanded: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.machine_menu_edit)) },
+            onClick = {
+                onDismiss()
+                onEdit()
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.today_delete)) },
+            onClick = {
+                onDismiss()
+                onDelete()
+            },
+        )
+    }
 }
 
 private val SetBlockShape = RoundedCornerShape(14.dp)
+private val BLOCK_BORDER = 1.5.dp
+/** An em dash: the set is planned but not reached yet. */
+private const val UPCOMING_VALUE = "\u2014"
+private const val LARGE_FONT_SCALE = 1.5f
+private const val NARROW_WIDTH_DP = 360

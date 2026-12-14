@@ -131,10 +131,7 @@
     </plurals>
 
     <!-- Machine screen redesign -->
-    <string name="machine_col_set">Set</string>
-    <string name="machine_col_previous">Previous</string>
-    <string name="machine_col_today">Today</string>
-    <string name="machine_no_previous">-</string>
+    <string name="machine_set_before">before %1$s</string>
     <string name="machine_record_mark">Record</string>
     <string name="machine_type_value">Type the number</string>
 

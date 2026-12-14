@@ -28,8 +28,8 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 
 /**
- * The machine screen's set table (Set | Previous | Today), the next row, the rest bar and the
- * logging panel, checked through what they show and what their taps report.
+ * The machine screen's set blocks (one per set: label, value and last time's set at the same index),
+ * the rest bar and the logging panel, checked through what they show and what their taps report.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
@@ -56,6 +56,7 @@ class MachineSetTableTest {
         weightKg: Double = 125.0,
         reps: Int = 8,
         restSeconds: Int? = null,
+        programmedSets: Int? = null,
     ) = MachineUiState(
         loaded = true,
         machine = legPress,
@@ -68,6 +69,7 @@ class MachineSetTableTest {
         sameAgain = null,
         restSeconds = restSeconds,
         restTotalSeconds = if (restSeconds == null) 0 else 90,
+        programmedSets = programmedSets,
     )
 
     private fun setContent(
@@ -87,45 +89,52 @@ class MachineSetTableTest {
     }
 
     @Test
-    fun `the table has Set, Previous and Today headers`() {
+    fun `the set blocks have no Set, Previous or Today headers`() {
         setContent(state())
 
-        compose.onNodeWithText("Set").assertExists()
-        compose.onNodeWithText("Previous").assertExists()
-        compose.onNodeWithText("Today").assertExists()
+        compose.onNodeWithText("Set").assertDoesNotExist()
+        compose.onNodeWithText("Previous").assertDoesNotExist()
+        compose.onNodeWithText("Today").assertDoesNotExist()
     }
 
     @Test
-    fun `previous shows the set at the same index from last time`() {
+    fun `a logged block shows the set at the same index from last time`() {
         setContent(state())
 
-        // Row 1: its previous is last time's first set, its today is this session's set.
-        compose.onNode(hasClickAction() and hasText("1") and hasText("100 kg × 10")).assertExists()
-        compose.onNode(hasClickAction() and hasText("1") and hasText("120 kg × 12")).assertExists()
+        // Block 1: last time's first set as "before", this session's set as the value.
+        compose.onNode(hasClickAction() and hasText("before 100 kg × 10", substring = true) and hasText("120 kg × 12"))
+            .assertExists()
     }
 
     @Test
-    fun `the next row previews last time's set for that number`() {
+    fun `the current block previews last time's set for its number`() {
         setContent(state())
 
-        // Row 2 is the set about to be logged: last time's second set beside the stepper values.
-        compose.onNodeWithText("110 kg × 8").assertExists()
-        compose.onNodeWithText("125 kg × 8").assertExists()
+        // Block 2 is the set about to be logged: last time's second set as "before", the stepper values as the value.
+        compose.onNode(hasText("before 110 kg × 8", substring = true), useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithText("125 kg × 8", useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
-    fun `no last time shows a dash in every previous cell`() {
+    fun `no last time shows no before text in any block`() {
         setContent(state(previous = emptyList()))
 
-        // One logged set and the next row.
-        compose.onAllNodesWithText("-").assertCountEquals(2)
+        compose.onAllNodes(hasText("before", substring = true), useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test
-    fun `the next row shows the stepper values in a single cell`() {
+    fun `the current block shows the stepper values in a single cell`() {
         setContent(state(weightKg = 125.0, reps = 8))
 
-        compose.onAllNodesWithText("125 kg × 8").assertCountEquals(1)
+        compose.onAllNodesWithText("125 kg × 8", useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `upcoming planned blocks show a dash`() {
+        // Programmed for 3 working sets, 1 logged: the current block (2) is the stepper, block 3 is upcoming.
+        setContent(state(programmedSets = 3))
+
+        compose.onAllNodesWithText("—", substring = true, useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test

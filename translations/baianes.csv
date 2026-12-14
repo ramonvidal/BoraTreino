@@ -1011,10 +1011,7 @@ feature/today,today_chip_next,,Next,Próximo
 feature/today,today_training_now_title,,Training now,Treino de agora
 feature/today,today_machines_progress,one,%1$d of %2$d exercise,%1$d de %2$d exercício
 feature/today,today_machines_progress,other,%1$d of %2$d exercises,%1$d de %2$d exercícios
-feature/today,machine_col_set,,Set,Série
-feature/today,machine_col_previous,,Previous,Anterior
-feature/today,machine_col_today,,Today,Hoje
-feature/today,machine_no_previous,,-,-
+feature/today,machine_set_before,,before %1$s,antes %1$s
 feature/today,machine_record_mark,,Record,Recorde
 feature/today,machine_type_value,,Type the number,Digite o número
 feature/today,summary_title,,Training complete,Treino concluído
