@@ -57,6 +57,7 @@ class MachineSetTableTest {
         reps: Int = 8,
         restSeconds: Int? = null,
         programmedSets: Int? = null,
+        doneSets: Int = 0,
     ) = MachineUiState(
         loaded = true,
         machine = legPress,
@@ -70,6 +71,7 @@ class MachineSetTableTest {
         restSeconds = restSeconds,
         restTotalSeconds = if (restSeconds == null) 0 else 90,
         programmedSets = programmedSets,
+        doneSets = doneSets,
     )
 
     private fun setContent(
@@ -131,8 +133,9 @@ class MachineSetTableTest {
 
     @Test
     fun `upcoming planned blocks show a dash`() {
-        // Programmed for 3 working sets, 1 logged: the current block (2) is the stepper, block 3 is upcoming.
-        setContent(state(programmedSets = 3))
+        // Programmed for 3 working sets, 1 logged working set (doneSets = 1, one entry in sets, warm-ups excluded):
+        // block 2 is the current stepper block, block 3 is upcoming, so 3 - 1 - 1 = 1 dash.
+        setContent(state(programmedSets = 3, doneSets = 1))
 
         compose.onAllNodesWithText("—", substring = true, useUnmergedTree = true).assertCountEquals(1)
     }

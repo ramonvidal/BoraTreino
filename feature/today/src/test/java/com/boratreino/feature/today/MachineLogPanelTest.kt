@@ -3,6 +3,7 @@ package com.boratreino.feature.today
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -103,7 +104,8 @@ class MachineLogPanelTest {
     fun `without a routine target the header says only the set number`() {
         setContent(legPressInProgress().copy(programmedSets = null, target = null, doneSets = 0, sets = emptyList()))
 
-        compose.onNodeWithText("Set 1").assertExists()
+        // The header is the only "Set 1" node that is not the current set block (which also reads "125 kg × 8").
+        compose.onNode(hasText("Set 1") and !hasText("125 kg × 8")).assertExists()
     }
 
     @Test
