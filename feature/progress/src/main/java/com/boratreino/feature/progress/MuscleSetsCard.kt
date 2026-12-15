@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -32,16 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.GroupSets
 import com.boratreino.core.model.MuscleSetRules
 import com.boratreino.core.model.StatsReport
-import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.label
 import com.boratreino.core.ui.theme.Numbers
 
 /** The bars run from 0 to this many sets, so the 10 to 20 band sits in the middle with room above it. */
 private const val BAR_SCALE_SETS = 22.0
-
-/** Blocks of the two chips: this week, and the last four weeks. */
-private const val THIS_WEEK_BLOCKS = 1
-private const val FOUR_WEEKS_BLOCKS = 4
 
 private val BarHeight = 10.dp
 private val BarRowHeight = 16.dp
@@ -52,7 +46,8 @@ private val BandStroke = 1.5.dp
 private const val BAND_FILL_ALPHA = 0.14f
 
 /**
- * "Sets per muscle group": a chip row (this week or the last four weeks), one bar per group on a 0 to 22 sets scale
+ * "Sets per muscle group" over the tab's period (one week: that week; longer: the average week, said in a line
+ * under the title), one bar per group on a 0 to 22 sets scale
  * with the 10 to 20 band dashed, and the value to the right ("14 sets"; one decimal only when not whole), Ink from
  * [MuscleSetRules.TARGET_LOW] and Muted below it. Every group shows, zeros included.
  *
@@ -68,22 +63,18 @@ internal fun MuscleSetsCard(
     onOpenMachine: (Long) -> Unit = {},
     onOpen: (() -> Unit)? = null,
 ) {
-    var blocks by rememberSaveable { mutableIntStateOf(THIS_WEEK_BLOCKS) }
     var openGroup by rememberSaveable { mutableStateOf<String?>(null) }
-    val groups = MuscleSetRules.groups(report, blocks)
+    // The tab's period picks the weeks: one week shows that week, a longer period its average week.
+    val weeks = report.weeks.size
+    val groups = MuscleSetRules.groups(report, weeks)
     val colors = StatsPalette.muscleColors()
     val cardModifier = if (onOpen != null) modifier.clickable(onClick = onOpen) else modifier
     StatsCard(stringResource(R.string.muscle_sets_title), cardModifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            BoraChip(
-                label = stringResource(R.string.muscle_sets_this_week),
-                selected = blocks == THIS_WEEK_BLOCKS,
-                onClick = { blocks = THIS_WEEK_BLOCKS },
-            )
-            BoraChip(
-                label = stringResource(R.string.stats_period_4w),
-                selected = blocks == FOUR_WEEKS_BLOCKS,
-                onClick = { blocks = FOUR_WEEKS_BLOCKS },
+        if (weeks > 1) {
+            Text(
+                stringResource(R.string.muscle_sets_average, weeks),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

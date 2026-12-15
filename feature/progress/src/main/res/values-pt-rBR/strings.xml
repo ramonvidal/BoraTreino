@@ -340,7 +340,7 @@
     <string name="stats_energy_note">Estimativa com seus dados do corpo (Ajustes) e os treinos anotados; não é recomendação.</string>
     <string name="stats_energy_chart_description">Estimativa diária de energia em %1$d dias, %2$d deles com treino</string>
     <string name="muscle_sets_title">Séries por grupo muscular</string>
-    <string name="muscle_sets_this_week">Esta semana</string>
+    <string name="muscle_sets_average">Média por semana nas últimas %1$d semanas</string>
     <string name="muscle_sets_hint">Faixa tracejada: %1$d a %2$d séries por semana, o que a maioria dos programas usa.</string>
     <string name="muscle_sets_hint_expand">Toque num grupo para ver de quais exercícios vêm as séries.</string>
     <plurals name="progress_trainings">

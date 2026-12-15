@@ -144,11 +144,15 @@ internal object OverviewSamples {
 
     /** The full report, with the period the Overview shows by default. */
     val report: StatsReport = StatsSamples.full.let { full ->
-        // The low volume finding's 4 shoulder sets sit in the last block, so the sets per muscle group card agrees.
-        val lastBlock = full.weeks.last().weekStart
+        // The four weeks of the period. The low volume finding's 4 shoulder sets a week are in every one of them, so
+        // the sets per muscle group card (an average over the period's weeks) agrees with the finding.
+        val weeks = full.weeks.takeLast(4)
+        val starts = weeks.map { it.weekStart }.toSet()
         full.copy(
             period = StatsPeriod.FOUR_WEEKS,
-            muscleMachineWeeks = full.muscleMachineWeeks + MuscleMachineWeek(lastBlock, MuscleGroup.SHOULDERS, 4L, 4),
+            weeks = weeks,
+            muscleMachineWeeks = full.muscleMachineWeeks.filter { it.weekStart in starts } +
+                weeks.map { MuscleMachineWeek(it.weekStart, MuscleGroup.SHOULDERS, 4L, 4) },
         )
     }
 

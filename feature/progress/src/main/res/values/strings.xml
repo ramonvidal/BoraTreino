@@ -431,7 +431,7 @@
     <string name="stats_energy_note">Estimate from your body data (Settings) and your logged training; not advice.</string>
     <string name="stats_energy_chart_description">Daily energy estimate over %1$d days, %2$d of them training days</string>
     <string name="muscle_sets_title">Sets per muscle group</string>
-    <string name="muscle_sets_this_week">This week</string>
+    <string name="muscle_sets_average">Average week over the last %1$d weeks</string>
     <plurals name="muscle_sets_value">
         <item quantity="one">%1$s set</item>
         <item quantity="other">%1$s sets</item>

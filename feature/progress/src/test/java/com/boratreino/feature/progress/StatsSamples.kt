@@ -73,7 +73,7 @@ internal object StatsSamples {
 
     /**
      * The same sets by exercise: legs 10 a week (Leg press 6, Leg extension 4), chest 8 (Bench press), and back 6 in
-     * one week only (Lat pulldown). So the last block, "This week", has Legs 10 and Chest 8 and nothing else.
+     * one week only (Lat pulldown). So every block has Legs 10 and Chest 8, and the 13 week average is Legs 10, Chest 8, Back 0.5.
      */
     private val fullMachineWeeks: List<MuscleMachineWeek> = (0 until 13).flatMap { i ->
         buildList {

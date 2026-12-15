@@ -581,7 +581,7 @@ feature/progress,stats_energy_training_adds,,Training adds about %1$s kcal on th
 feature/progress,stats_energy_note,,Estimate from your body data (Settings) and your logged training; not advice.,Estimativa com seus dados do corpo (Ajustes) e os treinos anotados; não é recomendação.
 feature/progress,stats_energy_chart_description,,"Daily energy estimate over %1$d days, %2$d of them training days","Estimativa diária de energia em %1$d dias, %2$d deles com treino"
 feature/progress,muscle_sets_title,,Sets per muscle group,Séries por grupo muscular
-feature/progress,muscle_sets_this_week,,This week,Esta semana
+feature/progress,muscle_sets_average,,Average week over the last %1$d weeks,Média por semana nas últimas %1$d semanas
 feature/progress,muscle_sets_value,one,%1$s set,%1$s série
 feature/progress,muscle_sets_value,other,%1$s sets,%1$s séries
 feature/progress,muscle_sets_hint,,"Dashed band: %1$d to %2$d sets a week, what most programs use.","Faixa tracejada: %1$d a %2$d séries por semana, o que a maioria dos programas usa."

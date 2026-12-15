@@ -34,11 +34,11 @@ class MuscleSetsCardTest {
     private val lastFour = base.weeks.takeLast(4).map { it.weekStart }
 
     /**
-     * This week (the last block): Legs 12 sets (Leg press 8, Leg extension 4), Chest 8 (Bench press), nothing else.
-     * Over the last four blocks: Legs 24 sets in all (6 a week), Chest 32 (8 a week), Back 6 in the oldest block
-     * (1.5 a week), the rest 0.
+     * A four week period. Legs 24 sets in all (Leg press 20, Leg extension 4: 6 a week), Chest 32 (8 a week), Back 6
+     * in the oldest week (1.5 a week), the rest 0.
      */
-    private val report: StatsReport = base.copy(
+    private val fourWeeks: StatsReport = base.copy(
+        weeks = base.weeks.takeLast(4),
         muscleMachineWeeks = buildList {
             add(MuscleMachineWeek(lastFour[3], MuscleGroup.LEGS, 1L, 8))
             add(MuscleMachineWeek(lastFour[3], MuscleGroup.LEGS, 9L, 4))
@@ -48,7 +48,18 @@ class MuscleSetsCardTest {
         },
     )
 
+    /** A one week period: the sets of that week. Legs 12 (Leg press 8, Leg extension 4), Chest 8. */
+    private val oneWeek: StatsReport = base.copy(
+        weeks = base.weeks.takeLast(1),
+        muscleMachineWeeks = listOf(
+            MuscleMachineWeek(lastFour[3], MuscleGroup.LEGS, 1L, 8),
+            MuscleMachineWeek(lastFour[3], MuscleGroup.LEGS, 9L, 4),
+            MuscleMachineWeek(lastFour[3], MuscleGroup.CHEST, 2L, 8),
+        ),
+    )
+
     private fun show(
+        report: StatsReport = fourWeeks,
         expandable: Boolean = false,
         onOpenMachine: (Long) -> Unit = {},
         onOpen: (() -> Unit)? = null,
@@ -81,13 +92,14 @@ class MuscleSetsCardTest {
     }
 
     @Test
-    fun `it opens on this week with the value of each group`() {
+    fun `the values are the average sets a week over the period`() {
         show()
 
-        shown("12 sets")
+        shown("6 sets")
         shown("8 sets")
-        // Back, Shoulders, Arms and Core: zeros are shown, they say something
-        compose.onAllNodesWithText("0 sets").assertCountEquals(4)
+        shown("1.5 sets")
+        // Shoulders, Arms and Core: zeros are shown, they say something
+        compose.onAllNodesWithText("0 sets").assertCountEquals(3)
     }
 
     @Test
@@ -100,15 +112,7 @@ class MuscleSetsCardTest {
 
     @Test
     fun `a single set is singular`() {
-        compose.setContent {
-            StatsCardHost {
-                MuscleSetsCard(
-                    report = base.copy(muscleMachineWeeks = listOf(MuscleMachineWeek(lastFour[3], MuscleGroup.CORE, 2L, 1))),
-                    machineNames = StatsSamples.machineNames,
-                    expandable = false,
-                )
-            }
-        }
+        show(report = oneWeek.copy(muscleMachineWeeks = listOf(MuscleMachineWeek(lastFour[3], MuscleGroup.CORE, 2L, 1))))
 
         shown("1 set")
     }
@@ -116,35 +120,53 @@ class MuscleSetsCardTest {
     // The chips
 
     @Test
-    fun `the chips are This week and 4 weeks`() {
+    fun `the card has no chips of its own`() {
         show()
 
-        shown("This week")
-        shown("4 weeks")
+        notShown("This week")
+        notShown("4 weeks")
     }
 
     @Test
-    fun `tapping 4 weeks shows the average a week over the last four weeks`() {
-        show()
-
-        compose.onNodeWithText("4 weeks").performClick()
-
-        shown("6 sets")
-        shown("8 sets")
-        shown("1.5 sets")
-        notShown("12 sets")
-        compose.onAllNodesWithText("0 sets").assertCountEquals(3)
-    }
-
-    @Test
-    fun `tapping This week again brings back this week's values`() {
-        show()
-
-        compose.onNodeWithText("4 weeks").performClick()
-        compose.onNodeWithText("This week").performClick()
+    fun `a one week period shows that week's sets`() {
+        show(report = oneWeek)
 
         shown("12 sets")
-        notShown("1.5 sets")
+        shown("8 sets")
+        compose.onAllNodesWithText("0 sets").assertCountEquals(4)
+    }
+
+    @Test
+    fun `a longer period averages over all its weeks`() {
+        show(report = base)
+
+        // 13 weeks: Legs 130 sets (10 a week), Chest 104 (8 a week), Back 6 (0.5 a week)
+        shown("10 sets")
+        shown("8 sets")
+        shown("0.5 sets")
+    }
+
+    // The average line
+
+    @Test
+    fun `more than one week says it is the average week over those weeks`() {
+        show()
+
+        shown("Average week over the last 4 weeks")
+    }
+
+    @Test
+    fun `the average line counts all the weeks of the period`() {
+        show(report = base)
+
+        shown("Average week over the last 13 weeks")
+    }
+
+    @Test
+    fun `one week has no average line`() {
+        show(report = oneWeek)
+
+        notShown("Average week", substring = true)
     }
 
     // The hint
@@ -186,7 +208,7 @@ class MuscleSetsCardTest {
     fun `without expandable a tap on a group shows no exercises`() {
         show(onOpen = {})
 
-        compose.onNodeWithText("12 sets").performClick()
+        compose.onNodeWithText("6 sets").performClick()
 
         notShown("Leg press")
         notShown("Leg extension")
@@ -204,11 +226,11 @@ class MuscleSetsCardTest {
     fun `tapping a group shows its exercises with their sets`() {
         show(expandable = true)
 
-        compose.onNodeWithText("12 sets").performClick()
+        compose.onNodeWithText("6 sets").performClick()
 
         shown("Leg press")
         shown("Leg extension")
-        shown("4 sets")
+        shown("5 sets")
         notShown("Bench press")
     }
 
@@ -216,8 +238,8 @@ class MuscleSetsCardTest {
     fun `tapping an open group closes it`() {
         show(expandable = true)
 
-        compose.onNodeWithText("12 sets").performClick()
-        compose.onNodeWithText("12 sets").performClick()
+        compose.onNodeWithText("6 sets").performClick()
+        compose.onNodeWithText("6 sets").performClick()
 
         notShown("Leg press")
     }
@@ -227,7 +249,7 @@ class MuscleSetsCardTest {
         val opened = mutableListOf<Long>()
         show(expandable = true, onOpenMachine = { opened += it })
 
-        compose.onNodeWithText("12 sets").performClick()
+        compose.onNodeWithText("6 sets").performClick()
         compose.onNodeWithText("Leg press").performClick()
         compose.onNodeWithText("Leg extension").performClick()
 
@@ -235,10 +257,9 @@ class MuscleSetsCardTest {
     }
 
     @Test
-    fun `the exercises follow the chip`() {
+    fun `the exercises follow the period`() {
         show(expandable = true)
 
-        compose.onNodeWithText("4 weeks").performClick()
         compose.onNodeWithText("6 sets").performClick()
 
         // Leg press 20 sets over four weeks = 5 a week; Leg extension 4 over four weeks = 1 a week
