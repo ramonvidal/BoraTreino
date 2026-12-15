@@ -45,7 +45,14 @@ class RoutineHistoryAndLastSetsTest {
     private suspend fun routine(shortName: String): Long {
         val plan = store.ensurePlan()
         return store.insertRoutine(
-            Routine(id = 0, planId = plan.id, name = "Routine $shortName", shortName = shortName, position = store.allRoutines().size + 1, weekdays = emptySet()),
+            Routine(
+                id = 0,
+                planId = plan.id,
+                name = "Routine $shortName",
+                shortName = shortName,
+                position = store.allRoutines().size + 1,
+                weekdays = emptySet(),
+            ),
         )
     }
 

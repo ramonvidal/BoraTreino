@@ -136,7 +136,12 @@ class AnalysisSectionsTest {
 
     @Test
     fun `a section is listed exactly when it has cards`() {
-        listOf(StatsSamples.state(), StatsSamples.state(StatsSamples.fullWithTrends), StatsSamples.state(noHighlights), StatsSamples.state(StatsSamples.empty)).forEach { state ->
+        listOf(
+            StatsSamples.state(),
+            StatsSamples.state(StatsSamples.fullWithTrends),
+            StatsSamples.state(noHighlights),
+            StatsSamples.state(StatsSamples.empty),
+        ).forEach { state ->
             assertEquals(
                 AnalysisSection.entries.filter { analysisCards(state, it).isNotEmpty() },
                 analysisSections(state),
