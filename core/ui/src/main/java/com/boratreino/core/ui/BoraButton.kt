@@ -24,11 +24,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.ui.theme.Monolito
 
-/** The three button levels: one [Filled] (lime) per screen, [Tonal] (outlined) and [Text] for the rest. */
+/** The three button levels: one [Filled] (yellow) per screen, [Tonal] (outlined) and [Text] for the rest. */
 enum class BoraButtonStyle { Filled, Tonal, Text }
 
 /**
- * The app's button. [BoraButtonStyle.Filled] = Brand (lime) with OnBrand text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
+ * The app's button. [BoraButtonStyle.Filled] = Brand (yellow) with OnBrand text, 56 dp tall, 18 dp corners; [BoraButtonStyle.Tonal] =
  * transparent with an Outline border and Ink text, same size; [BoraButtonStyle.Text] = no background, Ink text, 48 dp (the minimum touch target). The button wraps its content: callers pass
  * `Modifier.fillMaxWidth()` for a full-width button (or `Modifier.weight(1f)` to share a Row). In a wider button the
  * label stays centred.

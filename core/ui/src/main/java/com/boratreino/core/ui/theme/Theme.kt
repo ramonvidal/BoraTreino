@@ -17,14 +17,14 @@ import androidx.compose.ui.unit.sp
 import com.boratreino.core.ui.R
 
 /*
- * The app's look is "Monolito" (owner's choice, December 2026): ALWAYS dark, one lime accent, big Space Grotesk
+ * The app's look is "Monolito" (owner's choice, December 2026): ALWAYS dark, one yellow accent (the launcher icon's #FEC204), big Space Grotesk
  * numbers, Inter text, few cards. The earlier light "Sunny" look (warm page, yellow, Figtree) is retired:
  * the phone's dark mode setting no longer matters and there is no light scheme.
  * Fonts: Space Grotesk (Medium, Bold) and Inter (Regular, Medium, SemiBold, Bold), static TTFs under the SIL
  * Open Font License, bundled in res/font; licenses in assets/licenses.
  */
 
-/** The Monolito palette. Lime ([Brand]) never carries light text: use [OnBrand] on it. */
+/** The Monolito palette. Yellow ([Brand], the launcher icon's colour) never carries light text: use [OnBrand] on it. */
 object Monolito {
     val Page = Color(0xFF0E0F0C)
     val Card = Color(0xFF1A1C17)
@@ -34,19 +34,20 @@ object Monolito {
     val Ink = Color(0xFFF2F2EC)
     val Muted = Color(0xFF9A9C93)
     /** The accent: the main button, selected things, the current item, progress, records. */
-    val Brand = Color(0xFFD4FF3A)
+    val Brand = Color(0xFFFEC204)
     val OnBrand = Color(0xFF0E0F0C)
-    val BrandSoft = Color(0xFF2B3311)
+    val BrandSoft = Color(0xFF33290A)
     /** The strongest step of the body map and the charts' second series. */
-    val BrandDeep = Color(0xFF9DBF1F)
+    val BrandDeep = Color(0xFFB88A00)
     /** Done / success uses the accent too (no separate green). */
-    val Ok = Color(0xFFD4FF3A)
-    val OkSoft = Color(0xFF2B3311)
+    val Ok = Color(0xFFFEC204)
+    val OkSoft = Color(0xFF33290A)
     val Pink = Color(0xFFFF7AB0)
     val PinkSoft = Color(0xFF3A1F2B)
-    val Warn = Color(0xFFFFD36B)
-    val WarnSoft = Color(0xFF2A2410)
-    val WarnBorder = Color(0xFF5C4A12)
+    /** Warnings are orange so they never read as the yellow accent. */
+    val Warn = Color(0xFFFF9F5A)
+    val WarnSoft = Color(0xFF2E1B0D)
+    val WarnBorder = Color(0xFF6B3A14)
     val Error = Color(0xFFFF8A80)
     val ErrorContainer = Color(0xFF3A1512)
 }
@@ -84,7 +85,7 @@ private val MonolitoColors = darkColorScheme(
     onErrorContainer = Monolito.Error,
     inverseSurface = Monolito.Ink,
     inverseOnSurface = Monolito.Page,
-    inversePrimary = Color(0xFF4A5C00),
+    inversePrimary = Color(0xFF7A5C00),
 )
 
 /** Big numbers (weights, reps, timers, counts): Space Grotesk. */

@@ -125,7 +125,7 @@ internal fun UpdateBannerContent(
     }
 }
 
-/** A soft-lime block (BrandSoft with a thin accent border) on the dark page. */
+/** A soft-yellow block (BrandSoft with a thin accent border) on the dark page. */
 @Composable
 private fun BannerCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(

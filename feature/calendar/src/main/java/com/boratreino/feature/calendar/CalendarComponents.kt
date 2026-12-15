@@ -58,7 +58,7 @@ private const val DASH_ON = 2.5f
 private const val DASH_OFF = 2f
 
 /**
- * How a day is marked: [Trained] filled lime, [Planned] a dashed outline, [Projected] a lighter dashed outline
+ * How a day is marked: [Trained] filled yellow, [Planned] a dashed outline, [Projected] a lighter dashed outline
  * (the rotation's suggestion, not a plan), [Rest] a light fill (or nothing).
  */
 internal enum class DayMarkKind { Trained, Planned, Projected, Rest }
@@ -67,7 +67,7 @@ internal enum class DayMarkKind { Trained, Planned, Projected, Rest }
 private const val PROJECTED_ALPHA = 0.55f
 
 /**
- * The round mark shared by the week strip and the month grid: [Trained] = filled lime with OnBrand [content],
+ * The round mark shared by the week strip and the month grid: [Trained] = filled yellow with OnBrand [content],
  * [Planned] = dashed Monolito outline, [Rest] = [restFill]. [ring] draws today's ink ring, [selected] the yellow
  * circle (behind a planned or rest mark, around a trained one).
  */
@@ -104,7 +104,7 @@ internal fun DayMark(
     Box(mark, contentAlignment = Alignment.Center) { content() }
 }
 
-/** The text of a trained mark is OnBrand (dark on lime), of a projected one muted, of the others ink. */
+/** The text of a trained mark is OnBrand (dark on yellow), of a projected one muted, of the others ink. */
 @Composable
 internal fun markContentColor(kind: DayMarkKind): Color = when (kind) {
     DayMarkKind.Trained -> MaterialTheme.colorScheme.onSecondary

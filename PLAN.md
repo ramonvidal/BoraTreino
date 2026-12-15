@@ -55,7 +55,7 @@ and no patience, so:
 | Health Connect | **Yes, optional, later** (Phase 8). Google Fit's own APIs are being shut down; **Health Connect** is Google's replacement and what Fitbit, Samsung Health and Google's apps read from. Free, on the phone, no account. Each session is written as a strength-training exercise session with its exercises and reps; cardio adds calories and distance. Health Connect has no field for the kg of each set, so the weight history stays in the app. Write-only at first; reading (heart rate from a watch during the session) maybe later. Switched on in Settings, with Android's own permission screen. Needs Android 9 or newer, so on Android 8 the switch is hidden |
 | Units | **kg** only |
 | Settings | One **Settings** screen, in sections, as its own tab: weekly goal, reminders, rest timer, language, backup export / import, Health Connect, app updates |
-| Look | **The Monolito design** (`:core:ui`, `Monolito` palette; owner's choice, December 2026): always dark (page #0E0F0C, cards #1A1C17), one lime accent (#D4FF3A) for the main button, selected things, the current item, progress and records, Ink text, big Space Grotesk numbers, Inter for text, few cards. The app always uses this look whatever the phone's dark mode says; the light Sunny look (warm page, yellow, Figtree) is retired. No dynamic colour. No mascot or playful copy inside the app: plain, calm and quick. Stage 1 is the theme and shared components; screen layouts follow in stages 2 and 3. |
+| Look | **The Monolito design** (`:core:ui`, `Monolito` palette; owner's choice, December 2026): always dark (page #0E0F0C, cards #1A1C17), one yellow accent (#FEC204, the launcher icon's yellow; lime until December 2026) for the main button, selected things, the current item, progress and records, Ink text, big Space Grotesk numbers, Inter for text, few cards. The app always uses this look whatever the phone's dark mode says; the light Sunny look (warm page, yellow, Figtree) is retired. No dynamic colour. No mascot or playful copy inside the app: plain, calm and quick. Stage 1 is the theme and shared components; screen layouts follow in stages 2 and 3. |
 | Routine colours | Routines are told apart by their **letter or short name** in a grey badge ("A", "B", "Push"), so the green stays the accent. The **Calendar** is the one place with a colour per routine, so its days read at a glance |
 | Pictures | **No emoji.** Muscle groups and machines use line drawings from **Tabler Icons** (MIT); controls use Google's **Material Symbols** (Apache 2.0), copied as vector drawables into `:core:ui`, the same sets ChoreMe uses |
 | Languages | **English** by default, with **Baianês** (Brazilian Portuguese with Bahia slang) as an option in Settings or Android's app language settings. Each module's `values-pt-rBR` is made from `translations/baianes.csv` by `translations/i18n.py`, as in ChoreMe |
@@ -337,15 +337,15 @@ CI green, screenshots looked at).
 
 ### Monolito look (December 2026)
 
-- [x] **M1: Monolito theme.** Always dark, lime accent (#D4FF3A), Space Grotesk numbers and headings, Inter text;
+- [x] **M1: Monolito theme.** Always dark, yellow accent (#FEC204; first lime #D4FF3A), Space Grotesk numbers and headings, Inter text;
       components, window, system bars and widget follow it. The light Sunny look is retired.
 - [x] **M2: screens in the Monolito language.** Today, exercise, Calendar, Progress, Routines, Settings, setup and
-      the update banner: big numbers, dividers instead of cards, one lime action per screen.
+      the update banner: big numbers, dividers instead of cards, one accent action per screen.
 
 ## Settled questions
 
 - **Language**: English by default, Baianês as an option.
-- **Look**: Monolito, always dark (owner's choice, December 2026): lime accent, Space Grotesk + Inter, no in-app personality. (Earlier: ChoreMe's Soft cards and green, then the light Sunny look.)
+- **Look**: Monolito, always dark (owner's choice, December 2026): yellow accent (the icon's), warnings orange, Space Grotesk + Inter, no in-app personality. (Earlier: ChoreMe's Soft cards and green, then the light Sunny look.)
 - **Routines**: the owner trains A / B / C in turn, four days a week; "in turn" is the
   default, "fixed weekdays" is there for others.
 - **Weights**: kg, as shown on the machines.

@@ -8,7 +8,7 @@ import com.boratreino.core.ui.theme.Monolito
 private const val TONE_COUNT = 4
 
 /**
- * One of four muted tones for a routine (Ok lime, deep lime, muted grey, ink), all from the Monolito tokens; never red.
+ * One of four muted tones for a routine (Ok yellow, deep yellow, muted grey, ink), all from the Monolito tokens; never red.
  * The grid itself does not use them: trained days are always success-green and planned ones dashed outlines, whatever the routine.
  */
 @Composable

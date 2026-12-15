@@ -38,7 +38,7 @@ private const val NO_ROUTINE_LABEL = "•"
 
 /**
  * This week at a glance: the goal ("2 of 4" big, streak; tapping opens the goal dialog) and the seven days as
- * round cells (trained = lime, planned = dashed, today = accent ring); tapping a day selects it.
+ * round cells (trained = yellow, planned = dashed, today = accent ring); tapping a day selects it.
  */
 @Composable
 internal fun WeekStrip(state: CalendarUiState, actions: CalendarActions) {

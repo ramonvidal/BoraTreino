@@ -138,7 +138,7 @@ internal fun NoteLine(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Index 0 is "no sets" (drawn as an outline only); 1 to 5 are the filled steps, evenly from dark olive (BrandSoft) to lime (BrandDeep): the more sets, the brighter, every step a different lightness. */
+/** Index 0 is "no sets" (drawn as an outline only); 1 to 5 are the filled steps, evenly from dark amber (BrandSoft) to deep yellow (BrandDeep): the more sets, the brighter, every step a different lightness. */
 private fun bodyShadeColors(): List<Color> =
     listOf(Color.Transparent) + (1..MAX_SHADE).map { step ->
         lerp(Monolito.BrandSoft, Monolito.BrandDeep, (step - 1) / (MAX_SHADE - 1).toFloat())

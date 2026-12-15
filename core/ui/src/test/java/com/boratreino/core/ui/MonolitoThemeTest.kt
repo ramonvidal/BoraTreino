@@ -47,17 +47,24 @@ class MonolitoThemeTest {
         assertEquals(Color(0xFF34372F), Monolito.Outline)
         assertEquals(Color(0xFFF2F2EC), Monolito.Ink)
         assertEquals(Color(0xFF9A9C93), Monolito.Muted)
-        assertEquals(Color(0xFFD4FF3A), Monolito.Brand)
+        assertEquals(Color(0xFFFEC204), Monolito.Brand)
         assertEquals(Color(0xFF0E0F0C), Monolito.OnBrand)
-        assertEquals(Color(0xFF2B3311), Monolito.BrandSoft)
-        assertEquals(Color(0xFF9DBF1F), Monolito.BrandDeep)
-        assertEquals(Color(0xFFD4FF3A), Monolito.Ok)
-        assertEquals(Color(0xFF2B3311), Monolito.OkSoft)
+        assertEquals(Color(0xFF33290A), Monolito.BrandSoft)
+        assertEquals(Color(0xFFB88A00), Monolito.BrandDeep)
+        assertEquals(Color(0xFFFEC204), Monolito.Ok)
+        assertEquals(Color(0xFF33290A), Monolito.OkSoft)
         assertEquals(Color(0xFFFF7AB0), Monolito.Pink)
         assertEquals(Color(0xFF3A1F2B), Monolito.PinkSoft)
-        assertEquals(Color(0xFFFFD36B), Monolito.Warn)
-        assertEquals(Color(0xFF2A2410), Monolito.WarnSoft)
+        assertEquals(Color(0xFFFF9F5A), Monolito.Warn)
+        assertEquals(Color(0xFF2E1B0D), Monolito.WarnSoft)
+        assertEquals(Color(0xFF6B3A14), Monolito.WarnBorder)
         assertEquals(Color(0xFFFF8A80), Monolito.Error)
+    }
+
+    @Test
+    fun `Warn differs from the Brand and Ok accent`() {
+        assertTrue(Monolito.Warn != Monolito.Brand)
+        assertTrue(Monolito.Warn != Monolito.Ok)
     }
 
     // The colour scheme
@@ -76,6 +83,13 @@ class MonolitoThemeTest {
 
         assertEquals(Monolito.Brand, scheme.primaryContainer)
         assertEquals(Monolito.OnBrand, scheme.onPrimaryContainer)
+    }
+
+    @Test
+    fun `inversePrimary is the dark yellow`() {
+        val scheme = schemeFor(darkTheme = true)
+
+        assertEquals(Color(0xFF7A5C00), scheme.inversePrimary)
     }
 
     @Test

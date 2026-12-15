@@ -236,7 +236,7 @@ private fun GroupCard(group: SetupGroup, state: SetupUiState, callbacks: SetupCa
     }
 }
 
-/** A checkable row: thumbnail, name and the lime check circle. The whole row is the tap target. */
+/** A checkable row: thumbnail, name and the yellow check circle. The whole row is the tap target. */
 @Composable
 private fun ExerciseRow(name: String, thumbName: String, muscleGroup: MuscleGroup, checked: Boolean, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
@@ -334,7 +334,7 @@ private fun DaysStep(state: SetupUiState, callbacks: SetupCallbacks) {
     }
 }
 
-/** The selection mark: a lime circle with a check when selected, an empty outlined circle otherwise. */
+/** The selection mark: a yellow circle with a check when selected, an empty outlined circle otherwise. */
 @Composable
 private fun CheckCircle(checked: Boolean) {
     val scheme = MaterialTheme.colorScheme

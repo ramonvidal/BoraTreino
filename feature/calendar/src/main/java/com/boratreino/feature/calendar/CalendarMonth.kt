@@ -135,7 +135,7 @@ private fun Legend() {
 
 /**
  * One day of the grid, 48 dp tall (the minimum touch target): a round mark with the day number (and the routine letter under it when the day
- * is trained or planned). Trained = filled lime, planned = dashed outline, rotation = lighter dashed outline, today = accent ring, selected = tile.
+ * is trained or planned). Trained = filled yellow, planned = dashed outline, rotation = lighter dashed outline, today = accent ring, selected = tile.
  */
 @Composable
 private fun DayCell(

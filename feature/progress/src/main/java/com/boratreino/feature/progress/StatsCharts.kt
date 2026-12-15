@@ -32,9 +32,9 @@ import com.boratreino.core.ui.label
 import com.boratreino.core.ui.theme.Monolito
 
 /**
- * Colors of the Stats charts on the always-dark Monolito look. The theme has one accent (lime), so the seven
- * muscle groups need their own fixed hues: lime, pink, sky, amber, violet, orange and teal, all light enough for the dark page.
- * Rep ranges step from lime through deep lime to greys. [amber] is the recency-dot colour (Warn).
+ * Colors of the Stats charts on the always-dark Monolito look. The theme has one accent (yellow), so the seven
+ * muscle groups need their own fixed hues: yellow, pink, sky, lime, violet, orange and teal, all light enough for the dark page.
+ * Rep ranges step from yellow through deep yellow to greys.
  */
 internal object StatsPalette {
     @Composable
@@ -43,7 +43,7 @@ internal object StatsPalette {
             MuscleGroup.LEGS to Monolito.Brand,
             MuscleGroup.CHEST to Monolito.Pink,
             MuscleGroup.BACK to Color(0xFF7FB8FF),
-            MuscleGroup.SHOULDERS to Color(0xFFFFD36B),
+            MuscleGroup.SHOULDERS to Color(0xFFC6F24E),
             MuscleGroup.ARMS to Color(0xFFB79CFF),
             MuscleGroup.CORE to Color(0xFFFF9E6B),
             MuscleGroup.CARDIO to Color(0xFF5ED6C4),

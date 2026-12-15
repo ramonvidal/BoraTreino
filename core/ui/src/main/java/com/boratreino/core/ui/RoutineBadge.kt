@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-/** A small rounded badge with a routine's short name; lime (Brand) with OnBrand text when [selected], Tile with Ink text otherwise. */
+/** A small rounded badge with a routine's short name; yellow (Brand) with OnBrand text when [selected], Tile with Ink text otherwise. */
 @Composable
 fun RoutineBadge(shortName: String, selected: Boolean = false, modifier: Modifier = Modifier) {
     val container = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
