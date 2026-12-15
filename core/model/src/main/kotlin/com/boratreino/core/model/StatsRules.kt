@@ -31,6 +31,9 @@ data class WeekStats(
 /** [weekStart] is the first day of the 7-day block. */
 data class MuscleWeek(val weekStart: LocalDate, val muscleGroup: MuscleGroup, val workingSets: Int, val volumeKg: Double)
 
+/** Working sets of one machine in a (week, group) block; summed over machines it equals that [MuscleWeek]. */
+data class MuscleMachineWeek(val weekStart: LocalDate, val muscleGroup: MuscleGroup, val machineId: Long, val workingSets: Int)
+
 /** Whole history; [lastTrained] and [daysSince] are null when the group was never trained. */
 data class MuscleRecency(val muscleGroup: MuscleGroup, val lastTrained: LocalDate?, val daysSince: Int?)
 
@@ -101,6 +104,8 @@ data class StatsReport(
     val weeks: List<WeekStats>,
     /** Only groups with working sets in a week; zero-volume weeks are omitted. */
     val muscleWeeks: List<MuscleWeek>,
+    /** [muscleWeeks]' sets split by machine; by week, group, machine id. */
+    val muscleMachineWeeks: List<MuscleMachineWeek> = emptyList(),
     /** Every [MuscleGroup], in enum order. */
     val recency: List<MuscleRecency>,
     val consistency: Consistency,
@@ -230,6 +235,7 @@ object StatsRules {
             to = today,
             weeks = weeks,
             muscleWeeks = muscleWeeks(inPeriod, from),
+            muscleMachineWeeks = muscleMachineWeeks(inPeriod, from),
             recency = recency(all, today),
             consistency = consistency(weeks, weeklyGoal),
             strength = strength,
@@ -348,6 +354,12 @@ object StatsRules {
                 MuscleWeek(key.first, key.second, entries.size, entries.sumOf { volumeOf(it.set) })
             }
             .sortedWith(compareBy({ it.weekStart }, { it.muscleGroup }))
+
+    private fun muscleMachineWeeks(inPeriod: List<Entry>, from: LocalDate): List<MuscleMachineWeek> =
+        inPeriod.filter(::isStrengthSet)
+            .groupBy { Triple(blockStart(it.date, from), it.machine.muscleGroup, it.machine.id) }
+            .map { (key, entries) -> MuscleMachineWeek(key.first, key.second, key.third, entries.size) }
+            .sortedWith(compareBy({ it.weekStart }, { it.muscleGroup }, { it.machineId }))
 
     private fun indirectGroups(machine: Machine, library: Map<String, LibraryExercise>): Set<MuscleGroup> {
         val exercise = machine.libraryId?.let { library[it] }

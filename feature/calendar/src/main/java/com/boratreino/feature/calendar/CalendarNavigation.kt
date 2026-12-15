@@ -15,6 +15,9 @@ internal const val SESSION_ROUTE = "calendar/session/{$SESSION_ID_ARG}"
 
 internal fun sessionRoute(sessionId: Long): String = "calendar/session/$sessionId"
 
+/** The route of one session's editor, for other features to open through :app. */
+fun calendarSessionRoute(sessionId: Long): String = sessionRoute(sessionId)
+
 /** The editor for a session that does not exist yet: it is created with its first set, so only the date is known. */
 internal const val DATE_ARG = "date"
 internal const val NEW_SESSION_ROUTE = "calendar/session/new/{$DATE_ARG}"

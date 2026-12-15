@@ -70,4 +70,19 @@ object RecordRules {
         }
         return count
     }
+
+    /**
+     * Ids of the sets of a session that set a record by [recordFor], evaluated in set order (loggedAt, position,
+     * id), each against [earlier] plus the session's previous sets of the same machine.
+     */
+    fun recordSetIds(sessionSets: List<WorkoutSet>, earlier: List<WorkoutSet>): Set<Long> {
+        val history = earlier.groupBy { it.machineId }.mapValues { it.value.toMutableList() }.toMutableMap()
+        val ids = LinkedHashSet<Long>()
+        for (set in sessionSets.sortedWith(compareBy({ it.loggedAt }, { it.position }, { it.id }))) {
+            val prior = history.getOrPut(set.machineId) { mutableListOf() }
+            if (recordFor(set, prior) != null) ids.add(set.id)
+            prior.add(set)
+        }
+        return ids
+    }
 }

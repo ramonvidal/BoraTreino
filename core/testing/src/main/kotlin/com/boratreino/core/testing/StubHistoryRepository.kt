@@ -5,6 +5,7 @@ import com.boratreino.core.model.CardioDraft
 import com.boratreino.core.model.HealthExport
 import com.boratreino.core.model.RepeatMode
 import com.boratreino.core.model.SessionDetail
+import com.boratreino.core.model.SessionHistoryEntry
 import com.boratreino.core.model.SessionInfo
 import com.boratreino.core.model.SessionSets
 import com.boratreino.core.model.SetDraft
@@ -28,6 +29,8 @@ open class StubHistoryRepository : HistoryRepository {
         flowOf(emptyMap())
     override fun observeSession(sessionId: Long): Flow<SessionDetail?> = flowOf(null)
     override fun observeTrainingDates(): Flow<Set<LocalDate>> = flowOf(emptySet())
+    override fun observeRoutineHistory(routineId: Long): Flow<List<SessionHistoryEntry>> = flowOf(emptyList())
+    override fun observeLastSets(machineIds: Set<Long>): Flow<Map<Long, List<WorkoutSet>>> = flowOf(emptyMap())
     override suspend fun addSessionWithSet(
         date: LocalDate,
         routineId: Long?,

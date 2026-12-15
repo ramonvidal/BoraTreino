@@ -97,3 +97,6 @@ data class OpenSession(val session: Session, val machines: List<SessionMachine>)
 
 /** Totals shown after finishing a session. */
 data class SessionSummary(val sessionId: Long, val machineCount: Int, val setCount: Int, val recordCount: Int = 0)
+
+/** A finished session as the routine history shows it; [recordSetIds] are its sets that set a record. */
+data class SessionHistoryEntry(val detail: SessionDetail, val recordSetIds: Set<Long>)

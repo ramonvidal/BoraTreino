@@ -4,6 +4,7 @@ import com.boratreino.core.model.CardioDraft
 import com.boratreino.core.model.HealthExport
 import com.boratreino.core.model.RepeatMode
 import com.boratreino.core.model.SessionDetail
+import com.boratreino.core.model.SessionHistoryEntry
 import com.boratreino.core.model.SessionInfo
 import com.boratreino.core.model.SessionSets
 import com.boratreino.core.model.SetDraft
@@ -22,6 +23,16 @@ interface HistoryRepository {
     fun observeSession(sessionId: Long): Flow<SessionDetail?>
     /** Every date with at least one session. */
     fun observeTrainingDates(): Flow<Set<LocalDate>>
+    /**
+     * Finished sessions (endedAt set) of [routineId], newest first (startedAt desc, id desc). recordSetIds are the
+     * sets that set a record (RecordRules.recordSetIds) against all earlier sets of the same machines.
+     */
+    fun observeRoutineHistory(routineId: Long): Flow<List<SessionHistoryEntry>>
+    /**
+     * Per machine in [machineIds], the working sets of its most recent finished session (any routine), in position
+     * order. Machines never done in a finished session are absent.
+     */
+    fun observeLastSets(machineIds: Set<Long>): Flow<Map<Long, List<WorkoutSet>>>
     /**
      * Writes the first set of a new session on [date], session and set in one transaction (a session exists only
      * while it has sets). The session is closed and starts at CalendarRules.addedSessionStart (endedAt = start,

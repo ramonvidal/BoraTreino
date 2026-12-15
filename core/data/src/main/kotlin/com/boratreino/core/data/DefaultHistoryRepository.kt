@@ -9,16 +9,19 @@ import com.boratreino.core.model.HealthExportRules
 import com.boratreino.core.model.LoggingRules
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
+import com.boratreino.core.model.RecordRules
 import com.boratreino.core.model.RepeatMode
 import com.boratreino.core.model.RepeatSessionRules
 import com.boratreino.core.model.Routine
 import com.boratreino.core.model.Session
 import com.boratreino.core.model.SessionDetail
+import com.boratreino.core.model.SessionHistoryEntry
 import com.boratreino.core.model.SessionInfo
 import com.boratreino.core.model.SessionMachine
 import com.boratreino.core.model.SessionSets
 import com.boratreino.core.model.SetDraft
 import com.boratreino.core.model.WorkoutSet
+import com.boratreino.core.model.isWorking
 import com.boratreino.core.model.working
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -108,6 +111,41 @@ internal class DefaultHistoryRepository @Inject constructor(
         store.observeSessionStarts()
             .map { starts -> starts.mapTo(HashSet()) { it.atZone(zone).toLocalDate() } as Set<LocalDate> }
             .distinctUntilChanged()
+
+    override fun observeRoutineHistory(routineId: Long): Flow<List<SessionHistoryEntry>> =
+        combine(
+            store.observeSessions(),
+            store.observeAllSets(),
+            store.observeMachines(includeArchived = true),
+            store.observeAllRoutines(),
+        ) { sessions, sets, machines, routines ->
+            val setsBySession = sets.groupBy { it.sessionId }
+            sessions
+                .filter { it.routineId == routineId && it.endedAt != null }
+                .sortedWith(compareByDescending<Session> { it.startedAt }.thenByDescending { it.id })
+                .map { session ->
+                    val own = setsBySession[session.id].orEmpty()
+                    val machineIds = own.map { it.machineId }.toSet()
+                    val earlier = sessions
+                        .filter { it.id != session.id && (it.startedAt < session.startedAt || (it.startedAt == session.startedAt && it.id < session.id)) }
+                        .flatMap { setsBySession[it.id].orEmpty() }
+                        .filter { it.machineId in machineIds }
+                    SessionHistoryEntry(detail(session, own, machines, routines), RecordRules.recordSetIds(own, earlier))
+                }
+        }
+
+    override fun observeLastSets(machineIds: Set<Long>): Flow<Map<Long, List<WorkoutSet>>> =
+        combine(store.observeSessions(), store.observeAllSets()) { sessions, sets ->
+            val order = sessions.filter { it.endedAt != null }
+                .sortedWith(compareByDescending<Session> { it.startedAt }.thenByDescending { it.id })
+                .withIndex().associate { (index, session) -> session.id to index }
+            val wanted = sets.filter { it.machineId in machineIds && it.isWorking && it.sessionId in order }
+            wanted.groupBy { it.machineId }.mapValues { (_, own) ->
+                val latest = own.minOf { order.getValue(it.sessionId) }
+                own.filter { order.getValue(it.sessionId) == latest }
+                    .sortedWith(compareBy({ it.position }, { it.id }))
+            }
+        }.distinctUntilChanged()
 
     /** Today's open session when [date] is today, else null. */
     private suspend fun openSessionOn(date: LocalDate, now: ZonedDateTime): Session? =
