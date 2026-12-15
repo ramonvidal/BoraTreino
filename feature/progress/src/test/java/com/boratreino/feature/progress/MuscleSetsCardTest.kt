@@ -304,9 +304,13 @@ class MuscleSetsCardTest {
         val opened = mutableListOf<AnalysisCard?>()
         compose.setContent { OverviewHost(OverviewSamples.state(), StatsActions(onOpenAnalysis = { opened += it })) }
 
+        // "Leg press" is also in the records row; only an expanded Legs group would add "Leg extension"
+        val legPressBefore = compose.onAllNodesWithText("Leg press").fetchSemanticsNodes().size
+
         compose.onAllNodesWithText("10 sets")[0].performClick()
 
-        notShown("Leg press")
+        notShown("Leg extension")
+        assertEquals(legPressBefore, compose.onAllNodesWithText("Leg press").fetchSemanticsNodes().size)
         assertEquals(listOf<AnalysisCard?>(AnalysisCard.MUSCLE_SETS), opened)
     }
 

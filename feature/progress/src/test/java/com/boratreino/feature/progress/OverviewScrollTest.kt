@@ -1,6 +1,9 @@
 package com.boratreino.feature.progress
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -24,6 +27,8 @@ class OverviewScrollTest {
             OverviewHost(OverviewSamples.state(findings = listOf(OverviewSamples.frequencyDrop)))
         }
 
+        // The sets per muscle group card is first, so on this short screen the finding starts out of the list
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Training fell to 1.5 days a week"))
         compose.onNodeWithText("Training fell to 1.5 days a week").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {
             compose.onAllNodesWithText("Frequency").fetchSemanticsNodes().isNotEmpty()

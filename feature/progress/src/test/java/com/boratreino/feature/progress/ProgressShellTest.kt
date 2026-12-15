@@ -59,7 +59,7 @@ class ProgressShellTest {
 
         compose.onNodeWithText("Detailed analysis").performClick()
 
-        compose.onNodeWithText("Highlights").assertIsDisplayed()
+        compose.onAllNodesWithText("Muscles")[0].assertIsDisplayed()
         compose.onNodeWithText("WHAT MATTERS NOW").assertDoesNotExist()
     }
 
@@ -67,7 +67,7 @@ class ProgressShellTest {
     fun `system back closes Analysis and returns to the Overview`() {
         show()
         compose.onNodeWithText("Detailed analysis").performClick()
-        compose.onNodeWithText("Highlights").assertIsDisplayed()
+        compose.onAllNodesWithText("Muscles")[0].assertIsDisplayed()
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
