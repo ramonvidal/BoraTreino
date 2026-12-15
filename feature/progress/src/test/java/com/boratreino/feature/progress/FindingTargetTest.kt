@@ -11,8 +11,8 @@ class FindingTargetTest {
     }
 
     @Test
-    fun `a low volume finding opens the hard sets card of Analysis`() {
-        assertEquals(FindingTarget.Analysis(AnalysisCard.HARD_SETS), findingTarget(OverviewSamples.lowVolume))
+    fun `a low volume finding opens the sets per muscle group card of Analysis`() {
+        assertEquals(FindingTarget.Analysis(AnalysisCard.MUSCLE_SETS), findingTarget(OverviewSamples.lowVolume))
     }
 
     @Test

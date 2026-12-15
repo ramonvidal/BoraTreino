@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Screenshots of the Strength page's trend summary and weekly muscle volume cards, light and dark. */
+/** Screenshots of the Strength page's trend summary card, light and dark. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
 class StrengthCardsScreenshotTest {
@@ -39,15 +39,5 @@ class StrengthCardsScreenshotTest {
             trends = listOf(Phase46Samples.machineTrend(1, "Cable row", TrendVerdict.NOT_ENOUGH_DATA)),
             onOpenMachine = {},
         )
-    }
-
-    @Test
-    fun `muscle volume with all four bands`() = shoot("strength-muscle-volume") {
-        MuscleVolumeCard(volumes = Phase46Samples.volumes)
-    }
-
-    @Test
-    fun `muscle volume with all four bands dark`() = shoot("strength-muscle-volume-dark", dark = true) {
-        MuscleVolumeCard(volumes = Phase46Samples.volumes)
     }
 }

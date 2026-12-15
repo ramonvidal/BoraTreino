@@ -23,7 +23,7 @@ class AnalysisScreenshotTest {
         name: String,
         state: StatsUiState,
         dark: Boolean = false,
-        section: AnalysisSection = AnalysisSection.HIGHLIGHTS,
+        section: AnalysisSection = AnalysisSection.MUSCLES,
     ) {
         compose.setContent { AnalysisHost(state, dark = dark, section = section) }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
@@ -49,6 +49,10 @@ class AnalysisScreenshotTest {
     @Test
     fun `analysis habit section`() =
         analysis("analysis-habit", StatsSamples.state(), section = AnalysisSection.HABIT)
+
+    @Test
+    fun `analysis highlights section`() =
+        analysis("analysis-highlights", StatsSamples.state(StatsSamples.fullWithTrends), section = AnalysisSection.HIGHLIGHTS)
 
     @Test
     fun `analysis body section`() =

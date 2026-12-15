@@ -1,6 +1,5 @@
 package com.boratreino.feature.progress
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +38,7 @@ class AnalysisContentTest {
     private fun showAnalysis(
         state: StatsUiState = StatsSamples.state(),
         actions: StatsActions = StatsActions(),
-        section: AnalysisSection = AnalysisSection.HIGHLIGHTS,
+        section: AnalysisSection = AnalysisSection.MUSCLES,
     ) {
         compose.setContent { AnalysisHost(state = state, actions = actions, section = section) }
     }
@@ -61,20 +60,18 @@ class AnalysisContentTest {
     // The chips and the list
 
     @Test
-    fun `the Analysis opens on Highlights and shows only its cards`() {
+    fun `the Analysis opens on Muscles and shows only its cards`() {
         showAnalysis()
 
-        shownSomewhere("Highlights")
-        shown("Hard sets per muscle group")
-        notShown("Strength trend")
-        notShown("Muscle groups")
-        notShown("Summary")
+        shownSomewhere("Muscles")
+        shown("Sets per muscle group")
+        notShown("Records")
         notShown("Measurements")
     }
 
     @Test
     fun `the chips name the sections of the Analysis`() {
-        showAnalysis()
+        showAnalysis(StatsSamples.state(StatsSamples.fullWithTrends))
 
         shownSomewhere("Highlights")
         shownSomewhere("Strength")
@@ -96,36 +93,36 @@ class AnalysisContentTest {
     @Test
     fun `tapping a chip shows the cards of its section only`() {
         compose.setContent {
-            HoistedAnalysis(state = StatsSamples.state(), start = AnalysisSection.HIGHLIGHTS)
+            HoistedAnalysis(state = StatsSamples.state(), start = AnalysisSection.MUSCLES)
         }
-        shown("Hard sets per muscle group")
+        shown("Sets per muscle group")
 
-        compose.onNodeWithText("Muscles").performClick()
+        compose.onNodeWithText("Strength").performClick()
 
-        shown("Body map")
-        shown("Weekly volume")
-        notShown("Hard sets per muscle group")
-        notShown("Summary")
+        shown("Records")
+        shown("Rep ranges")
+        notShown("Sets per muscle group")
+        notShown("Weekly volume")
     }
 
     @Test
     fun `tapping a chip reports the section it picks`() {
         var picked: AnalysisSection? = null
         compose.setContent {
-            HoistedAnalysis(state = StatsSamples.state(), start = AnalysisSection.HIGHLIGHTS, onPicked = { picked = it })
+            HoistedAnalysis(state = StatsSamples.state(), start = AnalysisSection.MUSCLES, onPicked = { picked = it })
         }
 
         compose.onNodeWithText("Habit").performClick()
 
         assertEquals(AnalysisSection.HABIT, picked)
-        shown("Summary")
+        shown("Daily energy")
     }
 
     @Test
-    fun `the muscle groups card comes before the body map`() {
+    fun `the sets per muscle group card comes before the body map`() {
         showAnalysis(section = AnalysisSection.MUSCLES)
 
-        assertTrue(yOf("Muscle groups") < yOf("Body map"))
+        assertTrue(yOf("Sets per muscle group") < yOf("Body map"))
     }
 
     @Test
@@ -136,39 +133,40 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `the muscle groups card is left out of an empty period`() {
+    fun `the sets per muscle group card is left out of an empty period`() {
         showAnalysis(StatsSamples.state(StatsSamples.empty))
 
-        notShown("Muscle groups")
+        notShown("Sets per muscle group")
     }
 
     @Test
     fun `the muscles section has the muscle cards with their titles`() {
         showAnalysis(section = AnalysisSection.MUSCLES)
 
-        shown("Muscle groups")
+        shown("Sets per muscle group")
         shown("Body map")
+        shown("Days since each muscle group was trained")
         shown("Weekly volume")
-        notShown("Hard sets per muscle group")
+        notShown("Records")
     }
 
     @Test
     fun `the strength section has the strength cards with their titles`() {
         showAnalysis(section = AnalysisSection.STRENGTH)
 
-        shown("Strength trend")
         shown("Records")
         shown("Rep ranges")
-        notShown("Muscle groups")
+        notShown("Sets per muscle group")
     }
 
     @Test
-    fun `the habit section has the habit cards with their titles`() {
+    fun `the habit section has the energy card and none of the removed summary or session length cards`() {
         showAnalysis(section = AnalysisSection.HABIT)
 
-        shown("Summary")
-        shown("Days since each muscle group was trained")
-        shown("Session length")
+        shown("Daily energy")
+        notShown("Summary")
+        notShown("Session length")
+        notShown("Days since each muscle group was trained")
         notShown("Weekly volume")
     }
 
@@ -183,41 +181,10 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `the daily energy card comes after the summary`() {
-        showAnalysis(section = AnalysisSection.HABIT)
-
-        assertTrue(yOf("Daily energy") > yOf("Summary"))
-    }
-
-    @Test
     fun `without an energy history the habit section has no energy card`() {
         showAnalysis(StatsSamples.state(energy = null), section = AnalysisSection.HABIT)
 
         notShown("Daily energy")
-        shown("Summary")
-    }
-
-    @Test
-    fun `the summary has the sessions a week, the consistency and the best week`() {
-        showAnalysis(section = AnalysisSection.HABIT)
-
-        shown("2.8 sessions a week")
-        shown("Met your goal in 9 of 13 weeks")
-        shown("Best week: 4 training days, week of 13 Oct")
-    }
-
-    @Test
-    fun `the overall strength change is in the summary`() {
-        showAnalysis(section = AnalysisSection.HABIT)
-
-        shown("Strength: +6.4 % in this period")
-    }
-
-    @Test
-    fun `without an overall strength change the summary leaves the line out`() {
-        showAnalysis(StatsSamples.state(full.copy(overallStrengthPercent = null)), section = AnalysisSection.HABIT)
-
-        notShown("Strength: +6.4 % in this period")
     }
 
     @Test
@@ -246,14 +213,14 @@ class AnalysisContentTest {
 
     @Test
     fun `a group that was never trained says Never`() {
-        showAnalysis(section = AnalysisSection.HABIT)
+        showAnalysis(section = AnalysisSection.MUSCLES)
 
         shownSomewhere("Never")
     }
 
     @Test
     fun `the recency rows say today and days ago`() {
-        showAnalysis(section = AnalysisSection.HABIT)
+        showAnalysis(section = AnalysisSection.MUSCLES)
 
         shownSomewhere("Today")
         shownSomewhere("1 day ago")
@@ -270,26 +237,10 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `the hard sets note is neutral`() {
-        showAnalysis(section = AnalysisSection.HIGHLIGHTS)
+    fun `the sets per muscle group hint names the band without calling it a goal`() {
+        showAnalysis(section = AnalysisSection.MUSCLES)
 
-        shown("Many programs use roughly 10 to 20 hard sets per muscle group per week.")
-    }
-
-    @Test
-    fun `the strength list shows the estimate and the change`() {
-        showAnalysis(section = AnalysisSection.STRENGTH)
-
-        shown("95 kg → 100 kg est. 1RM")
-        shown("+5.3 %")
-        shown("+10.0 %")
-    }
-
-    @Test
-    fun `a plateau is flagged under the strength list`() {
-        showAnalysis(section = AnalysisSection.STRENGTH)
-
-        shown("Lat pulldown: no progress in 5 sessions")
+        compose.onNodeWithText("Dashed band: 10 to 20 sets a week", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -299,18 +250,6 @@ class AnalysisContentTest {
         shown("Heaviest: 100 kg")
         shown("Most reps: 12 at 40 kg")
         shownSomewhere("30 Oct")
-    }
-
-    @Test
-    fun `a machine in both the strength list and the records appears twice`() {
-        showCard {
-            Column {
-                StrengthCard(full, {})
-                RecordsCard(full, {})
-            }
-        }
-
-        compose.onAllNodesWithText("Leg press").assertCountEquals(2)
     }
 
     @Test
@@ -324,14 +263,6 @@ class AnalysisContentTest {
         shown("Rep ranges")
     }
 
-    @Test
-    fun `the session length shows the average and the time between sets`() {
-        showAnalysis(section = AnalysisSection.HABIT)
-
-        shown("Average session: 62 min")
-        shown("About 3.1 min between sets")
-    }
-
     // Empty periods
 
     @Test
@@ -339,9 +270,9 @@ class AnalysisContentTest {
         showAnalysis(StatsSamples.state(StatsSamples.empty))
 
         shown("No training in this period yet")
-        notShown("Strength trend")
-        notShown("Summary")
-        notShown("Muscle groups")
+        notShown("Records")
+        notShown("Daily energy")
+        notShown("Sets per muscle group")
     }
 
     @Test
@@ -349,17 +280,17 @@ class AnalysisContentTest {
         showAnalysis(StatsSamples.state(StatsSamples.empty))
 
         shown("No training in this period yet")
-        notShown("Summary")
+        notShown("Sets per muscle group")
         notShown("Records")
     }
 
     // One week
 
     @Test
-    fun `one week has the muscle groups card in the muscles section`() {
+    fun `one week has the sets per muscle group card in the muscles section`() {
         showAnalysis(StatsSamples.state(StatsSamples.oneWeek), section = AnalysisSection.MUSCLES)
 
-        shown("Muscle groups")
+        shown("Sets per muscle group")
     }
 
     @Test
@@ -371,21 +302,18 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `one week has no strength trend but keeps the records and rep ranges`() {
+    fun `one week keeps the records and rep ranges`() {
         showAnalysis(StatsSamples.state(StatsSamples.oneWeek), section = AnalysisSection.STRENGTH)
 
-        notShown("Strength trend")
         shown("Records")
         shown("Rep ranges")
     }
 
     @Test
-    fun `one week has the summary and the session length in the habit section`() {
-        showAnalysis(StatsSamples.state(StatsSamples.oneWeek), section = AnalysisSection.HABIT)
+    fun `one week has the recency card in the muscles section`() {
+        showAnalysis(StatsSamples.state(StatsSamples.oneWeek), section = AnalysisSection.MUSCLES)
 
-        shown("Summary")
         shown("Days since each muscle group was trained")
-        shown("Session length")
     }
 
     @Test
@@ -398,60 +326,36 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `an empty one week period shows the empty card and no summary`() {
+    fun `an empty one week period shows the empty card and no muscle cards`() {
         showAnalysis(StatsSamples.state(StatsSamples.oneWeekEmpty))
 
         shown("No training in this period yet")
-        notShown("Summary")
-        notShown("Muscle groups")
+        notShown("Sets per muscle group")
     }
 
     // Cardio and time data
 
     @Test
-    fun `a cardio-only period has a summary but no strength cards`() {
-        showAnalysis(StatsSamples.state(StatsSamples.cardioOnly), section = AnalysisSection.HABIT)
+    fun `a cardio-only period has the recency card but no strength cards`() {
+        showAnalysis(StatsSamples.state(StatsSamples.cardioOnly), section = AnalysisSection.MUSCLES)
 
-        shown("Summary")
-        shown("2 sessions a week")
+        shown("Days since each muscle group was trained")
         notShown("No training in this period yet")
         notShown("Weekly volume")
-        notShown("Hard sets per muscle group")
-        notShown("Strength trend")
+        notShown("Records")
         notShown("Rep ranges")
-        shown("Average session: 40 min")
-    }
-
-    @Test
-    fun `a period without time data leaves the session length out`() {
-        showAnalysis(
-            StatsSamples.state(full.copy(times = full.times.copy(averageMinutes = null, averageMinutesBetweenSets = null))),
-            section = AnalysisSection.HABIT,
-        )
-
-        notShown("Session length")
     }
 
     @Test
     fun `before the first report the list is blank`() {
         showAnalysis(StatsUiState())
 
-        notShown("Muscle groups")
-        notShown("Summary")
+        notShown("Sets per muscle group")
+        notShown("Records")
         notShown("No training in this period yet")
     }
 
     // Taps
-
-    @Test
-    fun `tapping a machine in the strength list opens it`() {
-        var opened: Long? = null
-        showCard { StrengthCard(full, { opened = it }) }
-
-        compose.onNodeWithText("Bench press").performClick()
-
-        assertEquals(2L, opened)
-    }
 
     @Test
     fun `tapping a machine in the strength list of the analysis opens it`() {
@@ -485,14 +389,6 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `a single plateau session is singular`() {
-        val one = full.copy(plateaus = listOf(full.plateaus.first().copy(sessionsWithoutImprovement = 1)))
-        showCard { StrengthCard(one, {}) }
-
-        shown("Lat pulldown: no progress in 1 session")
-    }
-
-    @Test
     fun `the empty card says there is no training yet`() {
         showCard { StatsEmptyCard() }
 
@@ -515,10 +411,10 @@ class AnalysisContentTest {
     }
 
     @Test
-    fun `the measurements card comes after the hard sets card in the analysis order`() {
+    fun `the measurements card comes after the sets per muscle group card in the analysis order`() {
         val cards = analysisCards(StatsSamples.state().copy(measurements = measured))
 
-        assertTrue(cards.indexOf(AnalysisCard.HARD_SETS) < cards.indexOf(AnalysisCard.MEASUREMENTS))
+        assertTrue(cards.indexOf(AnalysisCard.MUSCLE_SETS) < cards.indexOf(AnalysisCard.MEASUREMENTS))
     }
 
     @Test

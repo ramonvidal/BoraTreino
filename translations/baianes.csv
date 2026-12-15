@@ -221,7 +221,6 @@ feature/progress,progress_this_month,,This month,Este mês
 feature/progress,progress_stat_trainings,,Trainings,Treinos
 feature/progress,progress_stat_records,,Records,Recordes
 feature/progress,progress_stat_sets,,Sets,Séries
-feature/progress,stats_week_muscles_title,,Muscle groups,Grupos musculares
 feature/progress,stats_week_muscles_note,,Average sets per week in this period (indirect sets count as half),Média de séries por semana neste período (as séries indiretas contam como meia)
 feature/progress,stats_week_muscle_sets,,%1$s: %2$s sets a week (%3$s direct),%1$s: %2$s séries por semana (%3$s diretas)
 feature/progress,progress_detail,,%1$s · %2$s · %3$s,%1$s · %2$s · %3$s
@@ -273,14 +272,6 @@ feature/progress,progress_page_stats,,Stats,Estatísticas
 feature/progress,stats_period_1w,,1 week,1 semana
 feature/progress,stats_period_4w,,4 weeks,4 semanas
 feature/progress,stats_empty,,No training in this period yet,Nenhum treino nesse período ainda
-feature/progress,stats_summary_title,,Summary,Resumo
-feature/progress,stats_sessions_per_week,,%1$s sessions a week,%1$s treinos por semana
-feature/progress,stats_goal_weeks,one,Met your goal in %1$d of %2$d week,Bati a meta em %1$d de %2$d semana
-feature/progress,stats_goal_weeks,other,Met your goal in %1$d of %2$d weeks,Bati a meta em %1$d de %2$d semanas
-feature/progress,stats_best_week,one,"Best week: %1$d training day, week of %2$s","Melhor semana: %1$d dia de treino, semana de %2$s"
-feature/progress,stats_best_week,other,"Best week: %1$d training days, week of %2$s","Melhor semana: %1$d dias de treino, semana de %2$s"
-feature/progress,stats_strength_overall,,Strength: %1$s in this period,Força: %1$s nesse período
-feature/progress,stats_percent,,%1$s %%,%1$s %%
 feature/progress,stats_percent_plain,,%1$s %%,%1$s %%
 feature/progress,stats_volume_title,,Weekly volume,Volume por semana
 feature/progress,stats_volume_tonnes,,%1$s t,%1$s t
@@ -288,18 +279,11 @@ feature/progress,stats_volume_chart_description,one,"Weekly volume over %1$d wee
 feature/progress,stats_volume_chart_description,other,"Weekly volume over %1$d weeks: %2$s in total, best week %3$s","Volume por semana em %1$d semanas: %2$s no total, melhor semana %3$s"
 feature/progress,stats_period_title,,Period,Período
 feature/progress,stats_period_pill_description,,Period: %1$s,Período: %1$s
-feature/progress,stats_hard_sets_title,,Hard sets per muscle group,Séries pesadas por grupo muscular
-feature/progress,stats_sets_per_week,,%1$s a week,%1$s por semana
-feature/progress,stats_hard_sets_note,,Many programs use roughly 10 to 20 hard sets per muscle group per week.,Muitos programas usam mais ou menos de 10 a 20 séries pesadas por grupo muscular por semana.
 feature/progress,stats_recency_title,,Days since each muscle group was trained,Dias desde que cada grupo muscular foi treinado
 feature/progress,stats_today,,Today,Hoje
 feature/progress,stats_never,,Never,Nunca
 feature/progress,stats_days_ago,one,%d day ago,há %d dia
 feature/progress,stats_days_ago,other,%d days ago,há %d dias
-feature/progress,stats_strength_title,,Strength trend,Tendência de força
-feature/progress,stats_strength_from_to,,%1$s kg → %2$s kg est. 1RM,%1$s kg → %2$s kg de 1RM est.
-feature/progress,stats_plateau,one,%1$s: no progress in %2$d session,%1$s: sem evolução em %2$d treino
-feature/progress,stats_plateau,other,%1$s: no progress in %2$d sessions,%1$s: sem evolução em %2$d treinos
 feature/progress,stats_records_title,,Records,Recordes
 feature/progress,stats_record_heaviest,,Heaviest: %1$s kg,Maior carga: %1$s kg
 feature/progress,stats_record_most_reps,,Most reps: %1$d at %2$s kg,Mais repetições: %1$d com %2$s kg
@@ -308,9 +292,6 @@ feature/progress,stats_reps_1_5,,1 to 5 reps,1 a 5 repetições
 feature/progress,stats_reps_6_8,,6 to 8 reps,6 a 8 repetições
 feature/progress,stats_reps_9_12,,9 to 12 reps,9 a 12 repetições
 feature/progress,stats_reps_13_plus,,13 or more reps,13 ou mais repetições
-feature/progress,stats_times_title,,Session length,Duração do treino
-feature/progress,stats_average_session,,Average session: %1$d min,Treino médio: %1$d min
-feature/progress,stats_between_sets,,About %1$s min between sets,Cerca de %1$s min entre séries
 feature/progress,stats_body_title,,Body map,Mapa do corpo
 feature/progress,stats_body_note,,Average sets per week in this period (indirect sets count as half),Média de séries por semana neste período (as séries indiretas contam como meia)
 feature/progress,stats_body_front,,Front,Frente
@@ -442,13 +423,6 @@ feature/progress,stats_trends_title,,Trends by exercise,Tendências por exercíc
 feature/progress,stats_trends_note,,"Estimated 1RM, whole history. Tap an exercise to open it.","1RM estimado, histórico inteiro. Toque num exercício pra abrir."
 feature/progress,stats_trends_group,,%1$s (%2$d),%1$s (%2$d)
 feature/progress,stats_trends_more,,and %1$d more,e mais %1$d
-feature/progress,stats_muscle_volume_title,,Weekly sets per muscle,Séries por semana por músculo
-feature/progress,stats_muscle_volume_guideline,,"Direct sets per week in this period. 10 to 20 weekly sets is a general guideline for growth, not a goal.","Séries diretas por semana neste período. 10 a 20 séries semanais é uma referência geral pra crescimento, não uma meta."
-feature/progress,stats_muscle_volume_row,,%1$s sets · %2$s,%1$s séries · %2$s
-feature/progress,stats_muscle_volume_none,,No sets,Sem séries
-feature/progress,stats_muscle_volume_below,,Below %1$s,Abaixo de %1$s
-feature/progress,stats_muscle_volume_in_range,,Within guideline,Dentro da orientação
-feature/progress,stats_muscle_volume_above,,Above %1$s,Acima de %1$s
 feature/progress,stats_trend_u2_rising,,Rising %1$s per week,Subindo %1$s por semana
 feature/progress,stats_trend_u2_falling,,Falling %1$s per week,Caindo %1$s por semana
 feature/progress,stats_trend_u2_plateau,,No clear change,Sem mudança clara
@@ -606,6 +580,12 @@ feature/progress,stats_energy_last28,,Last 28 days: about %1$s kcal a day,Últim
 feature/progress,stats_energy_training_adds,,Training adds about %1$s kcal on the days you train,O treino acrescenta cerca de %1$s kcal nos dias em que você treina
 feature/progress,stats_energy_note,,Estimate from your body data (Settings) and your logged training; not advice.,Estimativa com seus dados do corpo (Ajustes) e os treinos anotados; não é recomendação.
 feature/progress,stats_energy_chart_description,,"Daily energy estimate over %1$d days, %2$d of them training days","Estimativa diária de energia em %1$d dias, %2$d deles com treino"
+feature/progress,muscle_sets_title,,Sets per muscle group,Séries por grupo muscular
+feature/progress,muscle_sets_this_week,,This week,Esta semana
+feature/progress,muscle_sets_value,one,%1$s set,%1$s série
+feature/progress,muscle_sets_value,other,%1$s sets,%1$s séries
+feature/progress,muscle_sets_hint,,"Dashed band: %1$d to %2$d sets a week, what most programs use.","Faixa tracejada: %1$d a %2$d séries por semana, o que a maioria dos programas usa."
+feature/progress,muscle_sets_hint_expand,,Tap a group to see which exercises its sets come from.,Toque num grupo para ver de quais exercícios vêm as séries.
 feature/routines,routines_title,,Routines,Fichas
 feature/routines,routines_new_routine,,New routine,Nova ficha
 feature/routines,routines_next_routine,,Next routine,Próxima ficha
@@ -787,6 +767,22 @@ feature/routines,library_muscle_quadriceps,,Quadriceps,Quadríceps
 feature/routines,library_muscle_shoulders,,Shoulders,Ombros
 feature/routines,library_muscle_traps,,Traps,Trapézio
 feature/routines,library_muscle_triceps,,Triceps,Tríceps
+feature/routines,sheet_edit,,Edit routine,Editar ficha
+feature/routines,sheet_tab_sheet,,Sheet,Ficha
+feature/routines,sheet_tab_history,,History,Histórico
+feature/routines,sheet_exercise_count,one,%1$d exercise,%1$d exercício
+feature/routines,sheet_exercise_count,other,%1$d exercises,%1$d exercícios
+feature/routines,sheet_last_date,,last: %1$s,último: %1$s
+feature/routines,sheet_done_times,one,done %1$d time,feito %1$d vez
+feature/routines,sheet_done_times,other,done %1$d times,feito %1$d vezes
+feature/routines,sheet_last_sets,,Last: %1$s,Última: %1$s
+feature/routines,sheet_sets_by_group,,Sets per muscle group in this sheet,Séries por grupo nesta ficha
+feature/routines,sheet_sets_count,one,%1$d set,%1$d série
+feature/routines,sheet_sets_count,other,%1$d sets,%1$d séries
+feature/routines,sheet_minutes,,%1$d min,%1$d min
+feature/routines,sheet_tonnes,,%1$s t,%1$s t
+feature/routines,sheet_empty_exercises,,No exercises yet. Tap the pencil to add some.,Nenhum exercício ainda. Toque no lápis pra adicionar.
+feature/routines,sheet_history_empty,,"No finished session of this routine yet. Once you train it, it shows up here.","Nenhum treino terminado desta ficha ainda. Quando você treinar, ele aparece aqui."
 feature/settings,settings_title,,Settings,Ajustes
 feature/settings,settings_section_training,,Training,Treino
 feature/settings,settings_section_body,,Body,Corpo

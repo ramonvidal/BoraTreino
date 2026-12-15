@@ -23,7 +23,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
- * The Overview tab: "What matters now", then Frequency, Strength, Body, Habit and the Analysis
+ * The Overview tab: the sets per muscle group, "What matters now", then Frequency, Strength, Body, Habit and the Analysis
  * row. Drawn from its state alone; it hosts its own [LogMeasurementSheet].
  */
 @Composable
@@ -37,8 +37,8 @@ internal fun OverviewContent(
     var logSheetOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val findings = state.findings
-    // Items before "frequency": the title (or the "none" line) and one per finding.
-    val frequencyIndex = 1 + findings.size
+    // Items before "frequency": the sets-per-group card, the title (or the "none" line) and one per finding.
+    val frequencyIndex = 2 + findings.size
     val nowTitle = stringResource(R.string.overview_now_title)
     LazyColumn(
         modifier.fillMaxSize(),
@@ -62,6 +62,14 @@ internal fun OverviewContent(
             }
             item(key = "analysis-row") { AnalysisRow(onClick = { actions.onOpenAnalysis(null) }) }
             return@LazyColumn
+        }
+        item(key = "muscle-sets") {
+            MuscleSetsCard(
+                report = report,
+                machineNames = state.machineNames,
+                expandable = false,
+                onOpen = { actions.onOpenAnalysis(AnalysisCard.MUSCLE_SETS) },
+            )
         }
         item(key = "now-title") { SectionLabel(nowTitle) }
         if (findings.isEmpty()) {

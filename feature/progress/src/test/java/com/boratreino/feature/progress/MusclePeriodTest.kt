@@ -3,6 +3,8 @@ package com.boratreino.feature.progress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
@@ -56,19 +58,16 @@ class MusclePeriodTest {
     }
 
     @Test
-    fun `the muscle groups card averages the same sets over four weeks and over three months`() {
+    fun `the sets per muscle group card averages the same sets over this week and over four weeks`() {
         compose.setContent {
-            StatsCardHost {
-                Column {
-                    WeekMusclesCard(reportFor(StatsPeriod.FOUR_WEEKS))
-                    WeekMusclesCard(reportFor(StatsPeriod.THREE_MONTHS))
-                }
-            }
+            StatsCardHost { MuscleSetsCard(reportFor(StatsPeriod.FOUR_WEEKS), emptyMap(), expandable = false) }
         }
 
-        // 12 sets over 4 weeks, and over 13 weeks
-        compose.onNodeWithContentDescription("Chest: 3.0 sets a week", substring = true).assertExists()
-        compose.onNodeWithContentDescription("Chest: 0.9 sets a week", substring = true).assertExists()
+        // 12 sets in the current week; the average over the 4 weeks is 3
+        compose.onNodeWithText("12 sets").assertExists()
+        compose.onNodeWithText("4 weeks").performClick()
+        compose.onNodeWithText("3 sets").assertExists()
+        compose.onNodeWithText("12 sets").assertDoesNotExist()
     }
 
     @Test

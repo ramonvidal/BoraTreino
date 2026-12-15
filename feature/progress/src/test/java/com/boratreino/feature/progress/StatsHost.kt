@@ -49,7 +49,7 @@ internal fun AnalysisHost(
     actions: StatsActions = StatsActions(),
     dark: Boolean = false,
     fontScale: Float = 1f,
-    section: AnalysisSection = AnalysisSection.HIGHLIGHTS,
+    section: AnalysisSection = AnalysisSection.MUSCLES,
     onSection: (AnalysisSection) -> Unit = {},
 ) {
     StatsScreenHost(dark, fontScale) {

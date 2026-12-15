@@ -7,6 +7,7 @@ import com.boratreino.core.model.FrequencySummary
 import com.boratreino.core.model.HabitSummary
 import com.boratreino.core.model.MeasurementType
 import com.boratreino.core.model.MuscleGroup
+import com.boratreino.core.model.MuscleMachineWeek
 import com.boratreino.core.model.OverviewRules
 import com.boratreino.core.model.Record
 import com.boratreino.core.model.RecordEvent
@@ -142,7 +143,14 @@ internal object OverviewSamples {
     )
 
     /** The full report, with the period the Overview shows by default. */
-    val report: StatsReport = StatsSamples.full.copy(period = StatsPeriod.FOUR_WEEKS)
+    val report: StatsReport = StatsSamples.full.let { full ->
+        // The low volume finding's 4 shoulder sets sit in the last block, so the sets per muscle group card agrees.
+        val lastBlock = full.weeks.last().weekStart
+        full.copy(
+            period = StatsPeriod.FOUR_WEEKS,
+            muscleMachineWeeks = full.muscleMachineWeeks + MuscleMachineWeek(lastBlock, MuscleGroup.SHOULDERS, 4L, 4),
+        )
+    }
 
     /** The Overview state of the owner's case: the three findings, every section filled. */
     fun state(
@@ -164,5 +172,6 @@ internal object OverviewSamples {
         body = body,
         habit = habit,
         measurements = measurements,
+        machineNames = StatsSamples.machineNames,
     )
 }

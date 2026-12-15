@@ -162,17 +162,17 @@ class RoutinesPageScreenshotTest {
     }
 
     @Test
-    fun `tapping a card opens the routine and the big button creates one`() {
+    fun `tapping a card opens its sheet and the big button creates one`() {
         val calls = mutableListOf<String>()
         setTab(
             GymSamples.populated,
-            RoutinesCallbacks(onOpenRoutine = { calls += "open $it" }, onNewRoutine = { calls += "new" }),
+            RoutinesCallbacks(onOpenSheet = { calls += "sheet $it" }, onNewRoutine = { calls += "new" }),
         )
 
         compose.onNodeWithText("Treino C").performClick()
         compose.onNodeWithText("New routine").performClick()
 
-        assertEquals(listOf("open 3", "new"), calls)
+        assertEquals(listOf("sheet 3", "new"), calls)
     }
 
     @Test

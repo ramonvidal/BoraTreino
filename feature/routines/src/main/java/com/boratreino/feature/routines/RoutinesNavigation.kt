@@ -27,6 +27,11 @@ private const val ROUTINE_EDITOR_ROUTE = "routine/edit?$ROUTINE_ID_ARG={$ROUTINE
 fun routineEditorRoute(routineId: Long?): String =
     if (routineId == null) "routine/edit" else "routine/edit?$ROUTINE_ID_ARG=$routineId"
 
+private const val ROUTINE_SHEET_ROUTE = "routine/sheet/{$ROUTINE_ID_ARG}"
+
+/** The route that opens a routine's sheet (its exercises and its history). */
+fun routineSheetRoute(routineId: Long): String = "routine/sheet/$routineId"
+
 private const val MACHINE_EDITOR_ROUTE = "machine/edit?$MACHINE_ID_ARG={$MACHINE_ID_ARG}"
 
 /** The route that opens the machine editor: a new machine when [machineId] is null. */
@@ -38,14 +43,21 @@ fun machineEditorRoute(machineId: Long?): String =
  * [onOpenRoutine] a routine id to edit. The tab creates a new routine itself before opening
  * its editor, so the id is never null in practice (the type is kept for the existing wiring).
  * [onOpenLibrary] opens the full-screen library: `:app` navigates to [exerciseLibraryRoute].
+ * [onOpenSheet] gets the id of the routine whose card was tapped: `:app` navigates to [routineSheetRoute].
  */
 fun NavGraphBuilder.routinesScreen(
     onOpenEditor: (machineId: Long?) -> Unit,
     onOpenRoutine: (routineId: Long?) -> Unit,
     onOpenLibrary: () -> Unit = {},
+    onOpenSheet: (routineId: Long) -> Unit = {},
 ) {
     composable(ROUTINES_ROUTE) {
-        RoutinesScreen(onOpenEditor = onOpenEditor, onOpenRoutine = onOpenRoutine, onOpenLibrary = onOpenLibrary)
+        RoutinesScreen(
+            onOpenEditor = onOpenEditor,
+            onOpenRoutine = onOpenRoutine,
+            onOpenLibrary = onOpenLibrary,
+            onOpenSheet = onOpenSheet,
+        )
     }
 }
 
@@ -78,4 +90,19 @@ fun NavGraphBuilder.routineEditorScreen(onDone: () -> Unit) {
             },
         ),
     ) { RoutineEditorScreen(onDone = onDone) }
+}
+
+/**
+ * A routine's sheet: [onBack] after the back arrow (or when the routine is gone), [onEdit] with the routine's
+ * id after the pencil, [onOpenSession] with a session id when a history block is tapped.
+ */
+fun NavGraphBuilder.routineSheetScreen(
+    onBack: () -> Unit,
+    onEdit: (routineId: Long) -> Unit,
+    onOpenSession: (sessionId: Long) -> Unit,
+) {
+    composable(
+        route = ROUTINE_SHEET_ROUTE,
+        arguments = listOf(navArgument(ROUTINE_ID_ARG) { type = NavType.LongType }),
+    ) { RoutineSheetScreen(onBack = onBack, onEdit = onEdit, onOpenSession = onOpenSession) }
 }

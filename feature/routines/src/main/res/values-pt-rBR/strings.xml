@@ -162,6 +162,16 @@
     <string name="library_muscle_shoulders">Ombros</string>
     <string name="library_muscle_traps">Trapézio</string>
     <string name="library_muscle_triceps">Tríceps</string>
+    <string name="sheet_edit">Editar ficha</string>
+    <string name="sheet_tab_sheet">Ficha</string>
+    <string name="sheet_tab_history">Histórico</string>
+    <string name="sheet_last_date">último: %1$s</string>
+    <string name="sheet_last_sets">Última: %1$s</string>
+    <string name="sheet_sets_by_group">Séries por grupo nesta ficha</string>
+    <string name="sheet_minutes">%1$d min</string>
+    <string name="sheet_tonnes">%1$s t</string>
+    <string name="sheet_empty_exercises">Nenhum exercício ainda. Toque no lápis pra adicionar.</string>
+    <string name="sheet_history_empty">Nenhum treino terminado desta ficha ainda. Quando você treinar, ele aparece aqui.</string>
     <plurals name="routines_machine_count">
         <item quantity="one">%1$d exercício</item>
         <item quantity="other">%1$d exercícios</item>
@@ -201,5 +211,17 @@
     <plurals name="library_count">
         <item quantity="one">%1$d exercício</item>
         <item quantity="other">%1$d exercícios</item>
+    </plurals>
+    <plurals name="sheet_exercise_count">
+        <item quantity="one">%1$d exercício</item>
+        <item quantity="other">%1$d exercícios</item>
+    </plurals>
+    <plurals name="sheet_done_times">
+        <item quantity="one">feito %1$d vez</item>
+        <item quantity="other">feito %1$d vezes</item>
+    </plurals>
+    <plurals name="sheet_sets_count">
+        <item quantity="one">%1$d série</item>
+        <item quantity="other">%1$d séries</item>
     </plurals>
 </resources>

@@ -30,7 +30,6 @@ class StatsNewItemsTest {
 
     private val withStrengthData = StatsSamples.full.copy(
         machineTrends = Phase46Samples.machineTrends,
-        muscleVolumes = Phase46Samples.volumes,
     )
 
     private val withHabitData = StatsSamples.full.copy(
@@ -52,20 +51,6 @@ class StatsNewItemsTest {
         showSection(StatsSamples.full, AnalysisSection.HIGHLIGHTS)
 
         notShown("Trends by exercise")
-    }
-
-    @Test
-    fun `the muscles show the weekly sets per muscle when the report has them`() {
-        showSection(withStrengthData, AnalysisSection.MUSCLES)
-
-        shown("Weekly sets per muscle")
-    }
-
-    @Test
-    fun `the muscles leave out the weekly sets per muscle when the report has none`() {
-        showSection(StatsSamples.full, AnalysisSection.MUSCLES)
-
-        notShown("Weekly sets per muscle")
     }
 
     @Test

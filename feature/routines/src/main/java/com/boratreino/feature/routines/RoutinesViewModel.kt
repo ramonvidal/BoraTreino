@@ -125,6 +125,8 @@ internal data class RoutinesCallbacks(
     val onToggleStarters: () -> Unit = {},
     val onNewRoutine: () -> Unit = {},
     val onOpenRoutine: (routineId: Long) -> Unit = {},
+    /** Tapping a routine's card: its sheet (exercises and history). */
+    val onOpenSheet: (routineId: Long) -> Unit = {},
     val onMoveRoutine: (routineId: Long, up: Boolean) -> Unit = { _, _ -> },
     val onDuplicateRoutine: (routineId: Long) -> Unit = {},
     val onDeleteRoutine: (routineId: Long) -> Unit = {},

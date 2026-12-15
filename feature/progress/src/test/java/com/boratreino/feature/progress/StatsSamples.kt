@@ -8,6 +8,7 @@ import com.boratreino.core.model.MachineKind
 import com.boratreino.core.model.Muscle
 import com.boratreino.core.model.MuscleDetailWeek
 import com.boratreino.core.model.MuscleGroup
+import com.boratreino.core.model.MuscleMachineWeek
 import com.boratreino.core.model.MuscleRecency
 import com.boratreino.core.model.MuscleWeek
 import com.boratreino.core.model.Plateau
@@ -66,6 +67,31 @@ internal object StatsSamples {
             if (i == BACK_WEEK) add(MuscleWeek(weekStart(i), MuscleGroup.BACK, 6, BACK_VOLUME))
         }
     }
+
+    /** Leg extension, a second legs exercise next to the Leg press. */
+    private const val LEG_EXTENSION_ID = 9L
+
+    /**
+     * The same sets by exercise: legs 10 a week (Leg press 6, Leg extension 4), chest 8 (Bench press), and back 6 in
+     * one week only (Lat pulldown). So the last block, "This week", has Legs 10 and Chest 8 and nothing else.
+     */
+    private val fullMachineWeeks: List<MuscleMachineWeek> = (0 until 13).flatMap { i ->
+        buildList {
+            add(MuscleMachineWeek(weekStart(i), MuscleGroup.LEGS, legsPress.id, 6))
+            add(MuscleMachineWeek(weekStart(i), MuscleGroup.LEGS, LEG_EXTENSION_ID, 4))
+            add(MuscleMachineWeek(weekStart(i), MuscleGroup.CHEST, benchPress.id, 8))
+            if (i == BACK_WEEK) add(MuscleMachineWeek(weekStart(i), MuscleGroup.BACK, latPulldown.id, 6))
+        }
+    }
+
+    /** Exercise names by id, as the page hands them to the sets per muscle group card. */
+    val machineNames: Map<Long, String> = mapOf(
+        legsPress.id to "Leg press",
+        benchPress.id to "Bench press",
+        latPulldown.id to "Lat pulldown",
+        shoulderPress.id to "Shoulder press",
+        LEG_EXTENSION_ID to "Leg extension",
+    )
 
     private val fullWeeks: List<WeekStats> = (0 until 13).map { i ->
         val volume = legsVolume[i] + chestVolume[i] + if (i == BACK_WEEK) BACK_VOLUME else 0.0
@@ -140,7 +166,11 @@ internal object StatsSamples {
         plateaus = plateaus,
         repRanges = repRanges,
         times = SessionTimes(sessionsCounted = 30, averageMinutes = 62, averageMinutesBetweenSets = 3.1),
+        muscleMachineWeeks = fullMachineWeeks,
     )
+
+    /** [full] with the strength trends by exercise, which give the Highlights section its Trend card. */
+    val fullWithTrends: StatsReport = full.copy(machineTrends = Phase46Samples.machineTrends)
 
     /** The four blocks of the four week period (from 6 Oct), nothing logged. */
     private val fourWeeksFrom: LocalDate = today.minusDays(27)
@@ -186,6 +216,11 @@ internal object StatsSamples {
     /** The one block of the last seven days: 27 Oct to 2 Nov. */
     private val oneWeekFrom: LocalDate = today.minusDays(6)
 
+    private val oneWeekMachineWeeks = listOf(
+        MuscleMachineWeek(oneWeekFrom, MuscleGroup.LEGS, legsPress.id, 5),
+        MuscleMachineWeek(oneWeekFrom, MuscleGroup.CHEST, benchPress.id, 6),
+    )
+
     private val oneWeekMuscleWeeks = listOf(
         MuscleWeek(oneWeekFrom, MuscleGroup.LEGS, 5, 4_800.0),
         MuscleWeek(oneWeekFrom, MuscleGroup.CHEST, 6, 3_000.0),
@@ -201,6 +236,7 @@ internal object StatsSamples {
         to = today,
         weeks = listOf(WeekStats(oneWeekFrom, sessions = 4, trainingDays = 4, workingSets = 11, volumeKg = 7_800.0)),
         muscleWeeks = oneWeekMuscleWeeks,
+        muscleMachineWeeks = oneWeekMachineWeeks,
         detailWeeks = detailOf(oneWeekMuscleWeeks),
         recency = recency,
         consistency = Consistency(
@@ -267,5 +303,12 @@ internal object StatsSamples {
         report: StatsReport = full,
         period: StatsPeriod = report.period,
         energy: EnergyHistory? = energyHistory,
-    ) = StatsUiState(loaded = true, period = period, report = report, weeklyGoal = 4, energy = energy)
+    ) = StatsUiState(
+        loaded = true,
+        period = period,
+        report = report,
+        weeklyGoal = 4,
+        energy = energy,
+        machineNames = machineNames,
+    )
 }

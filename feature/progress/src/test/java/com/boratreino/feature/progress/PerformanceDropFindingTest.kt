@@ -16,7 +16,7 @@ class PerformanceDropFindingTest {
     )
 
     @Test
-    fun `a performance drop opens the strength card of Analysis`() {
-        assertEquals(FindingTarget.Analysis(AnalysisCard.STRENGTH), findingTarget(drop))
+    fun `a performance drop opens the trend card of Analysis`() {
+        assertEquals(FindingTarget.Analysis(AnalysisCard.TREND), findingTarget(drop))
     }
 }

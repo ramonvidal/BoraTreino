@@ -41,6 +41,7 @@ import com.boratreino.R
 import com.boratreino.core.ui.RestBanner
 import com.boratreino.core.ui.R as CoreUiR
 import com.boratreino.feature.calendar.CALENDAR_ROUTE
+import com.boratreino.feature.calendar.calendarSessionRoute
 import com.boratreino.feature.calendar.calendarGraph
 import com.boratreino.feature.progress.PROGRESS_ROUTE
 import com.boratreino.feature.progress.progressGraph
@@ -52,6 +53,8 @@ import com.boratreino.feature.routines.machineEditorScreen
 import com.boratreino.feature.routines.routineEditorRoute
 import com.boratreino.feature.routines.routineEditorScreen
 import com.boratreino.feature.routines.routinesScreen
+import com.boratreino.feature.routines.routineSheetRoute
+import com.boratreino.feature.routines.routineSheetScreen
 import com.boratreino.feature.settings.SETTINGS_ROUTE
 import com.boratreino.feature.settings.settingsScreen
 import com.boratreino.feature.setup.SETUP_ROUTE
@@ -155,6 +158,12 @@ fun BoraTreinoNavHost() {
                 onOpenEditor = { machineId -> navController.navigate(machineEditorRoute(machineId)) },
                 onOpenRoutine = { routineId -> navController.navigate(routineEditorRoute(routineId)) },
                 onOpenLibrary = { navController.navigate(exerciseLibraryRoute()) },
+                onOpenSheet = { routineId -> navController.navigate(routineSheetRoute(routineId)) },
+            )
+            routineSheetScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { routineId -> navController.navigate(routineEditorRoute(routineId)) },
+                onOpenSession = { sessionId -> navController.navigate(calendarSessionRoute(sessionId)) },
             )
             exerciseLibraryScreen(onDone = { navController.popBackStack() })
             routineEditorScreen(onDone = { navController.popBackStack() })

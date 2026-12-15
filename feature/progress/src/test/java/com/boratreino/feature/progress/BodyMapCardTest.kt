@@ -145,10 +145,10 @@ class BodyMapCardTest {
     // The page
 
     @Test
-    fun `the body map is in the analysis below the muscle groups card`() {
+    fun `the body map is in the analysis below the sets per muscle group card`() {
         showPage(report)
 
-        val week = compose.onNodeWithText("Muscle groups").fetchSemanticsNode().positionInRoot.y
+        val week = compose.onNodeWithText("Sets per muscle group").fetchSemanticsNode().positionInRoot.y
         val body = compose.onNodeWithText("Body map").fetchSemanticsNode().positionInRoot.y
         assertTrue(week < body)
     }

@@ -122,7 +122,7 @@ class ProgressStoreScreenshotPtTest {
                         listState = rememberLazyListState(),
                         anchor = null,
                         onAnchorShown = {},
-                        section = AnalysisSection.HIGHLIGHTS,
+                        section = AnalysisSection.MUSCLES,
                         onSection = {},
                         modifier = Modifier.weight(1f),
                     )

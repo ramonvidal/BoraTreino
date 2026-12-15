@@ -14,7 +14,6 @@
     <string name="progress_stat_trainings">Treinos</string>
     <string name="progress_stat_records">Recordes</string>
     <string name="progress_stat_sets">Séries</string>
-    <string name="stats_week_muscles_title">Grupos musculares</string>
     <string name="stats_week_muscles_note">Média de séries por semana neste período (as séries indiretas contam como meia)</string>
     <string name="stats_week_muscle_sets">%1$s: %2$s séries por semana (%3$s diretas)</string>
     <string name="progress_detail">%1$s · %2$s · %3$s</string>
@@ -66,23 +65,14 @@
     <string name="stats_period_1w">1 semana</string>
     <string name="stats_period_4w">4 semanas</string>
     <string name="stats_empty">Nenhum treino nesse período ainda</string>
-    <string name="stats_summary_title">Resumo</string>
-    <string name="stats_sessions_per_week">%1$s treinos por semana</string>
-    <string name="stats_strength_overall">Força: %1$s nesse período</string>
-    <string name="stats_percent">%1$s %%</string>
     <string name="stats_percent_plain">%1$s %%</string>
     <string name="stats_volume_title">Volume por semana</string>
     <string name="stats_volume_tonnes">%1$s t</string>
     <string name="stats_period_title">Período</string>
     <string name="stats_period_pill_description">Período: %1$s</string>
-    <string name="stats_hard_sets_title">Séries pesadas por grupo muscular</string>
-    <string name="stats_sets_per_week">%1$s por semana</string>
-    <string name="stats_hard_sets_note">Muitos programas usam mais ou menos de 10 a 20 séries pesadas por grupo muscular por semana.</string>
     <string name="stats_recency_title">Dias desde que cada grupo muscular foi treinado</string>
     <string name="stats_today">Hoje</string>
     <string name="stats_never">Nunca</string>
-    <string name="stats_strength_title">Tendência de força</string>
-    <string name="stats_strength_from_to">%1$s kg → %2$s kg de 1RM est.</string>
     <string name="stats_records_title">Recordes</string>
     <string name="stats_record_heaviest">Maior carga: %1$s kg</string>
     <string name="stats_record_most_reps">Mais repetições: %1$d com %2$s kg</string>
@@ -91,9 +81,6 @@
     <string name="stats_reps_6_8">6 a 8 repetições</string>
     <string name="stats_reps_9_12">9 a 12 repetições</string>
     <string name="stats_reps_13_plus">13 ou mais repetições</string>
-    <string name="stats_times_title">Duração do treino</string>
-    <string name="stats_average_session">Treino médio: %1$d min</string>
-    <string name="stats_between_sets">Cerca de %1$s min entre séries</string>
     <string name="stats_body_title">Mapa do corpo</string>
     <string name="stats_body_note">Média de séries por semana neste período (as séries indiretas contam como meia)</string>
     <string name="stats_body_front">Frente</string>
@@ -213,13 +200,6 @@
     <string name="stats_trends_note">1RM estimado, histórico inteiro. Toque num exercício pra abrir.</string>
     <string name="stats_trends_group">%1$s (%2$d)</string>
     <string name="stats_trends_more">e mais %1$d</string>
-    <string name="stats_muscle_volume_title">Séries por semana por músculo</string>
-    <string name="stats_muscle_volume_guideline">Séries diretas por semana neste período. 10 a 20 séries semanais é uma referência geral pra crescimento, não uma meta.</string>
-    <string name="stats_muscle_volume_row">%1$s séries · %2$s</string>
-    <string name="stats_muscle_volume_none">Sem séries</string>
-    <string name="stats_muscle_volume_below">Abaixo de %1$s</string>
-    <string name="stats_muscle_volume_in_range">Dentro da orientação</string>
-    <string name="stats_muscle_volume_above">Acima de %1$s</string>
     <string name="stats_trend_u2_rising">Subindo %1$s por semana</string>
     <string name="stats_trend_u2_falling">Caindo %1$s por semana</string>
     <string name="stats_trend_u2_plateau">Sem mudança clara</string>
@@ -359,6 +339,10 @@
     <string name="stats_energy_training_adds">O treino acrescenta cerca de %1$s kcal nos dias em que você treina</string>
     <string name="stats_energy_note">Estimativa com seus dados do corpo (Ajustes) e os treinos anotados; não é recomendação.</string>
     <string name="stats_energy_chart_description">Estimativa diária de energia em %1$d dias, %2$d deles com treino</string>
+    <string name="muscle_sets_title">Séries por grupo muscular</string>
+    <string name="muscle_sets_this_week">Esta semana</string>
+    <string name="muscle_sets_hint">Faixa tracejada: %1$d a %2$d séries por semana, o que a maioria dos programas usa.</string>
+    <string name="muscle_sets_hint_expand">Toque num grupo para ver de quais exercícios vêm as séries.</string>
     <plurals name="progress_trainings">
         <item quantity="one">%d treino</item>
         <item quantity="other">%d treinos</item>
@@ -379,14 +363,6 @@
         <item quantity="one">%d série</item>
         <item quantity="other">%d séries</item>
     </plurals>
-    <plurals name="stats_goal_weeks">
-        <item quantity="one">Bati a meta em %1$d de %2$d semana</item>
-        <item quantity="other">Bati a meta em %1$d de %2$d semanas</item>
-    </plurals>
-    <plurals name="stats_best_week">
-        <item quantity="one">Melhor semana: %1$d dia de treino, semana de %2$s</item>
-        <item quantity="other">Melhor semana: %1$d dias de treino, semana de %2$s</item>
-    </plurals>
     <plurals name="stats_volume_chart_description">
         <item quantity="one">Volume por semana em %1$d semana: %2$s no total, melhor semana %3$s</item>
         <item quantity="other">Volume por semana em %1$d semanas: %2$s no total, melhor semana %3$s</item>
@@ -394,10 +370,6 @@
     <plurals name="stats_days_ago">
         <item quantity="one">há %d dia</item>
         <item quantity="other">há %d dias</item>
-    </plurals>
-    <plurals name="stats_plateau">
-        <item quantity="one">%1$s: sem evolução em %2$d treino</item>
-        <item quantity="other">%1$s: sem evolução em %2$d treinos</item>
     </plurals>
     <plurals name="stats_balance_unclassified">
         <item quantity="one">%d série não pôde ser classificada</item>
@@ -458,5 +430,9 @@
     <plurals name="habit_cardio">
         <item quantity="one">%1$d × cardio</item>
         <item quantity="other">%1$d × cardio</item>
+    </plurals>
+    <plurals name="muscle_sets_value">
+        <item quantity="one">%1$s série</item>
+        <item quantity="other">%1$s séries</item>
     </plurals>
 </resources>

@@ -53,28 +53,19 @@ class StatsScreenshotTest {
     // The cards, light
 
     @Test
-    fun `summary card`() = card("stats-summary") { SummaryCard(full) }
-
-    @Test
     fun `weekly volume card`() = card("stats-weekly-volume") { WeeklyVolumeCard(full) }
 
     @Test
-    fun `hard sets card`() = card("stats-hard-sets") { HardSetsCard(full) }
+    fun `muscle sets card`() = card("stats-muscle-sets") { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
 
     @Test
     fun `recency card`() = card("stats-recency") { RecencyCard(full) }
-
-    @Test
-    fun `strength card`() = card("stats-strength") { StrengthCard(full, {}) }
 
     @Test
     fun `records card`() = card("stats-records") { RecordsCard(full, {}) }
 
     @Test
     fun `rep ranges card`() = card("stats-rep-ranges") { RepRangesCard(full) }
-
-    @Test
-    fun `session length card`() = card("stats-session-length") { SessionLengthCard(full) }
 
     @Test
     fun `empty card`() = card("stats-empty-card") { StatsEmptyCard() }
@@ -85,13 +76,10 @@ class StatsScreenshotTest {
     fun `weekly volume card dark`() = card("stats-weekly-volume-dark", dark = true) { WeeklyVolumeCard(full) }
 
     @Test
-    fun `hard sets card dark`() = card("stats-hard-sets-dark", dark = true) { HardSetsCard(full) }
+    fun `muscle sets card dark`() = card("stats-muscle-sets-dark", dark = true) { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
 
     @Test
     fun `recency card dark`() = card("stats-recency-dark", dark = true) { RecencyCard(full) }
-
-    @Test
-    fun `strength card dark`() = card("stats-strength-dark", dark = true) { StrengthCard(full, {}) }
 
     @Test
     fun `rep ranges card dark`() = card("stats-rep-ranges-dark", dark = true) { RepRangesCard(full) }
@@ -99,10 +87,8 @@ class StatsScreenshotTest {
     // The cards, largest font
 
     @Test
-    fun `summary card large text`() = card("stats-summary-large", fontScale = 2f) { SummaryCard(full) }
-
-    @Test
-    fun `strength card large text`() = card("stats-strength-large", fontScale = 2f) { StrengthCard(full, {}) }
+    fun `muscle sets card large text`() =
+        card("stats-muscle-sets-large", fontScale = 2f) { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
 
     @Test
     fun `records card large text`() = card("stats-records-large", fontScale = 2f) { RecordsCard(full, {}) }

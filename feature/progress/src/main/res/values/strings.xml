@@ -32,7 +32,6 @@
     <string name="progress_stat_trainings">Trainings</string>
     <string name="progress_stat_records">Records</string>
     <string name="progress_stat_sets">Sets</string>
-    <string name="stats_week_muscles_title">Muscle groups</string>
     <string name="stats_week_muscles_note">Average sets per week in this period (indirect sets count as half)</string>
     <string name="stats_week_muscle_sets">%1$s: %2$s sets a week (%3$s direct)</string>
     <string name="progress_detail">%1$s · %2$s · %3$s</string>
@@ -85,18 +84,6 @@
     <string name="stats_period_1w">1 week</string>
     <string name="stats_period_4w">4 weeks</string>
     <string name="stats_empty">No training in this period yet</string>
-    <string name="stats_summary_title">Summary</string>
-    <string name="stats_sessions_per_week">%1$s sessions a week</string>
-    <plurals name="stats_goal_weeks">
-        <item quantity="one">Met your goal in %1$d of %2$d week</item>
-        <item quantity="other">Met your goal in %1$d of %2$d weeks</item>
-    </plurals>
-    <plurals name="stats_best_week">
-        <item quantity="one">Best week: %1$d training day, week of %2$s</item>
-        <item quantity="other">Best week: %1$d training days, week of %2$s</item>
-    </plurals>
-    <string name="stats_strength_overall">Strength: %1$s in this period</string>
-    <string name="stats_percent">%1$s %%</string>
     <string name="stats_percent_plain">%1$s %%</string>
     <string name="stats_volume_title">Weekly volume</string>
     <string name="stats_volume_tonnes">%1$s t</string>
@@ -106,21 +93,12 @@
     </plurals>
     <string name="stats_period_title">Period</string>
     <string name="stats_period_pill_description">Period: %1$s</string>
-    <string name="stats_hard_sets_title">Hard sets per muscle group</string>
-    <string name="stats_sets_per_week">%1$s a week</string>
-    <string name="stats_hard_sets_note">Many programs use roughly 10 to 20 hard sets per muscle group per week.</string>
     <string name="stats_recency_title">Days since each muscle group was trained</string>
     <string name="stats_today">Today</string>
     <string name="stats_never">Never</string>
     <plurals name="stats_days_ago">
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
-    </plurals>
-    <string name="stats_strength_title">Strength trend</string>
-    <string name="stats_strength_from_to">%1$s kg → %2$s kg est. 1RM</string>
-    <plurals name="stats_plateau">
-        <item quantity="one">%1$s: no progress in %2$d session</item>
-        <item quantity="other">%1$s: no progress in %2$d sessions</item>
     </plurals>
     <string name="stats_records_title">Records</string>
     <string name="stats_record_heaviest">Heaviest: %1$s kg</string>
@@ -130,9 +108,6 @@
     <string name="stats_reps_6_8">6 to 8 reps</string>
     <string name="stats_reps_9_12">9 to 12 reps</string>
     <string name="stats_reps_13_plus">13 or more reps</string>
-    <string name="stats_times_title">Session length</string>
-    <string name="stats_average_session">Average session: %1$d min</string>
-    <string name="stats_between_sets">About %1$s min between sets</string>
     <string name="stats_body_title">Body map</string>
     <string name="stats_body_note">Average sets per week in this period (indirect sets count as half)</string>
     <string name="stats_body_front">Front</string>
@@ -276,13 +251,6 @@
     <string name="stats_trends_note">Estimated 1RM, whole history. Tap an exercise to open it.</string>
     <string name="stats_trends_group">%1$s (%2$d)</string>
     <string name="stats_trends_more">and %1$d more</string>
-    <string name="stats_muscle_volume_title">Weekly sets per muscle</string>
-    <string name="stats_muscle_volume_guideline">Direct sets per week in this period. 10 to 20 weekly sets is a general guideline for growth, not a goal.</string>
-    <string name="stats_muscle_volume_row">%1$s sets · %2$s</string>
-    <string name="stats_muscle_volume_none">No sets</string>
-    <string name="stats_muscle_volume_below">Below %1$s</string>
-    <string name="stats_muscle_volume_in_range">Within guideline</string>
-    <string name="stats_muscle_volume_above">Above %1$s</string>
 
     <!-- Phase 46 U2: habit and body statistics -->
     <string name="stats_trend_u2_rising">Rising %1$s per week</string>
@@ -462,4 +430,12 @@
     <string name="stats_energy_training_adds">Training adds about %1$s kcal on the days you train</string>
     <string name="stats_energy_note">Estimate from your body data (Settings) and your logged training; not advice.</string>
     <string name="stats_energy_chart_description">Daily energy estimate over %1$d days, %2$d of them training days</string>
+    <string name="muscle_sets_title">Sets per muscle group</string>
+    <string name="muscle_sets_this_week">This week</string>
+    <plurals name="muscle_sets_value">
+        <item quantity="one">%1$s set</item>
+        <item quantity="other">%1$s sets</item>
+    </plurals>
+    <string name="muscle_sets_hint">Dashed band: %1$d to %2$d sets a week, what most programs use.</string>
+    <string name="muscle_sets_hint_expand">Tap a group to see which exercises its sets come from.</string>
 </resources>

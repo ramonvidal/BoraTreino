@@ -56,17 +56,16 @@ import com.boratreino.core.ui.BoraCard
 import com.boratreino.core.ui.BoraChip
 import com.boratreino.core.ui.MachineThumb
 import com.boratreino.core.ui.label
-import com.boratreino.core.ui.shortLabel
 import com.boratreino.core.ui.theme.Monolito
 import com.boratreino.core.ui.theme.Numbers
 import com.boratreino.core.ui.R as CoreUiR
-import java.time.DayOfWeek
 
 @Composable
 internal fun RoutinesScreen(
     onOpenEditor: (machineId: Long?) -> Unit,
     onOpenRoutine: (routineId: Long?) -> Unit,
     onOpenLibrary: () -> Unit = {},
+    onOpenSheet: (routineId: Long) -> Unit = {},
     viewModel: RoutinesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -81,6 +80,7 @@ internal fun RoutinesScreen(
             // Creates the routine first, then opens its editor: there are no unsaved routines.
             onNewRoutine = { viewModel.createRoutine { id -> onOpenRoutine(id) } },
             onOpenRoutine = { onOpenRoutine(it) },
+            onOpenSheet = onOpenSheet,
             onMoveRoutine = viewModel::moveRoutine,
             onDuplicateRoutine = viewModel::duplicateRoutine,
             onDeleteRoutine = viewModel::requestDeleteRoutine,
@@ -321,15 +321,11 @@ private fun RoutineCard(row: RoutineRow, canMoveUp: Boolean, canMoveDown: Boolea
             else -> pluralStringResource(R.plurals.routines_last_trained_days, days, days)
         }
     }
-    val rotationLabel = stringResource(R.string.routines_schedule_rotation)
-    val scheduleText = if (row.routine.weekdays.isEmpty()) {
-        rotationLabel
-    } else {
-        DayOfWeek.values().filter { it in row.routine.weekdays }.map { it.shortLabel() }.joinToString(" · ")
-    }
+    val scheduleText = scheduleLabel(row.routine.weekdays)
     var menuOpen by remember { mutableStateOf(false) }
     BoraCard(
-        onClick = { callbacks.onOpenRoutine(row.routine.id) },
+        // Tapping the card opens the routine's sheet; the menu's Edit opens the editor.
+        onClick = { callbacks.onOpenSheet(row.routine.id) },
         // The routine due next gets an accent border (and badge); the rest sit quietly on the card colour.
         modifier = Modifier.fillMaxWidth().border(
             width = 1.dp,

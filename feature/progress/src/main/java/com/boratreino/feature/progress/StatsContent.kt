@@ -69,21 +69,16 @@ private fun isPresent(card: AnalysisCard, state: StatsUiState, report: StatsRepo
     AnalysisCard.TREND -> report.machineTrends.isNotEmpty()
     AnalysisCard.WORKLOAD -> report.workload != null
     AnalysisCard.PATTERNS -> report.patterns != null
-    AnalysisCard.HARD_SETS -> report.muscleWeeks.isNotEmpty()
     AnalysisCard.BALANCE -> hasBalance(report.balance)
-    AnalysisCard.STRENGTH -> report.strength.isNotEmpty()
     AnalysisCard.RECORDS -> report.records.isNotEmpty()
-    AnalysisCard.MUSCLE_VOLUME -> report.muscleVolumes.isNotEmpty()
-    AnalysisCard.WEEK_MUSCLES -> true
+    AnalysisCard.MUSCLE_SETS -> true
     AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES -> BodyInsightRules.muscleDetailLoad(report).values.any { it > 0 }
     AnalysisCard.REP_RANGES -> report.repRanges.any { it.sets > 0 }
     AnalysisCard.WEEKLY_VOLUME -> report.muscleWeeks.any { it.volumeKg > 0 }
     AnalysisCard.STRENGTH_VS_WEIGHT -> hasStrengthChart(report)
     AnalysisCard.RELATIVE_STRENGTH -> hasRelativeStrength(state)
-    AnalysisCard.SUMMARY -> true
     AnalysisCard.ENERGY -> state.energy?.points?.isNotEmpty() == true
     AnalysisCard.CARDIO -> report.cardioBlocks.isNotEmpty()
-    AnalysisCard.TIMES -> report.times.averageMinutes != null || report.times.averageMinutesBetweenSets != null
     AnalysisCard.RECENCY -> true
     AnalysisCard.MEASUREMENTS -> true
     AnalysisCard.PROPORTIONS -> report.waistHip.isNotEmpty()
@@ -92,13 +87,12 @@ private fun isPresent(card: AnalysisCard, state: StatsUiState, report: StatsRepo
 
 /** Every card in display order (section by section, then the card order within each section). */
 private val AllCardsInOrder: List<AnalysisCard> = listOf(
-    AnalysisCard.TREND, AnalysisCard.WORKLOAD, AnalysisCard.PATTERNS, AnalysisCard.HARD_SETS, AnalysisCard.BALANCE,
-    AnalysisCard.STRENGTH, AnalysisCard.RECORDS, AnalysisCard.REP_RANGES, AnalysisCard.STRENGTH_VS_WEIGHT,
-    AnalysisCard.RELATIVE_STRENGTH,
-    AnalysisCard.MUSCLE_VOLUME, AnalysisCard.WEEK_MUSCLES, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES,
+    AnalysisCard.MUSCLE_SETS, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES, AnalysisCard.RECENCY,
     AnalysisCard.WEEKLY_VOLUME,
-    AnalysisCard.SUMMARY, AnalysisCard.ENERGY, AnalysisCard.CARDIO, AnalysisCard.TIMES, AnalysisCard.RECENCY,
+    AnalysisCard.RECORDS, AnalysisCard.REP_RANGES, AnalysisCard.STRENGTH_VS_WEIGHT, AnalysisCard.RELATIVE_STRENGTH,
+    AnalysisCard.ENERGY, AnalysisCard.CARDIO,
     AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION,
+    AnalysisCard.TREND, AnalysisCard.WORKLOAD, AnalysisCard.PATTERNS, AnalysisCard.BALANCE,
 )
 
 /** The present cards in display order; the empty period shows only the measurements. Empty when there is no report. */
@@ -131,11 +125,11 @@ private fun analysisItems(state: StatsUiState, section: AnalysisSection?): List<
 @Composable
 private fun sectionLabel(section: AnalysisSection): String = stringResource(
     when (section) {
-        AnalysisSection.HIGHLIGHTS -> R.string.analysis_section_highlights
-        AnalysisSection.STRENGTH -> R.string.stats_page_strength
         AnalysisSection.MUSCLES -> R.string.analysis_group_muscles
+        AnalysisSection.STRENGTH -> R.string.stats_page_strength
         AnalysisSection.HABIT -> R.string.stats_page_habit
         AnalysisSection.BODY -> R.string.stats_page_body
+        AnalysisSection.HIGHLIGHTS -> R.string.analysis_section_highlights
     },
 )
 
@@ -203,22 +197,22 @@ internal fun AnalysisContent(
                     AnalysisCard.TREND -> TrendSummaryCard(report.machineTrends, actions.onOpenMachine)
                     AnalysisCard.WORKLOAD -> report.workload?.let { WorkloadCard(it) }
                     AnalysisCard.PATTERNS -> report.patterns?.let { PatternsCard(it) }
-                    AnalysisCard.HARD_SETS -> HardSetsCard(report)
                     AnalysisCard.BALANCE -> BalanceCard(report.balance)
-                    AnalysisCard.STRENGTH -> StrengthCard(report, actions.onOpenMachine)
                     AnalysisCard.RECORDS -> RecordsCard(report, actions.onOpenMachine)
-                    AnalysisCard.MUSCLE_VOLUME -> MuscleVolumeCard(report.muscleVolumes)
-                    AnalysisCard.WEEK_MUSCLES -> WeekMusclesCard(report)
+                    AnalysisCard.MUSCLE_SETS -> MuscleSetsCard(
+                        report = report,
+                        machineNames = state.machineNames,
+                        expandable = true,
+                        onOpenMachine = actions.onOpenMachine,
+                    )
                     AnalysisCard.BODY_MAP -> BodyMapCard(report)
                     AnalysisCard.MUSCLES -> MusclesCard(report)
                     AnalysisCard.REP_RANGES -> RepRangesCard(report)
                     AnalysisCard.WEEKLY_VOLUME -> WeeklyVolumeCard(report)
                     AnalysisCard.STRENGTH_VS_WEIGHT -> StrengthVsWeightCard(state)
                     AnalysisCard.RELATIVE_STRENGTH -> RelativeStrengthCard(state)
-                    AnalysisCard.SUMMARY -> SummaryCard(report)
                     AnalysisCard.ENERGY -> state.energy?.let { EnergyCard(it) }
                     AnalysisCard.CARDIO -> CardioCard(report)
-                    AnalysisCard.TIMES -> SessionLengthCard(report)
                     AnalysisCard.RECENCY -> RecencyCard(report)
                     AnalysisCard.MEASUREMENTS -> MeasurementsCard(
                         measurements = state.measurements,
@@ -300,76 +294,12 @@ internal fun StatsEmptyCard(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun BodyLine(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.heightIn(min = 28.dp))
-}
-
-@Composable
-private fun NoteText(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-/** Sessions a week, consistency, best week and the overall strength change. */
-@Composable
-internal fun SummaryCard(report: StatsReport, modifier: Modifier = Modifier) {
-    val consistency = report.consistency
-    StatsCard(stringResource(R.string.stats_summary_title), modifier) {
-        BodyLine(stringResource(R.string.stats_sessions_per_week, formatDecimal(consistency.sessionsPerWeek, 1)))
-        if (consistency.weeksCounted > 0) {
-            BodyLine(
-                pluralStringResource(
-                    R.plurals.stats_goal_weeks,
-                    consistency.weeksCounted,
-                    consistency.weeksMetGoal,
-                    consistency.weeksCounted,
-                ),
-            )
-        }
-        consistency.bestWeekStart?.let { start ->
-            BodyLine(
-                pluralStringResource(
-                    R.plurals.stats_best_week,
-                    consistency.bestWeekTrainingDays,
-                    consistency.bestWeekTrainingDays,
-                    formatShortDate(start, report.to),
-                ),
-            )
-        }
-        report.overallStrengthPercent?.let { percent ->
-            BodyLine(stringResource(R.string.stats_strength_overall, percentText(percent)))
-        }
-    }
-}
-
-@Composable
-private fun percentText(percent: Double): String =
-    stringResource(R.string.stats_percent, signedPercentNumber(percent))
-
 /** Stacked weekly volume by muscle group, with its legend. */
 @Composable
 internal fun WeeklyVolumeCard(report: StatsReport, modifier: Modifier = Modifier) {
     StatsCard(stringResource(R.string.stats_volume_title), modifier) {
         StackedWeekBars(report.weeks, report.muscleWeeks)
         MuscleLegend(report.muscleWeeks)
-    }
-}
-
-/** Average working sets a week per muscle group. */
-@Composable
-internal fun HardSetsCard(report: StatsReport, modifier: Modifier = Modifier) {
-    val weekCount = report.weeks.size.coerceAtLeast(1)
-    val rows = report.muscleWeeks
-        .groupBy { it.muscleGroup }
-        .map { (group, weeks) -> group to weeks.sumOf { it.workingSets }.toDouble() / weekCount }
-        .filter { it.second > 0.0 }
-        .sortedByDescending { it.second }
-    val bars = rows.map { (group, perWeek) ->
-        BarValue(group.label(), perWeek, stringResource(R.string.stats_sets_per_week, formatDecimal(perWeek, 1)))
-    }
-    StatsCard(stringResource(R.string.stats_hard_sets_title), modifier) {
-        HorizontalBars(bars)
-        NoteText(stringResource(R.string.stats_hard_sets_note))
     }
 }
 
@@ -413,56 +343,6 @@ private fun RecencyRow(item: MuscleRecency) {
         }
         Text(item.muscleGroup.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-    }
-}
-
-/** Per machine: estimated 1RM before and after, the change, and the plateaus. */
-@Composable
-internal fun StrengthCard(report: StatsReport, onOpenMachine: (Long) -> Unit, modifier: Modifier = Modifier) {
-    StatsCard(stringResource(R.string.stats_strength_title), modifier) {
-        Column {
-            report.strength.forEachIndexed { index, trend ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onOpenMachine(trend.machine.id) }
-                        .heightIn(min = 56.dp)
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            trend.machine.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            stringResource(
-                                R.string.stats_strength_from_to,
-                                formatEstimate(trend.before),
-                                formatEstimate(trend.after),
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(percentText(trend.changePercent), style = MaterialTheme.typography.titleSmall)
-                }
-            }
-        }
-        report.plateaus.forEach { plateau ->
-            NoteText(
-                pluralStringResource(
-                    R.plurals.stats_plateau,
-                    plateau.sessionsWithoutImprovement,
-                    plateau.machine.name,
-                    plateau.sessionsWithoutImprovement,
-                ),
-            )
-        }
     }
 }
 
@@ -545,14 +425,3 @@ private fun repRangeLabel(range: RepRange): String = stringResource(
         RepRange.R13_PLUS -> R.string.stats_reps_13_plus
     },
 )
-
-/** Average session length and time between sets. */
-@Composable
-internal fun SessionLengthCard(report: StatsReport, modifier: Modifier = Modifier) {
-    StatsCard(stringResource(R.string.stats_times_title), modifier) {
-        report.times.averageMinutes?.let { BodyLine(stringResource(R.string.stats_average_session, it)) }
-        report.times.averageMinutesBetweenSets?.let {
-            BodyLine(stringResource(R.string.stats_between_sets, formatDecimal(it, 1)))
-        }
-    }
-}

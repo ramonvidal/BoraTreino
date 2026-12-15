@@ -49,12 +49,12 @@ class PerformanceDropCardTest {
     }
 
     @Test
-    fun `tapping the finding opens the strength card of Analysis`() {
+    fun `tapping the finding opens the trend card of Analysis`() {
         var opened: AnalysisCard? = null
         show(StatsActions(onOpenAnalysis = { opened = it }))
 
         compose.onNodeWithText("Performance dropped this week").performClick()
 
-        assertEquals(AnalysisCard.STRENGTH, opened)
+        assertEquals(AnalysisCard.TREND, opened)
     }
 }

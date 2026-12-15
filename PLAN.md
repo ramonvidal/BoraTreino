@@ -341,6 +341,11 @@ CI green, screenshots looked at).
       components, window, system bars and widget follow it. The light Sunny look is retired.
 - [x] **M2: screens in the Monolito language.** Today, exercise, Calendar, Progress, Routines, Settings, setup and
       the update banner: big numbers, dividers instead of cards, one accent action per screen.
+- [x] **F2: routine sheet and one place for sets per muscle group.** Tapping a routine opens its sheet: Sheet tab
+      (exercises, target, last sets, planned sets per group) and History tab (each finished session of it, records
+      highlighted, tap opens the session). Progress: a "Sets per muscle group" card first in Overview (this week /
+      4 weeks, 10 to 20 band); Analysis consolidated to Muscles, Strength, Habit, Body, Highlights without the
+      duplicated cards (hard sets, muscle tiles, strength trend list, habit summary, session length).
 
 ## Settled questions
 

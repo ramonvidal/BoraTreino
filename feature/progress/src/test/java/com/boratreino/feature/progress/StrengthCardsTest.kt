@@ -2,12 +2,10 @@ package com.boratreino.feature.progress
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.MachineTrend
-import com.boratreino.core.model.MuscleVolume
 import com.boratreino.core.model.TrendVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Strength page's trend summary and weekly muscle volume cards, checked on the texts and taps they show. */
+/** The Strength page's trend summary card, checked on the texts and taps they show. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h2000dp")
 class StrengthCardsTest {
@@ -25,10 +23,6 @@ class StrengthCardsTest {
 
     private fun showTrends(trends: List<MachineTrend>, onOpen: (Long) -> Unit = {}) {
         compose.setContent { StatsCardHost { TrendSummaryCard(trends = trends, onOpenMachine = onOpen) } }
-    }
-
-    private fun showVolumes(volumes: List<MuscleVolume>) {
-        compose.setContent { StatsCardHost { MuscleVolumeCard(volumes = volumes) } }
     }
 
     private fun shown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
@@ -114,23 +108,5 @@ class StrengthCardsTest {
 
         shown("Rising (4)")
         shown("Bench press")
-    }
-
-    @Test
-    fun `the muscle volume rows show each muscle with its weekly sets and band`() {
-        showVolumes(Phase46Samples.volumes)
-
-        shown("Weekly sets per muscle")
-        compose.onNodeWithContentDescription("Chest: 0.0 / No sets").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Biceps: 4.0 / Below 10").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Quadriceps: 14.0 / Within guideline").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Upper back: 24.0 / Above 20").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the muscle volume card states the 10 to 20 guideline`() {
-        showVolumes(Phase46Samples.volumes)
-
-        shown("Direct sets per week in this period. 10 to 20 weekly sets is a general guideline for growth, not a goal.")
     }
 }

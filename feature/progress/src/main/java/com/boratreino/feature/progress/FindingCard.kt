@@ -36,9 +36,9 @@ internal sealed interface FindingTarget {
 
 internal fun findingTarget(finding: Finding): FindingTarget = when (finding) {
     is Finding.FrequencyDrop -> FindingTarget.Frequency
-    is Finding.LowVolume -> FindingTarget.Analysis(AnalysisCard.HARD_SETS)
+    is Finding.LowVolume -> FindingTarget.Analysis(AnalysisCard.MUSCLE_SETS)
     is Finding.Stalled -> FindingTarget.Machine(finding.machine.id)
-    is Finding.PerformanceDrop -> FindingTarget.Analysis(AnalysisCard.STRENGTH)
+    is Finding.PerformanceDrop -> FindingTarget.Analysis(AnalysisCard.TREND)
     is Finding.NewRecord -> FindingTarget.Analysis(AnalysisCard.RECORDS)
 }
 

@@ -9,22 +9,18 @@ import org.junit.Test
 /** Which Analysis cards a state shows, and in which order. */
 class AnalysisCardsTest {
     @Test
-    fun `a full period lists its cards in the order of the Analysis groups`() {
+    fun `a full period lists its cards section by section in the order of the Analysis chips`() {
         assertEquals(
             listOf(
-                AnalysisCard.HARD_SETS,
-                AnalysisCard.STRENGTH,
+                AnalysisCard.MUSCLE_SETS,
+                AnalysisCard.BODY_MAP,
+                AnalysisCard.MUSCLES,
+                AnalysisCard.RECENCY,
+                AnalysisCard.WEEKLY_VOLUME,
                 AnalysisCard.RECORDS,
                 AnalysisCard.REP_RANGES,
                 AnalysisCard.RELATIVE_STRENGTH,
-                AnalysisCard.WEEK_MUSCLES,
-                AnalysisCard.BODY_MAP,
-                AnalysisCard.MUSCLES,
-                AnalysisCard.WEEKLY_VOLUME,
-                AnalysisCard.SUMMARY,
                 AnalysisCard.ENERGY,
-                AnalysisCard.TIMES,
-                AnalysisCard.RECENCY,
                 AnalysisCard.MEASUREMENTS,
             ),
             analysisCards(StatsSamples.state()),
@@ -32,10 +28,27 @@ class AnalysisCardsTest {
     }
 
     @Test
-    fun `the energy card is listed right after the summary when there are energy points`() {
+    fun `the trend card, a Highlights card, comes last when the report has trends`() {
+        assertEquals(AnalysisCard.TREND, analysisCards(StatsSamples.state(StatsSamples.fullWithTrends)).last())
+    }
+
+    @Test
+    fun `the Analysis has the consolidated set of cards`() {
+        assertEquals(
+            listOf(
+                "TREND", "WORKLOAD", "PATTERNS", "BALANCE", "RECORDS", "REP_RANGES", "STRENGTH_VS_WEIGHT",
+                "RELATIVE_STRENGTH", "MUSCLE_SETS", "BODY_MAP", "MUSCLES", "RECENCY", "WEEKLY_VOLUME", "ENERGY",
+                "CARDIO", "MEASUREMENTS", "PROPORTIONS", "BODY_COMPOSITION",
+            ),
+            AnalysisCard.entries.map { it.name },
+        )
+    }
+
+    @Test
+    fun `the energy card is listed right after the strength cards when there are energy points`() {
         val cards = analysisCards(StatsSamples.state())
 
-        assertEquals(cards.indexOf(AnalysisCard.SUMMARY) + 1, cards.indexOf(AnalysisCard.ENERGY))
+        assertEquals(cards.indexOf(AnalysisCard.RELATIVE_STRENGTH) + 1, cards.indexOf(AnalysisCard.ENERGY))
     }
 
     @Test
@@ -61,21 +74,20 @@ class AnalysisCardsTest {
     }
 
     @Test
-    fun `a one week period has no strength trend but keeps its records`() {
+    fun `a one week period keeps its records and the sets per muscle group`() {
         val cards = analysisCards(StatsSamples.state(StatsSamples.oneWeek))
 
-        assertFalse(AnalysisCard.STRENGTH in cards)
         assertTrue(AnalysisCard.RECORDS in cards)
-        assertTrue(AnalysisCard.HARD_SETS in cards)
+        assertTrue(AnalysisCard.MUSCLE_SETS in cards)
     }
 
     @Test
-    fun `the cardio card comes after the summary of the habit group when there are cardio blocks`() {
+    fun `the cardio card comes right after the strength cards when there are cardio blocks and no energy`() {
         val cards = analysisCards(
             StatsSamples.state(StatsSamples.full.copy(cardioBlocks = Phase46Samples.cardioBlocks), energy = null),
         )
 
-        assertEquals(cards.indexOf(AnalysisCard.SUMMARY) + 1, cards.indexOf(AnalysisCard.CARDIO))
+        assertEquals(cards.indexOf(AnalysisCard.RELATIVE_STRENGTH) + 1, cards.indexOf(AnalysisCard.CARDIO))
     }
 
     @Test
@@ -86,10 +98,9 @@ class AnalysisCardsTest {
     }
 
     @Test
-    fun `the proportions card is last of the body group when there is a waist and hip series`() {
+    fun `the proportions card follows the measurements when there is a waist and hip series`() {
         val cards = analysisCards(StatsSamples.state(StatsSamples.full.copy(waistHip = Phase46Samples.waistHipWeekly)))
 
-        assertEquals(AnalysisCard.MEASUREMENTS, cards[cards.size - 2])
-        assertEquals(AnalysisCard.PROPORTIONS, cards.last())
+        assertEquals(cards.indexOf(AnalysisCard.MEASUREMENTS) + 1, cards.indexOf(AnalysisCard.PROPORTIONS))
     }
 }

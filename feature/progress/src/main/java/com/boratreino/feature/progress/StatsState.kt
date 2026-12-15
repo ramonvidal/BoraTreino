@@ -35,29 +35,29 @@ internal data class StatsUiState(
     val habit: HabitSummary? = null,
     /** Daily energy estimate; null without a body profile or when the estimate is switched off. */
     val energy: EnergyHistory? = null,
+    /** Machine names by id (archived ones too), for the exercises under each muscle group's sets. */
+    val machineNames: Map<Long, String> = emptyMap(),
 )
 
 /** Where Analysis opens. */
 internal enum class AnalysisCard {
-    TREND, WORKLOAD, PATTERNS, HARD_SETS, BALANCE, STRENGTH, RECORDS, MUSCLE_VOLUME,
-    WEEK_MUSCLES, BODY_MAP, MUSCLES, REP_RANGES, WEEKLY_VOLUME, STRENGTH_VS_WEIGHT, RELATIVE_STRENGTH,
-    SUMMARY, ENERGY, CARDIO, TIMES, RECENCY, MEASUREMENTS, PROPORTIONS,
-    BODY_COMPOSITION,
+    TREND, WORKLOAD, PATTERNS, BALANCE, RECORDS, REP_RANGES, STRENGTH_VS_WEIGHT, RELATIVE_STRENGTH,
+    MUSCLE_SETS, BODY_MAP, MUSCLES, RECENCY, WEEKLY_VOLUME, ENERGY, CARDIO,
+    MEASUREMENTS, PROPORTIONS, BODY_COMPOSITION,
 }
 
-/** The Analysis level shows one section at a time; the chips at its top pick it. */
-internal enum class AnalysisSection { HIGHLIGHTS, STRENGTH, MUSCLES, HABIT, BODY }
+/** The Analysis level shows one section at a time; the chips at its top pick it, in this order. */
+internal enum class AnalysisSection { MUSCLES, STRENGTH, HABIT, BODY, HIGHLIGHTS }
 
 /** Pure: the section a card belongs to. */
 internal fun sectionOf(card: AnalysisCard): AnalysisSection = when (card) {
-    AnalysisCard.TREND, AnalysisCard.WORKLOAD, AnalysisCard.PATTERNS, AnalysisCard.HARD_SETS, AnalysisCard.BALANCE ->
+    AnalysisCard.TREND, AnalysisCard.WORKLOAD, AnalysisCard.PATTERNS, AnalysisCard.BALANCE ->
         AnalysisSection.HIGHLIGHTS
-    AnalysisCard.STRENGTH, AnalysisCard.RECORDS, AnalysisCard.REP_RANGES, AnalysisCard.STRENGTH_VS_WEIGHT,
+    AnalysisCard.RECORDS, AnalysisCard.REP_RANGES, AnalysisCard.STRENGTH_VS_WEIGHT,
     AnalysisCard.RELATIVE_STRENGTH -> AnalysisSection.STRENGTH
-    AnalysisCard.MUSCLE_VOLUME, AnalysisCard.WEEK_MUSCLES, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES,
+    AnalysisCard.MUSCLE_SETS, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES, AnalysisCard.RECENCY,
     AnalysisCard.WEEKLY_VOLUME -> AnalysisSection.MUSCLES
-    AnalysisCard.SUMMARY, AnalysisCard.ENERGY, AnalysisCard.CARDIO, AnalysisCard.TIMES,
-    AnalysisCard.RECENCY -> AnalysisSection.HABIT
+    AnalysisCard.ENERGY, AnalysisCard.CARDIO -> AnalysisSection.HABIT
     AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION -> AnalysisSection.BODY
 }
 

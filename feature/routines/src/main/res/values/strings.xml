@@ -200,4 +200,26 @@
     <string name="library_muscle_shoulders">Shoulders</string>
     <string name="library_muscle_traps">Traps</string>
     <string name="library_muscle_triceps">Triceps</string>
+    <string name="sheet_edit">Edit routine</string>
+    <string name="sheet_tab_sheet">Sheet</string>
+    <string name="sheet_tab_history">History</string>
+    <plurals name="sheet_exercise_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="sheet_last_date">last: %1$s</string>
+    <plurals name="sheet_done_times">
+        <item quantity="one">done %1$d time</item>
+        <item quantity="other">done %1$d times</item>
+    </plurals>
+    <string name="sheet_last_sets">Last: %1$s</string>
+    <string name="sheet_sets_by_group">Sets per muscle group in this sheet</string>
+    <plurals name="sheet_sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="sheet_minutes">%1$d min</string>
+    <string name="sheet_tonnes">%1$s t</string>
+    <string name="sheet_empty_exercises">No exercises yet. Tap the pencil to add some.</string>
+    <string name="sheet_history_empty">No finished session of this routine yet. Once you train it, it shows up here.</string>
 </resources>

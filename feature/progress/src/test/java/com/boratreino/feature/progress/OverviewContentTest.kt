@@ -103,13 +103,13 @@ class OverviewContentTest {
     // Taps on the findings
 
     @Test
-    fun `tapping the low volume finding opens the hard sets card of Analysis`() {
+    fun `tapping the low volume finding opens the sets per muscle group card of Analysis`() {
         var opened: AnalysisCard? = null
         show(OverviewSamples.state(), StatsActions(onOpenAnalysis = { opened = it }))
 
         compose.onNodeWithText("Shoulders: only 4 sets a week").performClick()
 
-        assertEquals(AnalysisCard.HARD_SETS, opened)
+        assertEquals(AnalysisCard.MUSCLE_SETS, opened)
     }
 
     @Test

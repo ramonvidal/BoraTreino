@@ -59,6 +59,7 @@ private data class OverviewInputs(
     val machineGroups: Map<Long, MuscleGroup>,
     val routines: List<RoutineWithItems>,
     val next: ProjectedWorkout?,
+    val machineNames: Map<Long, String>,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,7 +104,7 @@ class StatsViewModel @Inject constructor(
         machines.observeMachines(includeArchived = true),
         plan,
     ) { dates, all, (planRoutines, next) ->
-        OverviewInputs(dates, all.associate { it.id to it.muscleGroup }, planRoutines, next)
+        OverviewInputs(dates, all.associate { it.id to it.muscleGroup }, planRoutines, next, all.associate { it.id to it.name })
     }
 
     // Kept as the enum's name in the saved state so the choice survives rotation and process death.
@@ -167,6 +168,7 @@ class StatsViewModel @Inject constructor(
                     body = OverviewRules.body(measured),
                     habit = OverviewRules.habit(report),
                     energy = energy,
+                    machineNames = overview.machineNames,
                 ) }
             }
         }
