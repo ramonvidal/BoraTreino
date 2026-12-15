@@ -46,6 +46,10 @@ private const val FOUR_WEEKS_BLOCKS = 4
 private val BarHeight = 10.dp
 private val BarRowHeight = 16.dp
 private val DashLength = 3.dp
+private val BandStroke = 1.5.dp
+
+/** The 10 to 20 band is shaded on the track so it reads at a glance, not only by its dashed edges. */
+private const val BAND_FILL_ALPHA = 0.14f
 
 /**
  * "Sets per muscle group": a chip row (this week or the last four weeks), one bar per group on a 0 to 22 sets scale
@@ -116,7 +120,8 @@ internal fun MuscleSetsCard(
 private fun GroupRow(group: GroupSets, color: Color, onClick: (() -> Unit)?) {
     val scheme = MaterialTheme.colorScheme
     val track = StatsPalette.track()
-    val band = scheme.outline
+    val band = scheme.onSurfaceVariant
+    val bandFill = scheme.onSurface.copy(alpha = BAND_FILL_ALPHA)
     val sets = group.setsPerWeek
     val valueColor = if (sets >= MuscleSetRules.TARGET_LOW) scheme.onSurface else scheme.onSurfaceVariant
     val rowModifier = if (onClick != null) {
@@ -144,14 +149,16 @@ private fun GroupRow(group: GroupSets, color: Color, onClick: (() -> Unit)?) {
             val top = (size.height - barHeight) / 2f
             val radius = CornerRadius(barHeight / 2f)
             drawRoundRect(track, Offset(0f, top), Size(size.width, barHeight), radius)
+            val low = (size.width * (MuscleSetRules.TARGET_LOW / BAR_SCALE_SETS)).toFloat()
+            val high = (size.width * (MuscleSetRules.TARGET_HIGH / BAR_SCALE_SETS)).toFloat()
+            drawRect(bandFill, Offset(low, top), Size(high - low, barHeight))
             if (sets > 0.0) {
                 val width = (size.width * (sets / BAR_SCALE_SETS).coerceAtMost(1.0)).toFloat().coerceAtLeast(barHeight)
                 drawRoundRect(color, Offset(0f, top), Size(width, barHeight), radius)
             }
             val dash = PathEffect.dashPathEffect(floatArrayOf(DashLength.toPx(), DashLength.toPx()))
-            listOf(MuscleSetRules.TARGET_LOW, MuscleSetRules.TARGET_HIGH).forEach { edge ->
-                val x = (size.width * (edge / BAR_SCALE_SETS)).toFloat()
-                drawLine(band, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+            listOf(low, high).forEach { x ->
+                drawLine(band, Offset(x, 0f), Offset(x, size.height), strokeWidth = BandStroke.toPx(), pathEffect = dash)
             }
         }
     }
