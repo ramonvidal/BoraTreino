@@ -15,6 +15,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,8 +35,27 @@ class CalendarRoutineTonesTest {
     @get:Rule
     val compose = createComposeRule()
 
-    /** Is [color] a red: clearly more red than green and blue. */
-    private fun isRed(color: Color): Boolean = color.red > color.green + 0.2f && color.red > color.blue + 0.2f
+    /**
+     * Is [color] a red, by hue: saturated enough (HSV saturation above 0.35) and with a hue under 20 degrees or
+     * over 340 degrees. Yellow (about 45) and orange (about 25) are not red.
+     */
+    private fun isRed(color: Color): Boolean {
+        val max = maxOf(color.red, color.green, color.blue)
+        val min = minOf(color.red, color.green, color.blue)
+        val chroma = max - min
+        if (max <= 0f || chroma / max <= 0.35f) return false
+        return hueDegrees(color, max, chroma).let { it < 20f || it > 340f }
+    }
+
+    /** The HSV hue of [color] in degrees, from 0 (inclusive) to 360 (exclusive). [max] and [chroma] are its RGB max and range. */
+    private fun hueDegrees(color: Color, max: Float, chroma: Float): Float {
+        val hue = when (max) {
+            color.red -> 60f * ((color.green - color.blue) / chroma)
+            color.green -> 60f * ((color.blue - color.red) / chroma + 2f)
+            else -> 60f * ((color.red - color.green) / chroma + 4f)
+        }
+        return (hue + 360f) % 360f
+    }
 
     /** The tone of each of the ids 0..7, read while composing. */
     private fun tonesOf(): Map<Long, Color> {
@@ -70,6 +90,18 @@ class CalendarRoutineTonesTest {
         val tones = tonesOf()
 
         tones.values.forEach { assertFalse("A routine tone is red: $it", isRed(it)) }
+    }
+
+    @Test
+    fun `the red check counts pure red and Material red`() {
+        assertTrue(isRed(Color(0xFFFF0000)))
+        assertTrue(isRed(Color(0xFFE53935)))
+    }
+
+    @Test
+    fun `the red check does not count yellow or orange`() {
+        assertFalse(isRed(Color(0xFFFEC204)))
+        assertFalse(isRed(Color(0xFFFF9F5A)))
     }
 
     @Test
