@@ -50,6 +50,13 @@ class BackupMeasurementsCodecTest {
     }
 
     @Test
+    fun `a calf measurement comes back unchanged`() {
+        val data = withMeasurements(listOf(BodyMeasurement(7, nov2, MeasurementType.CALF, 38.5)))
+
+        assertEquals(BackupDecodeResult.Ok(data, exportedAt), decoded(BackupCodec.encode(data, exportedAt)))
+    }
+
+    @Test
     fun `decimal values are written with their decimals`() {
         val json = BackupCodec.encode(withMeasurements(listOf(BodyMeasurement(1, nov2, MeasurementType.HIPS, 95.25))), exportedAt)
 
@@ -115,7 +122,7 @@ class BackupMeasurementsCodecTest {
 
     @Test
     fun `a measurement of an unknown type is invalid`() {
-        assertInvalid(oneRow.replace("\"type\":\"WAIST\"", "\"type\":\"CALF\""))
+        assertInvalid(oneRow.replace("\"type\":\"WAIST\"", "\"type\":\"TORSO\""))
     }
 
     @Test

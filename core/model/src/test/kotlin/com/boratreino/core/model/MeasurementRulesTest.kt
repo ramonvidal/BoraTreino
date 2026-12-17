@@ -26,7 +26,7 @@ class MeasurementRulesTest {
     }
 
     @Test
-    fun `the types are waist, hips, chest, arm, thigh and neck in that order`() {
+    fun `the types are waist, hips, chest, arm, thigh, calf and neck in that order`() {
         assertEquals(
             listOf(
                 MeasurementType.WAIST,
@@ -34,6 +34,7 @@ class MeasurementRulesTest {
                 MeasurementType.CHEST,
                 MeasurementType.ARM,
                 MeasurementType.THIGH,
+                MeasurementType.CALF,
                 MeasurementType.NECK,
             ),
             MeasurementType.entries.toList(),

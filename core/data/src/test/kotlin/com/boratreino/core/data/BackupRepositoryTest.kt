@@ -489,6 +489,6 @@ class BackupRepositoryTest {
         val json = BackupCodec.encode(seed.copy(measurements = measurements), now)
         assertTrue(json.contains("\"type\":\"NECK\""))
 
-        assertTrue(repo.preview(json.replace("\"type\":\"NECK\"", "\"type\":\"CALF\"")) is BackupPreview.Invalid)
+        assertTrue(repo.preview(json.replace("\"type\":\"NECK\"", "\"type\":\"TORSO\"")) is BackupPreview.Invalid)
     }
 }

@@ -134,6 +134,17 @@ class LogMeasurementContentTest {
     }
 
     @Test
+    fun `save after choosing calf reports calf at its start value`() {
+        val saved = mutableListOf<Pair<MeasurementType, Double>>()
+        sheet(onSave = { type, cm -> saved += type to cm })
+
+        compose.onNodeWithText("Calf").performClick()
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(MeasurementType.CALF to 80.0), saved)
+    }
+
+    @Test
     fun `holding the plus button raises the value by more than one step`() {
         sheet()
         compose.mainClock.autoAdvance = false

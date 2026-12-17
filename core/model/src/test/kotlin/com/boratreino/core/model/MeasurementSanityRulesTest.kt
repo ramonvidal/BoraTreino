@@ -18,6 +18,14 @@ class MeasurementSanityRulesTest {
         assertEquals(60.0..200.0, MeasurementSanityRules.range(MeasurementType.HIPS))
         assertEquals(15.0..70.0, MeasurementSanityRules.range(MeasurementType.ARM))
         assertEquals(30.0..100.0, MeasurementSanityRules.range(MeasurementType.THIGH))
+        assertEquals(20.0..60.0, MeasurementSanityRules.range(MeasurementType.CALF))
+    }
+
+    @Test
+    fun `a calf just outside 20 to 60 cm is unlikely and a calf of 38 cm with no previous value is not`() {
+        assertTrue(MeasurementSanityRules.isUnlikely(MeasurementType.CALF, 19.9, null))
+        assertTrue(MeasurementSanityRules.isUnlikely(MeasurementType.CALF, 60.1, null))
+        assertFalse(MeasurementSanityRules.isUnlikely(MeasurementType.CALF, 38.0, null))
     }
 
     @Test

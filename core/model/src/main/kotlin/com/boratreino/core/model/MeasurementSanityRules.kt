@@ -19,6 +19,7 @@ object MeasurementSanityRules {
         MeasurementType.HIPS -> 60.0..200.0
         MeasurementType.ARM -> 15.0..70.0
         MeasurementType.THIGH -> 30.0..100.0
+        MeasurementType.CALF -> 20.0..60.0
     }
 
     fun isUnlikely(type: MeasurementType, valueCm: Double, previousCm: Double?): Boolean =

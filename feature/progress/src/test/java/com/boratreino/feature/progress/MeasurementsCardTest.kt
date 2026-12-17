@@ -78,7 +78,7 @@ class MeasurementsCardTest {
         card(emptyList())
 
         // The chip row scrolls sideways, so the last chips can sit outside the window: they only have to exist.
-        listOf("Measurements", "Waist", "Hips", "Chest", "Arm", "Thigh", "Neck").forEach { text ->
+        listOf("Measurements", "Waist", "Hips", "Chest", "Arm", "Thigh", "Calf", "Neck").forEach { text ->
             compose.onNodeWithText(text).assertExists()
         }
     }

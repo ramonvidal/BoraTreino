@@ -122,6 +122,7 @@
     <string name="stats_measure_chest">Peito</string>
     <string name="stats_measure_arm">Braço</string>
     <string name="stats_measure_thigh">Coxa</string>
+    <string name="stats_measure_calf">Panturrilha</string>
     <string name="stats_measure_neck">Pescoço</string>
     <string name="stats_measure_value">%1$s cm</string>
     <string name="stats_measure_change">%1$s cm no período</string>

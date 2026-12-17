@@ -335,6 +335,7 @@ feature/progress,stats_measure_hips,,Hips,Quadril
 feature/progress,stats_measure_chest,,Chest,Peito
 feature/progress,stats_measure_arm,,Arm,Braço
 feature/progress,stats_measure_thigh,,Thigh,Coxa
+feature/progress,stats_measure_calf,,Calf,Panturrilha
 feature/progress,stats_measure_neck,,Neck,Pescoço
 feature/progress,stats_measure_value,,%1$s cm,%1$s cm
 feature/progress,stats_measure_change,,%1$s cm in the period,%1$s cm no período

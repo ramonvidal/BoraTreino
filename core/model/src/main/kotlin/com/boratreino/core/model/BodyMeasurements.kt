@@ -4,7 +4,7 @@ import java.time.LocalDate
 import kotlin.math.roundToLong
 
 /** A body part that can be measured with a tape. The enum order is the display order. */
-enum class MeasurementType { WAIST, HIPS, CHEST, ARM, THIGH, NECK }
+enum class MeasurementType { WAIST, HIPS, CHEST, ARM, THIGH, CALF, NECK }
 
 /** One tape measurement of [type] on [date], in centimetres. */
 data class BodyMeasurement(

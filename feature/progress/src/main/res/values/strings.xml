@@ -153,6 +153,7 @@
     <string name="stats_measure_chest">Chest</string>
     <string name="stats_measure_arm">Arm</string>
     <string name="stats_measure_thigh">Thigh</string>
+    <string name="stats_measure_calf">Calf</string>
     <string name="stats_measure_neck">Neck</string>
     <string name="stats_measure_value">%1$s cm</string>
     <string name="stats_measure_change">%1$s cm in the period</string>

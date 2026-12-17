@@ -87,6 +87,7 @@ internal fun MeasurementType.label(): String = stringResource(
         MeasurementType.CHEST -> R.string.stats_measure_chest
         MeasurementType.ARM -> R.string.stats_measure_arm
         MeasurementType.THIGH -> R.string.stats_measure_thigh
+        MeasurementType.CALF -> R.string.stats_measure_calf
         MeasurementType.NECK -> R.string.stats_measure_neck
     },
 )
