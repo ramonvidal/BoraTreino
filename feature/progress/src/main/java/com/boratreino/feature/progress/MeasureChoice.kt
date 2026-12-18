@@ -32,6 +32,7 @@ internal sealed interface MeasureChoice {
 }
 
 internal const val WEIGHT_STEP_KG = 0.1
+private const val STEPS_PER_KG = 10.0
 internal const val WEIGHT_MIN_KG = 30.0
 internal const val WEIGHT_MAX_KG = 300.0
 internal const val WEIGHT_DEFAULT_KG = 75.0
@@ -40,7 +41,8 @@ private const val WEIGHT_HISTORY_ENTRIES = 5
 /** [kg] rounded to 0.1 and kept within 30..300 kg; NaN becomes the minimum. */
 internal fun clampWeightKg(kg: Double): Double {
     if (kg.isNaN()) return WEIGHT_MIN_KG
-    return (kg.coerceIn(WEIGHT_MIN_KG, WEIGHT_MAX_KG) / WEIGHT_STEP_KG).roundToLong() * WEIGHT_STEP_KG
+    // Divide by the steps per kg, not multiply by 0.1: 801 * 0.1 is 80.10000000000001.
+    return (kg.coerceIn(WEIGHT_MIN_KG, WEIGHT_MAX_KG) * STEPS_PER_KG).roundToLong() / STEPS_PER_KG
 }
 
 /** Where the log sheet starts for weight: the latest entry, else the profile's weight, else 75 kg. */
