@@ -45,6 +45,9 @@ import com.boratreino.core.ui.R as CoreUiR
 /** Screen title size in sp (44 to 64 in the Monolito look). */
 private const val TITLE_SIZE = 44
 
+/** Added to each label's length when sharing the tab row, so short labels still get a comfortable pill. */
+private const val TAB_WEIGHT_PADDING = 3
+
 /**
  * One tab of the page row: the BoraChip look (Ink fill when selected, outlined otherwise, pill) with a small side padding
  * and a single line, so the four labels fit at 360 dp in English and Portuguese ("Músculos", "Resumo").
@@ -101,11 +104,13 @@ internal fun ProgressHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ProgressPage.entries.forEach { option ->
+                val label = stringResource(pageLabel(option))
+                // The tabs share the row by label length, so "Músculos" is not cut while "Força" has room to spare.
                 PageTab(
-                    label = stringResource(pageLabel(option)),
+                    label = label,
                     selected = option == page,
                     onClick = { onPage(option) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight((label.length + TAB_WEIGHT_PADDING).toFloat()),
                 )
             }
         }

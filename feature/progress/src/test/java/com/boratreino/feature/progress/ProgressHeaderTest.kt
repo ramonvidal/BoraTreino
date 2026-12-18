@@ -95,13 +95,12 @@ class ProgressHeaderTest {
     }
 
     @Test
-    fun `the four tabs have equal widths`() {
+    fun `the tabs share the row by label length, so a longer label gets a wider tab`() {
         showHeader()
 
-        val widths = listOf("Summary", "Muscles", "Strength", "Body").map {
-            compose.onNodeWithText(it).fetchSemanticsNode().size.width
-        }
-        assertEquals(1, widths.toSet().size)
+        val width = { label: String -> compose.onNodeWithText(label).fetchSemanticsNode().size.width }
+        assertTrue(width("Strength") > width("Body"))
+        assertTrue(width("Summary") > width("Body"))
     }
 
     @Test
