@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.BodyInsightRules
 import com.boratreino.core.model.MeasurementRules
 import com.boratreino.core.model.MeasurementSanityRules
-import com.boratreino.core.model.MeasurementType
 import com.boratreino.core.model.MuscleRecency
 import com.boratreino.core.model.Record
 import com.boratreino.core.model.RepRange
@@ -165,7 +164,8 @@ internal fun AnalysisContent(
     var measureType by rememberSaveable { mutableStateOf<String?>(null) }
     var logSheetOpen by rememberSaveable { mutableStateOf(false) }
     var unlikely by remember { mutableStateOf<UnlikelyMeasurement?>(null) }
-    val selectedMeasure = MeasurementType.entries.firstOrNull { it.name == measureType }
+    var unlikelyWeight by remember { mutableStateOf<UnlikelyWeight?>(null) }
+    val selectedMeasure = MeasureChoice.fromKey(measureType)
     val sections = analysisSections(state)
     val shown = if (section in sections) section else sections.firstOrNull()
     val entries = analysisItems(state, shown)
@@ -218,11 +218,14 @@ internal fun AnalysisContent(
                         measurements = state.measurements,
                         from = report.from,
                         today = report.to,
-                        selectedType = selectedMeasure,
-                        onType = { measureType = it.name },
+                        selected = selectedMeasure,
+                        onSelect = { measureType = it.key },
                         onLog = { logSheetOpen = true },
                         onDelete = { actions.onDeleteMeasurement(it.id) },
                         onUndo = actions.onUndoDeleteMeasurement,
+                        weights = state.weights,
+                        onDeleteWeight = { actions.onDeleteWeight(it.date) },
+                        onUndoWeight = actions.onUndoDeleteWeight,
                     )
                     AnalysisCard.PROPORTIONS -> ProportionsCard(report.waistHip, report.to)
                     AnalysisCard.BODY_COMPOSITION -> BodyCompositionCard(state, report.to)
@@ -235,25 +238,53 @@ internal fun AnalysisContent(
             pending = pending,
             onSave = {
                 actions.onAddMeasurement(LocalDate.now(), pending.type, pending.valueCm)
-                measureType = pending.type.name
+                measureType = MeasureChoice.Tape(pending.type).key
                 logSheetOpen = false
                 unlikely = null
             },
             onCancel = { unlikely = null },
         )
     }
+    unlikelyWeight?.let { pending ->
+        UnlikelyWeightDialog(
+            pending = pending,
+            onSave = {
+                actions.onAddWeight(pending.kg)
+                measureType = MeasureChoice.Weight.key
+                logSheetOpen = false
+                unlikelyWeight = null
+            },
+            onCancel = { unlikelyWeight = null },
+        )
+    }
     if (logSheetOpen) {
         LogMeasurementSheet(
             measurements = state.measurements,
-            initialType = selectedMeasure ?: defaultMeasurementType(state.measurements),
-            onSave = { type, valueCm ->
-                val previous = MeasurementRules.latest(state.measurements, type)?.valueCm
-                if (MeasurementSanityRules.isUnlikely(type, valueCm, previous)) {
-                    unlikely = UnlikelyMeasurement(type, valueCm, previous)
-                } else {
-                    actions.onAddMeasurement(LocalDate.now(), type, valueCm)
-                    measureType = type.name
-                    logSheetOpen = false
+            initialChoice = selectedMeasure ?: defaultMeasureChoice(state.weights, state.measurements),
+            weights = state.weights,
+            profileWeightKg = state.profile?.weightKg,
+            onSave = { choice, value ->
+                when (choice) {
+                    MeasureChoice.Weight -> {
+                        val previous = previousWeightKg(state.weights, LocalDate.now())
+                        if (MeasurementSanityRules.isUnlikelyWeight(value, previous)) {
+                            unlikelyWeight = UnlikelyWeight(value, previous)
+                        } else {
+                            actions.onAddWeight(value)
+                            measureType = choice.key
+                            logSheetOpen = false
+                        }
+                    }
+                    is MeasureChoice.Tape -> {
+                        val previous = MeasurementRules.latest(state.measurements, choice.type)?.valueCm
+                        if (MeasurementSanityRules.isUnlikely(choice.type, value, previous)) {
+                            unlikely = UnlikelyMeasurement(choice.type, value, previous)
+                        } else {
+                            actions.onAddMeasurement(LocalDate.now(), choice.type, value)
+                            measureType = choice.key
+                            logSheetOpen = false
+                        }
+                    }
                 }
             },
             onDismiss = { logSheetOpen = false },

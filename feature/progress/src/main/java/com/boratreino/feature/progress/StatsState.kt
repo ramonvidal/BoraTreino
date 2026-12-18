@@ -68,6 +68,10 @@ internal data class StatsActions(
     val onAddMeasurement: (LocalDate, MeasurementType, Double) -> Unit = { _, _, _ -> },
     val onDeleteMeasurement: (Long) -> Unit = {},
     val onUndoDeleteMeasurement: (BodyMeasurement) -> Unit = {},
+    /** Saves today's weight in kg; today's entry is replaced. */
+    val onAddWeight: (Double) -> Unit = {},
+    val onDeleteWeight: (LocalDate) -> Unit = {},
+    val onUndoDeleteWeight: (WeightEntry) -> Unit = {},
     /** Opens the Analysis level, scrolled to [card] (null = top). */
     val onOpenAnalysis: (AnalysisCard?) -> Unit = {},
     /** Opens the Calendar tab through :app. */

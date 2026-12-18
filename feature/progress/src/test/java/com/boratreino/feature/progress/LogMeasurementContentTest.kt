@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.BodyMeasurement
 import com.boratreino.core.model.MeasurementType
+import com.boratreino.core.model.WeightEntry
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -50,12 +51,20 @@ class LogMeasurementContentTest {
 
     private fun sheet(
         measurements: List<BodyMeasurement> = emptyList(),
-        initial: MeasurementType = MeasurementType.WAIST,
-        onSave: (MeasurementType, Double) -> Unit = { _, _ -> },
+        initial: MeasureChoice = MeasureChoice.Tape(MeasurementType.WAIST),
+        weights: List<WeightEntry> = emptyList(),
+        profileWeightKg: Double? = null,
+        onSave: (MeasureChoice, Double) -> Unit = { _, _ -> },
     ) {
         compose.setContent {
             StatsCardHost {
-                LogMeasurementContent(measurements = measurements, initialType = initial, onSave = onSave)
+                LogMeasurementContent(
+                    measurements = measurements,
+                    initialChoice = initial,
+                    onSave = onSave,
+                    weights = weights,
+                    profileWeightKg = profileWeightKg,
+                )
             }
         }
     }
@@ -94,7 +103,7 @@ class LogMeasurementContentTest {
 
     @Test
     fun `a type chip changes the value the sheet starts at`() {
-        sheet(measurements = listOf(waist(1, today, 82.5)), initial = MeasurementType.WAIST)
+        sheet(measurements = listOf(waist(1, today, 82.5)), initial = MeasureChoice.Tape(MeasurementType.WAIST))
         shown("82.5 cm")
 
         compose.onNodeWithText("Chest").performClick()
@@ -109,39 +118,39 @@ class LogMeasurementContentTest {
 
     @Test
     fun `save reports the type and the value that is shown`() {
-        val saved = mutableListOf<Pair<MeasurementType, Double>>()
+        val saved = mutableListOf<Pair<MeasureChoice, Double>>()
         sheet(
             measurements = listOf(waist(1, today, 82.5)),
-            initial = MeasurementType.WAIST,
+            initial = MeasureChoice.Tape(MeasurementType.WAIST),
             onSave = { type, cm -> saved += type to cm },
         )
 
         compose.onNodeWithContentDescription("Increase Value in cm").performClick()
         compose.onNodeWithText("Save").performClick()
 
-        assertEquals(listOf(MeasurementType.WAIST to 83.0), saved)
+        assertEquals(listOf(MeasureChoice.Tape(MeasurementType.WAIST) to 83.0), saved)
     }
 
     @Test
     fun `save after choosing another type reports that type at its start value`() {
-        val saved = mutableListOf<Pair<MeasurementType, Double>>()
+        val saved = mutableListOf<Pair<MeasureChoice, Double>>()
         sheet(onSave = { type, cm -> saved += type to cm })
 
         compose.onNodeWithText("Hips").performClick()
         compose.onNodeWithText("Save").performClick()
 
-        assertEquals(listOf(MeasurementType.HIPS to 80.0), saved)
+        assertEquals(listOf(MeasureChoice.Tape(MeasurementType.HIPS) to 80.0), saved)
     }
 
     @Test
     fun `save after choosing calf reports calf at its start value`() {
-        val saved = mutableListOf<Pair<MeasurementType, Double>>()
+        val saved = mutableListOf<Pair<MeasureChoice, Double>>()
         sheet(onSave = { type, cm -> saved += type to cm })
 
         compose.onNodeWithText("Calf").performClick()
         compose.onNodeWithText("Save").performClick()
 
-        assertEquals(listOf(MeasurementType.CALF to 80.0), saved)
+        assertEquals(listOf(MeasureChoice.Tape(MeasurementType.CALF) to 80.0), saved)
     }
 
     @Test
@@ -193,5 +202,73 @@ class LogMeasurementContentTest {
         advanceTo(2_500)
 
         shown("10 cm")
+    }
+
+    // Weight
+
+    private fun weightEntry(date: LocalDate, kg: Double) = WeightEntry(date, kg)
+
+    @Test
+    fun `the weight sheet starts at the latest weight in kg`() {
+        sheet(
+            initial = MeasureChoice.Weight,
+            weights = listOf(weightEntry(today, 82.4), weightEntry(today.minusDays(9), 90.0)),
+            profileWeightKg = 70.0,
+        )
+
+        shown("82.4 kg")
+    }
+
+    @Test
+    fun `without weights the weight sheet starts at the profile weight`() {
+        sheet(initial = MeasureChoice.Weight, profileWeightKg = 70.0)
+        shown("70 kg")
+    }
+
+    @Test
+    fun `without weights or a profile the weight sheet starts at 75 kg`() {
+        sheet(initial = MeasureChoice.Weight)
+
+        shown("75 kg")
+    }
+
+    @Test
+    fun `the weight plus and minus buttons change the value by a tenth of a kilo`() {
+        sheet(initial = MeasureChoice.Weight, weights = listOf(weightEntry(today, 82.4)))
+
+        compose.onNodeWithContentDescription("Increase Value in kg").performClick()
+        shown("82.5 kg")
+
+        compose.onNodeWithContentDescription("Decrease Value in kg").performClick()
+        compose.onNodeWithContentDescription("Decrease Value in kg").performClick()
+        shown("82.3 kg")
+    }
+
+    @Test
+    fun `save reports Weight and the stepped kg`() {
+        val saved = mutableListOf<Pair<MeasureChoice, Double>>()
+        sheet(
+            initial = MeasureChoice.Weight,
+            weights = listOf(weightEntry(today, 82.4)),
+            onSave = { choice, kg -> saved += choice to kg },
+        )
+
+        compose.onNodeWithContentDescription("Increase Value in kg").performClick()
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(1, saved.size)
+        assertEquals(MeasureChoice.Weight, saved.single().first)
+        assertEquals(82.5, saved.single().second, 0.0001)
+    }
+
+    @Test
+    fun `choosing the weight chip switches the sheet to kg`() {
+        sheet(weights = listOf(weightEntry(today, 82.4)))
+        shown("80 cm")
+
+        compose.onNodeWithText("Weight").performClick()
+
+        shown("82.4 kg")
+        assertEquals(0, count("80 cm"))
     }
 }

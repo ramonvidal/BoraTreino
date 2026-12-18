@@ -91,6 +91,9 @@ internal fun ProgressShell(
             onAddMeasurement = statsViewModel::addMeasurement,
             onDeleteMeasurement = statsViewModel::deleteMeasurement,
             onUndoDeleteMeasurement = statsViewModel::undoDeleteMeasurement,
+            onAddWeight = statsViewModel::addWeight,
+            onDeleteWeight = statsViewModel::deleteWeight,
+            onUndoDeleteWeight = statsViewModel::undoDeleteWeight,
             onOpenAnalysis = { card ->
                 anchor = card?.name
                 analysisSection = (card?.let(::sectionOf) ?: AnalysisSection.MUSCLES).name

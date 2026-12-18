@@ -122,7 +122,7 @@
     <string name="stats_muscles_title">Muscles</string>
     <string name="stats_body_extremes">Most trained: %1$s (%2$s a week); least: %3$s (%4$s a week)</string>
     <string name="stats_relative_title">Strength per body weight</string>
-    <string name="stats_relative_hint">Log your weight in Settings to see strength per body weight.</string>
+    <string name="stats_relative_hint">Log your weight in Measurements to see strength per body weight.</string>
     <string name="stats_relative_value">%1$s ×</string>
     <string name="stats_relative_note">Times your body weight (%1$s kg), by estimated 1RM</string>
     <string name="stats_vs_weight_title">Body weight and strength together</string>
@@ -164,6 +164,13 @@
     <string name="stats_measure_deleted">Measurement deleted</string>
     <string name="stats_measure_chart">%1$s: %2$s cm to %3$s cm</string>
     <string name="stats_measure_value_description">Value in cm</string>
+    <string name="stats_weight_value">%1$s kg</string>
+    <string name="stats_weight_change">%1$s kg in the period</string>
+    <string name="stats_weight_empty">No weight logged yet</string>
+    <string name="stats_weight_delete">Delete weight of %1$s</string>
+    <string name="stats_weight_deleted">Weight deleted</string>
+    <string name="stats_weight_chart">%1$s: %2$s kg to %3$s kg</string>
+    <string name="stats_weight_value_description">Value in kg</string>
     <string name="stats_page_body">Body</string>
     <string name="stats_page_strength">Strength</string>
     <string name="stats_page_habit">Habit</string>

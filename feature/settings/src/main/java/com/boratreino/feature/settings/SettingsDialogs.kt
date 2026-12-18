@@ -21,30 +21,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.boratreino.core.ui.R as CoreUiR
 
-@Composable
-internal fun WeightConfirmDialog(confirm: WeightConfirm, actions: SettingsActions) {
-    val previous = confirm.previousKg
-    val message = if (previous == null) {
-        stringResource(R.string.settings_weight_confirm_message_first, confirm.kg.plain())
-    } else {
-        stringResource(R.string.settings_weight_confirm_message, confirm.kg.plain(), previous.plain())
-    }
-    AlertDialog(
-        onDismissRequest = actions.onDismissWeight,
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = actions.onConfirmWeight, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(CoreUiR.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onDismissWeight, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(CoreUiR.string.cancel))
-            }
-        },
-    )
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TimeDialog(state: SettingsUiState, actions: SettingsActions) {

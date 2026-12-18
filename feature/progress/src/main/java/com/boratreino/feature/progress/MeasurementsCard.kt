@@ -52,6 +52,7 @@ import com.boratreino.core.model.BodyTrendRules
 import com.boratreino.core.model.MeasurementRules
 import com.boratreino.core.model.MeasurementType
 import com.boratreino.core.model.TrendRules
+import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.ui.BoraButton
 import com.boratreino.core.ui.BoraButtonStyle
 import com.boratreino.core.ui.BoraChip
@@ -93,12 +94,28 @@ internal fun MeasurementType.label(): String = stringResource(
 )
 
 @Composable
+internal fun MeasureChoice.label(): String = when (this) {
+    MeasureChoice.Weight -> stringResource(R.string.progress_metric_weight)
+    is MeasureChoice.Tape -> type.label()
+}
+
+@Composable
+private fun kgText(kg: Double): String = stringResource(R.string.stats_weight_value, formatDecimal(kg, 1))
+
+/** "+0.4" / "-1.2" / "0": one decimal, dropped when whole. */
+private fun signedDecimal(value: Double): String {
+    val text = formatDecimal(value, 1)
+    return if (value > 0 && !text.startsWith("+")) "+$text" else text
+}
+
+@Composable
 private fun cmText(valueCm: Double): String = stringResource(R.string.stats_measure_value, formatDecimal(valueCm, 1))
 
 /**
  * Body measurements: type chips, the latest value, its change over the period [from], a line chart,
  * the last entries (each with a delete icon and an Undo row afterwards) and the "Log measurement"
- * button. [selectedType] null means the default type. Drawn from its arguments alone.
+ * button. [selected] null means the default choice. Weight (from [weights], newest first) is the first chip
+ * and shows the same things in kg. Drawn from its arguments alone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -106,15 +123,19 @@ internal fun MeasurementsCard(
     measurements: List<BodyMeasurement>,
     from: LocalDate?,
     today: LocalDate,
-    selectedType: MeasurementType?,
-    onType: (MeasurementType) -> Unit,
+    selected: MeasureChoice?,
+    onSelect: (MeasureChoice) -> Unit,
     onLog: () -> Unit,
     onDelete: (BodyMeasurement) -> Unit,
     onUndo: (BodyMeasurement) -> Unit,
     modifier: Modifier = Modifier,
+    weights: List<WeightEntry> = emptyList(),
+    onDeleteWeight: (WeightEntry) -> Unit = {},
+    onUndoWeight: (WeightEntry) -> Unit = {},
 ) {
-    val type = selectedType ?: defaultMeasurementType(measurements)
+    val choice = selected ?: defaultMeasureChoice(weights, measurements)
     var deleted by remember { mutableStateOf<BodyMeasurement?>(null) }
+    var deletedWeight by remember { mutableStateOf<WeightEntry?>(null) }
     var smooth by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(deleted) {
         if (deleted != null) {
@@ -122,77 +143,54 @@ internal fun MeasurementsCard(
             deleted = null
         }
     }
+    LaunchedEffect(deletedWeight) {
+        if (deletedWeight != null) {
+            delay(UNDO_MILLIS)
+            deletedWeight = null
+        }
+    }
     StatsCard(stringResource(R.string.stats_measure_title), modifier) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MeasurementType.entries.forEach { entry ->
-                BoraChip(label = entry.label(), selected = entry == type, onClick = { onType(entry) })
+            MeasureChoice.all.forEach { entry ->
+                BoraChip(label = entry.label(), selected = entry == choice, onClick = { onSelect(entry) })
             }
         }
-        val latest = MeasurementRules.latest(measurements, type)
-        if (latest == null) {
-            Text(
-                stringResource(R.string.stats_measure_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 6.dp),
+        when (choice) {
+            MeasureChoice.Weight -> WeightBody(
+                weights = weights,
+                from = from,
+                today = today,
+                smooth = smooth,
+                onSmooth = { smooth = it },
+                onDelete = {
+                    deletedWeight = it
+                    onDeleteWeight(it)
+                },
             )
-        } else {
-            val series = MeasurementRules.series(measurements, type, from)
-            Text(cmText(latest.valueCm), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            MeasurementRules.change(series)?.let { change ->
-                Text(
-                    stringResource(R.string.stats_measure_change, signedPercentNumber(change)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            val trendPoints = remember(series) { series.map { it.date to it.valueCm } }
-            if (series.size >= 2) {
-                val smoothed = remember(trendPoints, smooth) {
-                    if (smooth) BodyTrendRules.ewma(trendPoints).map { it.second } else null
-                }
-                MeasurementChart(series.map { it.valueCm }, type.label(), smoothed = smoothed)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                    Text(formatShortDate(series.first().date, today), style = MaterialTheme.typography.labelMedium, color = muted)
-                    Text(formatShortDate(series.last().date, today), style = MaterialTheme.typography.labelMedium, color = muted)
-                }
-                SmoothSwitch(smooth, onChange = { smooth = it })
-            }
-            val trend = remember(trendPoints) { TrendRules.verdict(trendPoints, minPoints = BodyTrendRules.MIN_BODY_POINTS) }
-            Text(
-                trendVerdictText(trend, R.string.stats_measure_value, digits = 1, noun = TrendNoun.MEASUREMENTS),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            is MeasureChoice.Tape -> TapeBody(
+                measurements = measurements,
+                type = choice.type,
+                from = from,
+                today = today,
+                smooth = smooth,
+                onSmooth = { smooth = it },
+                onDelete = {
+                    deleted = it
+                    onDelete(it)
+                },
             )
-            Text(
-                stringResource(R.string.stats_measure_history),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            measurementHistory(measurements, type).forEach { entry ->
-                MeasurementRow(entry, today, onDelete = {
-                    deleted = entry
-                    onDelete(entry)
-                })
-            }
         }
         deleted?.let { gone ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.stats_measure_deleted),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                BoraButton(
-                    text = stringResource(CoreUiR.string.undo),
-                    onClick = {
-                        onUndo(gone)
-                        deleted = null
-                    },
-                    style = BoraButtonStyle.Text,
-                )
-            }
+            UndoRow(R.string.stats_measure_deleted, onUndo = {
+                onUndo(gone)
+                deleted = null
+            })
+        }
+        deletedWeight?.let { gone ->
+            UndoRow(R.string.stats_weight_deleted, onUndo = {
+                onUndoWeight(gone)
+                deletedWeight = null
+            })
         }
         BoraButton(
             text = stringResource(R.string.stats_measure_log),
@@ -204,18 +202,162 @@ internal fun MeasurementsCard(
 }
 
 @Composable
+private fun UndoRow(@StringRes messageRes: Int, onUndo: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(messageRes),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        BoraButton(text = stringResource(CoreUiR.string.undo), onClick = onUndo, style = BoraButtonStyle.Text)
+    }
+}
+
+/** What one chip shows besides its history: the latest value, the change, the chart, the smooth switch and the trend. */
+@Composable
+private fun MeasureSeries(
+    latestText: String,
+    changeText: String?,
+    points: List<Pair<LocalDate, Double>>,
+    name: String,
+    @StringRes chartRes: Int,
+    @StringRes valueRes: Int,
+    today: LocalDate,
+    smooth: Boolean,
+    onSmooth: (Boolean) -> Unit,
+) {
+    Text(latestText, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    changeText?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (points.size >= 2) {
+        val smoothed = remember(points, smooth) {
+            if (smooth) BodyTrendRules.ewma(points).map { it.second } else null
+        }
+        MeasurementChart(points.map { it.second }, name, smoothed = smoothed, descriptionRes = chartRes)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(formatShortDate(points.first().first, today), style = MaterialTheme.typography.labelMedium, color = muted)
+            Text(formatShortDate(points.last().first, today), style = MaterialTheme.typography.labelMedium, color = muted)
+        }
+        SmoothSwitch(smooth, onChange = onSmooth)
+    }
+    val trend = remember(points) { TrendRules.verdict(points, minPoints = BodyTrendRules.MIN_BODY_POINTS) }
+    Text(
+        trendVerdictText(trend, valueRes, digits = 1, noun = TrendNoun.MEASUREMENTS),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+        stringResource(R.string.stats_measure_history),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun EmptyLine(@StringRes textRes: Int) {
+    Text(
+        stringResource(textRes),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(vertical = 6.dp),
+    )
+}
+
+@Composable
+private fun TapeBody(
+    measurements: List<BodyMeasurement>,
+    type: MeasurementType,
+    from: LocalDate?,
+    today: LocalDate,
+    smooth: Boolean,
+    onSmooth: (Boolean) -> Unit,
+    onDelete: (BodyMeasurement) -> Unit,
+) {
+    val latest = MeasurementRules.latest(measurements, type)
+    if (latest == null) {
+        EmptyLine(R.string.stats_measure_empty)
+        return
+    }
+    val series = MeasurementRules.series(measurements, type, from)
+    val points = remember(series) { series.map { it.date to it.valueCm } }
+    MeasureSeries(
+        latestText = cmText(latest.valueCm),
+        changeText = MeasurementRules.change(series)?.let {
+            stringResource(R.string.stats_measure_change, signedPercentNumber(it))
+        },
+        points = points,
+        name = type.label(),
+        chartRes = R.string.stats_measure_chart,
+        valueRes = R.string.stats_measure_value,
+        today = today,
+        smooth = smooth,
+        onSmooth = onSmooth,
+    )
+    measurementHistory(measurements, type).forEach { entry ->
+        MeasurementRow(entry, today, onDelete = { onDelete(entry) })
+    }
+}
+
+@Composable
+private fun WeightBody(
+    weights: List<WeightEntry>,
+    from: LocalDate?,
+    today: LocalDate,
+    smooth: Boolean,
+    onSmooth: (Boolean) -> Unit,
+    onDelete: (WeightEntry) -> Unit,
+) {
+    val latest = latestWeight(weights)
+    if (latest == null) {
+        EmptyLine(R.string.stats_weight_empty)
+        return
+    }
+    val points = remember(weights, from) { weightSeries(weights, from) }
+    MeasureSeries(
+        latestText = kgText(latest.kg),
+        changeText = weightChange(points)?.let { stringResource(R.string.stats_weight_change, signedDecimal(it)) },
+        points = points,
+        name = stringResource(R.string.progress_metric_weight),
+        chartRes = R.string.stats_weight_chart,
+        valueRes = R.string.stats_weight_value,
+        today = today,
+        smooth = smooth,
+        onSmooth = onSmooth,
+    )
+    weightHistory(weights).forEach { entry ->
+        ValueRow(
+            dateText = formatShortDate(entry.date, today),
+            valueText = kgText(entry.kg),
+            deleteDescriptionRes = R.string.stats_weight_delete,
+            onDelete = { onDelete(entry) },
+        )
+    }
+}
+
+@Composable
 private fun MeasurementRow(entry: BodyMeasurement, today: LocalDate, onDelete: () -> Unit) {
-    val dateText = formatShortDate(entry.date, today)
+    ValueRow(
+        dateText = formatShortDate(entry.date, today),
+        valueText = cmText(entry.valueCm),
+        deleteDescriptionRes = R.string.stats_measure_delete,
+        onDelete = onDelete,
+    )
+}
+
+@Composable
+private fun ValueRow(dateText: String, valueText: String, @StringRes deleteDescriptionRes: Int, onDelete: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(dateText, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(cmText(entry.valueCm), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Text(valueText, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         IconButton(onClick = onDelete) {
             Icon(
                 painterResource(CoreUiR.drawable.ic_delete),
-                contentDescription = stringResource(R.string.stats_measure_delete, dateText),
+                contentDescription = stringResource(deleteDescriptionRes, dateText),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -302,56 +444,71 @@ private fun chartOffsets(values: List<Double>, low: Double, high: Double, width:
 @Composable
 internal fun LogMeasurementSheet(
     measurements: List<BodyMeasurement>,
-    initialType: MeasurementType,
-    onSave: (MeasurementType, Double) -> Unit,
+    initialChoice: MeasureChoice,
+    onSave: (MeasureChoice, Double) -> Unit,
     onDismiss: () -> Unit,
+    weights: List<WeightEntry> = emptyList(),
+    profileWeightKg: Double? = null,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        LogMeasurementContent(measurements, initialType, onSave)
+        LogMeasurementContent(measurements, initialChoice, onSave, weights = weights, profileWeightKg = profileWeightKg)
     }
 }
 
-/** Type chips, a big value with minus and plus (no keyboard) and Save; starts at the type's latest value or 80 cm. */
+/**
+ * Chips (weight first), a big value with minus and plus (no keyboard) and Save. Starts at the choice's latest value:
+ * for tape 80 cm and steps of 0.5; for weight the latest weight, else the profile's, else 75 kg, steps of 0.1 kg.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LogMeasurementContent(
     measurements: List<BodyMeasurement>,
-    initialType: MeasurementType,
-    onSave: (MeasurementType, Double) -> Unit,
+    initialChoice: MeasureChoice,
+    onSave: (MeasureChoice, Double) -> Unit,
     modifier: Modifier = Modifier,
+    weights: List<WeightEntry> = emptyList(),
+    profileWeightKg: Double? = null,
 ) {
-    var type by remember { mutableStateOf(initialType) }
-    var value by remember(type) { mutableDoubleStateOf(measurementStart(measurements, type)) }
+    var choice by remember { mutableStateOf(initialChoice) }
+    var value by remember(choice) {
+        mutableDoubleStateOf(
+            when (val c = choice) {
+                MeasureChoice.Weight -> weightStart(weights, profileWeightKg)
+                is MeasureChoice.Tape -> measurementStart(measurements, c.type)
+            },
+        )
+    }
+    val isWeight = choice == MeasureChoice.Weight
     Column(
         modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(R.string.stats_measure_log), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MeasurementType.entries.forEach { entry ->
-                BoraChip(label = entry.label(), selected = entry == type, onClick = { type = entry })
+            MeasureChoice.all.forEach { entry ->
+                BoraChip(label = entry.label(), selected = entry == choice, onClick = { choice = entry })
             }
         }
-        val valueDescription = stringResource(R.string.stats_measure_value_description)
+        val valueDescription = stringResource(if (isWeight) R.string.stats_weight_value_description else R.string.stats_measure_value_description)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             StepButton(CoreUiR.drawable.ic_remove, stringResource(CoreUiR.string.stepper_minus, valueDescription)) {
-                value = MeasurementRules.clamp(value - MeasurementRules.STEP_CM)
+                value = if (isWeight) clampWeightKg(value - WEIGHT_STEP_KG) else MeasurementRules.clamp(value - MeasurementRules.STEP_CM)
             }
             Text(
-                cmText(value),
+                if (isWeight) kgText(value) else cmText(value),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.weight(1f).semantics { contentDescription = valueDescription },
             )
             StepButton(CoreUiR.drawable.ic_add, stringResource(CoreUiR.string.stepper_plus, valueDescription)) {
-                value = MeasurementRules.clamp(value + MeasurementRules.STEP_CM)
+                value = if (isWeight) clampWeightKg(value + WEIGHT_STEP_KG) else MeasurementRules.clamp(value + MeasurementRules.STEP_CM)
             }
         }
         Spacer(Modifier.height(4.dp))
         BoraButton(
             text = stringResource(CoreUiR.string.save),
-            onClick = { onSave(type, value) },
+            onClick = { onSave(choice, value) },
             modifier = Modifier.fillMaxWidth(),
         )
     }

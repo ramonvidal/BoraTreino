@@ -440,72 +440,38 @@ class SettingsViewModelBodyTest {
         assertTrue(body.showEstimate)
     }
 
-    // Weights
+    // Weights (logged in Progress; Settings only shows the newest one when there is no profile)
 
     @Test
-    fun `logging the weight adds it for today`() = runTest {
+    fun `typing the profile weight does not log a weight entry`() = runTest {
         start()
         fillMale()
-
-        type(BodyField.LOG_WEIGHT, "79.5")
-
-        assertEquals(listOf(today to 79.5), fake.addedWeights)
-        assertNull(body.dialog)
-    }
-
-    @Test
-    fun `logging the weight updates a complete profile`() = runTest {
-        start()
-        fillMale()
-
-        type(BodyField.LOG_WEIGHT, "79.5")
-
-        assertEquals(79.5, fake.profileFlow.value!!.weightKg, 1e-9)
-        assertEquals(79.5, body.draft.weightKg!!, 1e-9)
-        assertEquals(WeightEntry(today, 79.5), body.weights.first())
-    }
-
-    @Test
-    fun `logging the weight can complete the profile`() = runTest {
-        start()
-        viewModel.setBodySex(Sex.MALE)
-        type(BodyField.BIRTH_YEAR, "1990")
-        type(BodyField.HEIGHT, "180")
-        assertNull(fake.profileFlow.value)
-
-        type(BodyField.LOG_WEIGHT, "81")
-
-        assertEquals(male.copy(weightKg = 81.0), fake.profileFlow.value)
-    }
-
-    @Test
-    fun `logging the weight without a complete profile creates none`() = runTest {
-        start()
-        viewModel.setBodySex(Sex.MALE)
-
-        type(BodyField.LOG_WEIGHT, "79.5")
-
-        assertEquals(listOf(today to 79.5), fake.addedWeights)
-        assertNull(fake.profileFlow.value)
-        assertTrue(fake.savedProfiles.isEmpty())
-    }
-
-    @Test
-    fun `a weight out of range is not logged`() = runTest {
-        start()
-
-        type(BodyField.LOG_WEIGHT, "29")
 
         assertTrue(fake.addedWeights.isEmpty())
-        assertTrue(body.dialogError)
+        assertEquals(80.0, fake.profileFlow.value!!.weightKg, 1e-9)
     }
 
     @Test
-    fun `only the five latest weights are listed`() = runTest {
-        fake.weightsFlow.value = (1..7).map { WeightEntry(LocalDate.of(2026, 10, 30).minusDays(it.toLong()), 80.0 + it) }
+    fun `with no profile and nothing typed the weight row shows the newest logged weight`() = runTest {
+        fake.weightsFlow.value = listOf(WeightEntry(today, 79.5), WeightEntry(today.minusDays(9), 82.0))
         start()
 
-        assertEquals(5, body.weights.size)
-        assertEquals(fake.weightsFlow.value.take(5), body.weights)
+        assertEquals(79.5, body.draft.weightKg!!, 1e-9)
+    }
+
+    @Test
+    fun `with a profile the weight row shows the profile weight`() = runTest {
+        fake.profileFlow.value = male
+        fake.weightsFlow.value = listOf(WeightEntry(today, 79.5))
+        start()
+
+        assertEquals(80.0, body.draft.weightKg!!, 1e-9)
+    }
+
+    @Test
+    fun `with no profile and no logged weight the weight row is empty`() = runTest {
+        start()
+
+        assertNull(body.draft.weightKg)
     }
 }

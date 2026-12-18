@@ -1,20 +1,10 @@
 package com.boratreino.feature.settings
 
 import com.boratreino.core.model.Sex
-import com.boratreino.core.model.WeightEntry
-import java.time.LocalDate
 
 /** Fixed states of the "Your body" card for the screenshots. */
 internal object SettingsBodySamples {
     private val filledDraft = BodyDraft(Sex.MALE, birthYear = 1990, heightCm = 180, weightKg = 80.0)
-
-    val weights = listOf(
-        WeightEntry(LocalDate.of(2026, 11, 5), 79.5),
-        WeightEntry(LocalDate.of(2026, 11, 2), 80.0),
-        WeightEntry(LocalDate.of(2026, 10, 29), 80.5),
-        WeightEntry(LocalDate.of(2026, 10, 26), 81.0),
-        WeightEntry(LocalDate.of(2026, 10, 22), 81.5),
-    )
 
     /** Nothing typed yet. */
     val empty = BodyCardState(maxBirthYear = 2016)
@@ -34,9 +24,7 @@ internal object SettingsBodySamples {
 
     val manualBasal = filled.copy(draft = filledDraft.copy(manualBmrKcal = 1500), basalKcal = 1500, restDayKcal = 1800)
 
-    val withWeights = filled.copy(weights = weights)
-
-    val switchedOff = withWeights.copy(showEstimate = false)
+    val switchedOff = filled.copy(showEstimate = false)
 
     // Number pad states
 
@@ -47,6 +35,4 @@ internal object SettingsBodySamples {
     val dialogWeight = filled.copy(dialog = BodyField.WEIGHT)
 
     val dialogBasal = filled.copy(dialog = BodyField.BASAL)
-
-    val dialogLogWeight = withWeights.copy(dialog = BodyField.LOG_WEIGHT)
 }

@@ -306,7 +306,7 @@ feature/progress,stats_body_muscle_detail,,%1$s: %2$s sets a week (%3$s direct),
 feature/progress,stats_muscles_title,,Muscles,Músculos
 feature/progress,stats_body_extremes,,Most trained: %1$s (%2$s a week); least: %3$s (%4$s a week),Mais treinado: %1$s (%2$s por semana); menos: %3$s (%4$s por semana)
 feature/progress,stats_relative_title,,Strength per body weight,Força por peso corporal
-feature/progress,stats_relative_hint,,Log your weight in Settings to see strength per body weight.,Registre seu peso nas Configurações pra ver a força por peso corporal.
+feature/progress,stats_relative_hint,,Log your weight in Measurements to see strength per body weight.,Registre seu peso em Medidas pra ver a força por peso corporal.
 feature/progress,stats_relative_value,,%1$s ×,%1$s ×
 feature/progress,stats_relative_note,,"Times your body weight (%1$s kg), by estimated 1RM","Vezes o seu peso corporal (%1$s kg), pelo 1RM estimado"
 feature/progress,stats_vs_weight_title,,Body weight and strength together,Peso corporal e força juntos
@@ -346,6 +346,13 @@ feature/progress,stats_measure_delete,,Delete measurement of %1$s,Apagar medida 
 feature/progress,stats_measure_deleted,,Measurement deleted,Medida apagada
 feature/progress,stats_measure_chart,,%1$s: %2$s cm to %3$s cm,%1$s: de %2$s cm a %3$s cm
 feature/progress,stats_measure_value_description,,Value in cm,Valor em cm
+feature/progress,stats_weight_value,,%1$s kg,%1$s kg
+feature/progress,stats_weight_change,,%1$s kg in the period,%1$s kg no período
+feature/progress,stats_weight_empty,,No weight logged yet,Nenhum peso registrado ainda
+feature/progress,stats_weight_delete,,Delete weight of %1$s,Apagar peso de %1$s
+feature/progress,stats_weight_deleted,,Weight deleted,Peso apagado
+feature/progress,stats_weight_chart,,%1$s: %2$s kg to %3$s kg,%1$s: de %2$s kg a %3$s kg
+feature/progress,stats_weight_value_description,,Value in kg,Valor em kg
 feature/progress,stats_page_body,,Body,Corpo
 feature/progress,stats_page_strength,,Strength,Força
 feature/progress,stats_page_habit,,Habit,Hábito
@@ -848,8 +855,6 @@ feature/settings,settings_auto_backup_never,,Not yet,Ainda não
 feature/settings,settings_auto_backup_failed,,Couldn't write to the folder. Pick it again.,Não deu pra gravar na pasta. Escolha ela de novo.
 feature/settings,settings_auto_backup_pick,,Pick the folder again,Escolher a pasta de novo
 feature/settings,settings_auto_backup_now,,Back up now,Fazer backup agora
-feature/settings,settings_weight_confirm_message,,Save %1$s kg? Your last weight was %2$s kg.,Salvar %1$s kg? Seu último peso foi %2$s kg.
-feature/settings,settings_weight_confirm_message_first,,Save %1$s kg?,Salvar %1$s kg?
 feature/settings,settings_import_title,,Import backup,Importar backup
 feature/settings,settings_import_message,,Replace everything on this phone with this backup? %1$s.,Trocar tudo neste celular por este backup? %1$s.
 feature/settings,settings_import_message_dates,,Replace everything on this phone with this backup? %1$s (%2$s).,Trocar tudo neste celular por este backup? %1$s (%2$s).
@@ -874,6 +879,7 @@ feature/settings,settings_body_sex_female,,Female,Feminino
 feature/settings,settings_body_birth_year,,Birth year,Ano de nascimento
 feature/settings,settings_body_height,,Height (cm),Altura (cm)
 feature/settings,settings_body_weight,,Weight (kg),Peso (kg)
+feature/settings,settings_body_weight_hint,,Log your weight over time in Progress › Measurements.,Registre seu peso ao longo do tempo em Evolução › Medidas.
 feature/settings,settings_body_basal,,I know my basal rate (kcal),Eu sei meu metabolismo basal (kcal)
 feature/settings,settings_body_basal_dialog,,"Basal rate (kcal, 0 = use the formula)","Metabolismo basal (kcal, 0 = usar a fórmula)"
 feature/settings,settings_body_not_set,,Not set,Não definido
@@ -886,9 +892,6 @@ feature/settings,settings_body_goal_over,,Goal: +%1$d %% over your estimated nee
 feature/settings,settings_body_goal_under,,Goal: %1$d %% under your estimated need,Meta: %1$d %% abaixo da sua necessidade estimada
 feature/settings,settings_body_estimate,,Estimated basal rate: %1$s kcal; rest day: about %2$s kcal,Metabolismo basal estimado: %1$s kcal; dia de descanso: cerca de %2$s kcal
 feature/settings,settings_body_estimate_note,,"These are estimates, not medical advice.","São estimativas, não orientação médica."
-feature/settings,settings_body_log_weight,,Log today's weight,Registrar o peso de hoje
-feature/settings,settings_body_log_weight_dialog,,Today's weight (kg),Peso de hoje (kg)
-feature/settings,settings_body_recent_weights,,Recent weights,Pesos recentes
 feature/settings,settings_body_show_estimate,,Show daily energy estimate,Mostrar estimativa de energia diária
 feature/settings,settings_body_range_error,,Enter a value from %1$s to %2$s,Digite um valor de %1$s a %2$s
 feature/setup,setup_step_of,,Step %1$d of %2$d,Passo %1$d de %2$d

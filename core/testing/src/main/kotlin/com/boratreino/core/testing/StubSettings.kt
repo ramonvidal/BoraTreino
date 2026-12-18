@@ -57,6 +57,7 @@ open class StubBodySettings(
     override suspend fun setProfile(profile: BodyProfile) = Unit
     override val weights: Flow<List<WeightEntry>> = MutableStateFlow(weights)
     override suspend fun addWeight(date: LocalDate, kg: Double) = Unit
+    override suspend fun removeWeight(date: LocalDate) = Unit
     override val showEnergyEstimate: Flow<Boolean> = MutableStateFlow(showEnergyEstimate)
     override suspend fun setShowEnergyEstimate(show: Boolean) = Unit
 }

@@ -129,6 +129,9 @@ private fun MutedLine(text: String) {
 /** A measurement waiting for the owner's OK because [com.boratreino.core.model.MeasurementSanityRules] flagged it. */
 internal data class UnlikelyMeasurement(val type: MeasurementType, val valueCm: Double, val previousCm: Double?)
 
+/** A weight waiting for the owner's OK because [com.boratreino.core.model.MeasurementSanityRules] flagged it. */
+internal data class UnlikelyWeight(val kg: Double, val previousKg: Double?)
+
 /** "Save 51 cm for chest? Your last was 108 cm." with Save and Cancel; the value is not stored before Save. */
 @Composable
 internal fun UnlikelyMeasurementDialog(
@@ -136,16 +139,42 @@ internal fun UnlikelyMeasurementDialog(
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val value = stringResource(R.string.stats_measure_value, formatDecimal(pending.valueCm, 1))
-    val type = pending.type.label().lowercase()
-    val message = pending.previousCm?.let { previous ->
-        stringResource(
-            R.string.stats_measure_unlikely_with_previous,
-            value,
-            type,
-            stringResource(R.string.stats_measure_value, formatDecimal(previous, 1)),
-        )
-    } ?: stringResource(R.string.stats_measure_unlikely_no_previous, value, type)
+    UnlikelyValueDialog(
+        value = stringResource(R.string.stats_measure_value, formatDecimal(pending.valueCm, 1)),
+        name = pending.type.label().lowercase(),
+        previous = pending.previousCm?.let { stringResource(R.string.stats_measure_value, formatDecimal(it, 1)) },
+        onSave = onSave,
+        onCancel = onCancel,
+    )
+}
+
+/** The same dialog for a weight in kg. */
+@Composable
+internal fun UnlikelyWeightDialog(
+    pending: UnlikelyWeight,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    UnlikelyValueDialog(
+        value = stringResource(R.string.stats_weight_value, formatDecimal(pending.kg, 1)),
+        name = stringResource(R.string.progress_metric_weight).lowercase(),
+        previous = pending.previousKg?.let { stringResource(R.string.stats_weight_value, formatDecimal(it, 1)) },
+        onSave = onSave,
+        onCancel = onCancel,
+    )
+}
+
+@Composable
+private fun UnlikelyValueDialog(
+    value: String,
+    name: String,
+    previous: String?,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val message = previous?.let {
+        stringResource(R.string.stats_measure_unlikely_with_previous, value, name, it)
+    } ?: stringResource(R.string.stats_measure_unlikely_no_previous, value, name)
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.stats_measure_unlikely_title)) },

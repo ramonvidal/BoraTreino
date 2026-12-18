@@ -63,8 +63,6 @@
     <string name="settings_auto_backup_failed">Não deu pra gravar na pasta. Escolha ela de novo.</string>
     <string name="settings_auto_backup_pick">Escolher a pasta de novo</string>
     <string name="settings_auto_backup_now">Fazer backup agora</string>
-    <string name="settings_weight_confirm_message">Salvar %1$s kg? Seu último peso foi %2$s kg.</string>
-    <string name="settings_weight_confirm_message_first">Salvar %1$s kg?</string>
     <string name="settings_import_title">Importar backup</string>
     <string name="settings_import_message">Trocar tudo neste celular por este backup? %1$s.</string>
     <string name="settings_import_message_dates">Trocar tudo neste celular por este backup? %1$s (%2$s).</string>
@@ -81,6 +79,7 @@
     <string name="settings_body_birth_year">Ano de nascimento</string>
     <string name="settings_body_height">Altura (cm)</string>
     <string name="settings_body_weight">Peso (kg)</string>
+    <string name="settings_body_weight_hint">Registre seu peso ao longo do tempo em Evolução › Medidas.</string>
     <string name="settings_body_basal">Eu sei meu metabolismo basal (kcal)</string>
     <string name="settings_body_basal_dialog">Metabolismo basal (kcal, 0 = usar a fórmula)</string>
     <string name="settings_body_not_set">Não definido</string>
@@ -93,9 +92,6 @@
     <string name="settings_body_goal_under">Meta: %1$d %% abaixo da sua necessidade estimada</string>
     <string name="settings_body_estimate">Metabolismo basal estimado: %1$s kcal; dia de descanso: cerca de %2$s kcal</string>
     <string name="settings_body_estimate_note">São estimativas, não orientação médica.</string>
-    <string name="settings_body_log_weight">Registrar o peso de hoje</string>
-    <string name="settings_body_log_weight_dialog">Peso de hoje (kg)</string>
-    <string name="settings_body_recent_weights">Pesos recentes</string>
     <string name="settings_body_show_estimate">Mostrar estimativa de energia diária</string>
     <string name="settings_body_range_error">Digite um valor de %1$s a %2$s</string>
     <plurals name="settings_summary_goal">

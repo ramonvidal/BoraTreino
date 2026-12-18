@@ -100,8 +100,19 @@ class StatsViewModelTest {
         override val profile: Flow<BodyProfile?> get() = profileFlow
         override val weights: Flow<List<WeightEntry>> get() = weightsFlow
         override val showEnergyEstimate: Flow<Boolean> get() = showFlow
+        val addedWeights = mutableListOf<WeightEntry>()
+        val removedWeights = mutableListOf<LocalDate>()
         override suspend fun setProfile(profile: BodyProfile) {
             profileFlow.value = profile
+        }
+        override suspend fun addWeight(date: LocalDate, kg: Double) {
+            addedWeights += WeightEntry(date, kg)
+            weightsFlow.value = (weightsFlow.value.filterNot { it.date == date } + WeightEntry(date, kg))
+                .sortedByDescending { it.date }
+        }
+        override suspend fun removeWeight(date: LocalDate) {
+            removedWeights += date
+            weightsFlow.value = weightsFlow.value.filterNot { it.date == date }
         }
     }
 
@@ -336,6 +347,36 @@ class StatsViewModelTest {
         runCurrent()
 
         assertEquals(81.0, vm.state.value.bodyWeightKg!!, 1e-9)
+    }
+
+    @Test
+    fun `adding a weight writes it for today`() = runTest(dispatcher) {
+        val fake = FakeBody()
+        val vm = viewModel(bodySettings = fake)
+
+        vm.addWeight(82.4)
+        runCurrent()
+
+        assertEquals(listOf(WeightEntry(LocalDate.of(2026, 11, 2), 82.4)), fake.addedWeights)
+        assertEquals(82.4, vm.state.value.bodyWeightKg!!, 1e-9)
+    }
+
+    @Test
+    fun `deleting a weight removes that date and undo puts the same entry back`() = runTest(dispatcher) {
+        val newer = WeightEntry(LocalDate.of(2026, 11, 1), 82.0)
+        val older = WeightEntry(LocalDate.of(2026, 10, 1), 84.0)
+        val fake = FakeBody(weights = listOf(newer, older))
+        val vm = viewModel(bodySettings = fake)
+
+        vm.deleteWeight(newer.date)
+        runCurrent()
+        assertEquals(listOf(newer.date), fake.removedWeights)
+        assertEquals(listOf(older), vm.state.value.weights)
+
+        vm.undoDeleteWeight(newer)
+        runCurrent()
+        assertEquals(listOf(newer), fake.addedWeights)
+        assertEquals(listOf(newer, older), vm.state.value.weights)
     }
 
     // Body measurements

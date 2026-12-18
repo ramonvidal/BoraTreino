@@ -12,7 +12,6 @@ import com.boratreino.core.model.BackupData
 import com.boratreino.core.model.BackupSummary
 import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.EnergyRules
-import com.boratreino.core.model.MeasurementSanityRules
 import com.boratreino.core.model.Sex
 import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.model.ReminderSettings
@@ -79,8 +78,6 @@ internal data class SettingsUiState(
     val health: HealthCardState = HealthCardState.Hidden,
     val body: BodyCardState = BodyCardState(),
     val autoBackup: AutoBackupCardState = AutoBackupCardState(),
-    /** A body weight that looks unlikely, waiting for the owner's OK (null = closed). */
-    val weightConfirm: WeightConfirm? = null,
 ) {
     val showNotificationsSection: Boolean
         get() = (reminders.enabled || restTimer.enabled) && !notificationsGranted
@@ -97,9 +94,6 @@ internal data class AutoBackupCardState(
     val lastBackup: LocalDate? = null,
     val failed: Boolean = false,
 )
-
-/** A weight of [kg] that [MeasurementSanityRules.isUnlikelyWeight] flagged; [previousKg] is the newest one before it, null when there is none. */
-internal data class WeightConfirm(val kg: Double, val previousKg: Double?)
 
 /** What the Health Connect card shows. */
 internal sealed interface HealthCardState {
@@ -141,8 +135,6 @@ private data class Overlay(
     val bodyDraft: BodyDraft? = null,
     val bodyDialog: BodyField? = null,
     val bodyDialogError: Boolean = false,
-    /** The weight waiting for the OK, with the draft that goes with it. */
-    val weightPending: Pair<WeightConfirm, BodyDraft>? = null,
 )
 
 /** The body flows, merged so the main combine stays at five. */
@@ -218,7 +210,6 @@ class SettingsViewModel @Inject constructor(
             health = healthCardState(overlay.healthAvailability, healthEnabled, overlay.healthDenied),
             body = bodyCardState(bodyStored, overlay, LocalDate.now(clock)),
             autoBackup = autoBackupCard,
-            weightConfirm = overlay.weightPending?.first,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
@@ -241,11 +232,13 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun bodyCardState(stored: BodyStored, overlay: Overlay, today: LocalDate): BodyCardState {
-        val draft = overlay.bodyDraft ?: BodyDraft.from(stored.profile)
+        val saved = BodyDraft.from(stored.profile)
+        // Weights logged in Progress also move the profile's weight; with no profile yet, the newest one still shows.
+        val draft = overlay.bodyDraft
+            ?: saved.copy(weightKg = saved.weightKg ?: stored.weights.firstOrNull()?.kg)
         val profile = draft.toProfile()
         return BodyCardState(
             draft = draft,
-            weights = stored.weights.take(RECENT_WEIGHTS),
             showEstimate = stored.showEstimate,
             basalKcal = profile?.let { roundTo10(EnergyRules.bmr(it, today)) },
             restDayKcal = profile?.let { EnergyRules.restDayKcal(it, today) },
@@ -280,46 +273,8 @@ class SettingsViewModel @Inject constructor(
             overlay.update { it.copy(bodyDialogError = true) }
             return
         }
-        if (field == BodyField.LOG_WEIGHT) {
-            val kg = draft.weightKg
-            if (kg == null) {
-                overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
-                return
-            }
-            // The newest weight on another day: today's entry is the one being replaced.
-            val previous = state.value.body.weights.firstOrNull { it.date != today }?.kg
-            if (MeasurementSanityRules.isUnlikelyWeight(kg, previous)) {
-                // Asks first; the draft is kept out of the card until the owner says yes.
-                overlay.update {
-                    it.copy(
-                        bodyDialog = null,
-                        bodyDialogError = false,
-                        weightPending = WeightConfirm(kg, previous) to draft,
-                    )
-                }
-                return
-            }
-            overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
-            saveWeight(today, kg, draft)
-        } else {
-            overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
-            saveProfile(draft)
-        }
-    }
-
-    /** The owner confirmed the unlikely weight. */
-    fun confirmUnlikelyWeight() {
-        val (confirm, draft) = overlay.value.weightPending ?: return
-        overlay.update { it.copy(weightPending = null, bodyDraft = draft) }
-        saveWeight(LocalDate.now(clock), confirm.kg, draft)
-    }
-
-    fun dismissUnlikelyWeight() = overlay.update { it.copy(weightPending = null) }
-
-    private fun saveWeight(date: LocalDate, kg: Double, draft: BodyDraft) = save {
-        bodySettings.addWeight(date, kg)
-        // addWeight only touches an existing profile; this one may just have become complete.
-        draft.toProfile()?.let { bodySettings.setProfile(it) }
+        overlay.update { it.copy(bodyDialog = null, bodyDialogError = false, bodyDraft = draft) }
+        saveProfile(draft)
     }
 
     private fun changeDraft(draft: BodyDraft) {
@@ -524,8 +479,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 }
-
-private const val RECENT_WEIGHTS = 5
 
 /** Default for tests that build the view model without a timer. */
 private object NoRestTimer : RestTimer {

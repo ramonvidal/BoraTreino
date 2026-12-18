@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.BodyMeasurement
 import com.boratreino.core.model.MeasurementType
+import com.boratreino.core.model.WeightEntry
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -112,6 +113,80 @@ class UnlikelyMeasurementTest {
         compose.onNodeWithText("Save").performClick()
 
         assertEquals(listOf(MeasurementType.CHEST to 107.5), saved.map { it.second to it.third })
+        notShown("Save this value?")
+    }
+
+    // Weight
+
+    private val savedWeights = mutableListOf<Double>()
+
+    /** The newest weight is 80 kg three days ago; weight is the card's default choice. */
+    private fun showWeight() {
+        val state = StatsSamples.state().copy(
+            weights = listOf(WeightEntry(today.minusDays(3), 80.0)),
+        )
+        compose.setContent {
+            AnalysisHost(
+                state = state,
+                actions = StatsActions(onAddWeight = { savedWeights += it }),
+                section = AnalysisSection.BODY,
+            )
+        }
+    }
+
+    private fun tapWeightPlus(times: Int) = repeat(times) {
+        compose.onNodeWithContentDescription("Increase Value in kg").performClick()
+    }
+
+    @Test
+    fun `a weight far from the last one asks before it is saved`() {
+        showWeight()
+        openSheet()
+        tapWeightPlus(80)
+
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onNodeWithText("Save this value?").assertIsDisplayed()
+        compose.onNodeWithText("Save 88 kg for weight? Your last was 80 kg.").assertExists()
+        assertEquals(emptyList<Double>(), savedWeights)
+    }
+
+    @Test
+    fun `the owner's save of the unlikely weight saves it`() {
+        showWeight()
+        openSheet()
+        tapWeightPlus(80)
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onAllNodesWithText("Save").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+
+        assertEquals(listOf(88.0), savedWeights)
+        notShown("Save this value?")
+    }
+
+    @Test
+    fun `cancelling the unlikely weight saves nothing`() {
+        showWeight()
+        openSheet()
+        tapWeightPlus(80)
+        compose.onNodeWithText("Save").performClick()
+
+        dialogButton("Cancel").performClick()
+
+        assertEquals(emptyList<Double>(), savedWeights)
+        notShown("Save this value?")
+    }
+
+    @Test
+    fun `a weight close to the last one is saved without asking`() {
+        showWeight()
+        openSheet()
+        tapWeightPlus(1)
+
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(80.1), savedWeights)
         notShown("Save this value?")
     }
 }

@@ -95,7 +95,7 @@
     <string name="stats_muscles_title">Músculos</string>
     <string name="stats_body_extremes">Mais treinado: %1$s (%2$s por semana); menos: %3$s (%4$s por semana)</string>
     <string name="stats_relative_title">Força por peso corporal</string>
-    <string name="stats_relative_hint">Registre seu peso nas Configurações pra ver a força por peso corporal.</string>
+    <string name="stats_relative_hint">Registre seu peso em Medidas pra ver a força por peso corporal.</string>
     <string name="stats_relative_value">%1$s ×</string>
     <string name="stats_relative_note">Vezes o seu peso corporal (%1$s kg), pelo 1RM estimado</string>
     <string name="stats_vs_weight_title">Peso corporal e força juntos</string>
@@ -133,6 +133,13 @@
     <string name="stats_measure_deleted">Medida apagada</string>
     <string name="stats_measure_chart">%1$s: de %2$s cm a %3$s cm</string>
     <string name="stats_measure_value_description">Valor em cm</string>
+    <string name="stats_weight_value">%1$s kg</string>
+    <string name="stats_weight_change">%1$s kg no período</string>
+    <string name="stats_weight_empty">Nenhum peso registrado ainda</string>
+    <string name="stats_weight_delete">Apagar peso de %1$s</string>
+    <string name="stats_weight_deleted">Peso apagado</string>
+    <string name="stats_weight_chart">%1$s: de %2$s kg a %3$s kg</string>
+    <string name="stats_weight_value_description">Valor em kg</string>
     <string name="stats_page_body">Corpo</string>
     <string name="stats_page_strength">Força</string>
     <string name="stats_page_habit">Hábito</string>

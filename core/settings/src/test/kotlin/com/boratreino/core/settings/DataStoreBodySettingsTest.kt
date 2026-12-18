@@ -205,6 +205,81 @@ class DataStoreBodySettingsTest {
         assertEquals(1, settings.weights.first().size)
     }
 
+    private val oct = LocalDate.of(2026, 10, 1)
+    private val nov = LocalDate.of(2026, 11, 5)
+
+    @Test
+    fun `removing a weight deletes only that date`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(oct, 82.0)
+        settings.addWeight(nov, 80.0)
+
+        settings.removeWeight(oct)
+
+        assertEquals(listOf(WeightEntry(nov, 80.0)), settings.weights.first())
+    }
+
+    @Test
+    fun `removing a date with no entry changes nothing`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(nov, 80.0)
+        settings.setProfile(profile)
+
+        settings.removeWeight(oct)
+
+        assertEquals(listOf(WeightEntry(nov, 80.0)), settings.weights.first())
+        assertEquals(profile, settings.profile.first())
+    }
+
+    @Test
+    fun `removing the newest weight moves the profile weight to the new newest`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(oct, 82.0)
+        settings.addWeight(nov, 80.0)
+        settings.setProfile(profile.copy(weightKg = 80.0))
+
+        settings.removeWeight(nov)
+
+        assertEquals(82.0, settings.profile.first()!!.weightKg, 1e-9)
+        assertEquals(listOf(WeightEntry(oct, 82.0)), settings.weights.first())
+    }
+
+    @Test
+    fun `removing an older weight leaves the profile weight`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(oct, 82.0)
+        settings.addWeight(nov, 80.0)
+        settings.setProfile(profile.copy(weightKg = 80.0))
+
+        settings.removeWeight(oct)
+
+        assertEquals(80.0, settings.profile.first()!!.weightKg, 1e-9)
+    }
+
+    @Test
+    fun `removing the last weight leaves the profile unchanged`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(nov, 80.0)
+        settings.setProfile(profile)
+
+        settings.removeWeight(nov)
+
+        assertEquals(emptyList<WeightEntry>(), settings.weights.first())
+        assertEquals(profile, settings.profile.first())
+    }
+
+    @Test
+    fun `removing the newest weight without a profile creates none`() = runTest {
+        val settings = newSettings()
+        settings.addWeight(oct, 82.0)
+        settings.addWeight(nov, 80.0)
+
+        settings.removeWeight(nov)
+
+        assertNull(settings.profile.first())
+        assertEquals(listOf(WeightEntry(oct, 82.0)), settings.weights.first())
+    }
+
     @Test
     fun `the energy estimate is shown by default`() = runTest {
         assertEquals(true, newSettings().showEnergyEstimate.first())

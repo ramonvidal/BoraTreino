@@ -57,6 +57,19 @@ internal class DataStoreBodySettings(
         }
     }
 
+    override suspend fun removeWeight(date: LocalDate) {
+        dataStore.edit { prefs ->
+            val before = prefs[BODY_WEIGHTS]?.let(::parseWeights).orEmpty()
+            if (before.none { it.date == date }) return@edit
+            val updated = before.filterNot { it.date == date }
+            if (updated.isEmpty()) prefs.remove(BODY_WEIGHTS)
+            else prefs[BODY_WEIGHTS] = updated.joinToString(";") { "${it.date}:${it.kg}" }
+            val wasNewest = before.first().date == date
+            val newest = updated.firstOrNull()
+            if (wasNewest && newest != null && readProfile(prefs) != null) prefs[BODY_WEIGHT_KG] = newest.kg
+        }
+    }
+
     override val showEnergyEstimate: Flow<Boolean> = preferences
         .map { prefs -> prefs[BODY_SHOW_ENERGY] ?: true }
         .distinctUntilChanged()

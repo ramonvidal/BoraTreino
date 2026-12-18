@@ -63,8 +63,6 @@ internal data class SettingsActions(
     val onAutoBackupChange: (Boolean) -> Unit = {},
     val onAutoBackupPickFolder: () -> Unit = {},
     val onAutoBackupNow: () -> Unit = {},
-    val onConfirmWeight: () -> Unit = {},
-    val onDismissWeight: () -> Unit = {},
 )
 
 @Composable
@@ -166,8 +164,6 @@ internal fun SettingsScreen(
             },
             onAutoBackupPickFolder = { pickBackupFolder.launch(null) },
             onAutoBackupNow = viewModel::backUpNow,
-            onConfirmWeight = viewModel::confirmUnlikelyWeight,
-            onDismissWeight = viewModel::dismissUnlikelyWeight,
             onHealthChange = { on ->
                 if (on) healthPermission.launch(viewModel.healthPermissions) else viewModel.turnHealthOff()
             },

@@ -74,8 +74,6 @@
     <string name="settings_auto_backup_failed">Couldn\'t write to the folder. Pick it again.</string>
     <string name="settings_auto_backup_pick">Pick the folder again</string>
     <string name="settings_auto_backup_now">Back up now</string>
-    <string name="settings_weight_confirm_message">Save %1$s kg? Your last weight was %2$s kg.</string>
-    <string name="settings_weight_confirm_message_first">Save %1$s kg?</string>
     <string name="settings_import_title">Import backup</string>
     <string name="settings_import_message">Replace everything on this phone with this backup? %1$s.</string>
     <string name="settings_import_message_dates">Replace everything on this phone with this backup? %1$s (%2$s).</string>
@@ -112,6 +110,7 @@
     <string name="settings_body_birth_year">Birth year</string>
     <string name="settings_body_height">Height (cm)</string>
     <string name="settings_body_weight">Weight (kg)</string>
+    <string name="settings_body_weight_hint">Log your weight over time in Progress › Measurements.</string>
     <string name="settings_body_basal">I know my basal rate (kcal)</string>
     <string name="settings_body_basal_dialog">Basal rate (kcal, 0 = use the formula)</string>
     <string name="settings_body_not_set">Not set</string>
@@ -124,9 +123,6 @@
     <string name="settings_body_goal_under">Goal: %1$d %% under your estimated need</string>
     <string name="settings_body_estimate">Estimated basal rate: %1$s kcal; rest day: about %2$s kcal</string>
     <string name="settings_body_estimate_note">These are estimates, not medical advice.</string>
-    <string name="settings_body_log_weight">Log today\'s weight</string>
-    <string name="settings_body_log_weight_dialog">Today\'s weight (kg)</string>
-    <string name="settings_body_recent_weights">Recent weights</string>
     <string name="settings_body_show_estimate">Show daily energy estimate</string>
     <string name="settings_body_range_error">Enter a value from %1$s to %2$s</string>
 </resources>

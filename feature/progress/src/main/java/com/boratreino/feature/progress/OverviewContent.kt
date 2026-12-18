@@ -118,9 +118,14 @@ internal fun OverviewContent(
     if (logSheetOpen) {
         LogMeasurementSheet(
             measurements = state.measurements,
-            initialType = defaultMeasurementType(state.measurements),
-            onSave = { type, valueCm ->
-                actions.onAddMeasurement(LocalDate.now(), type, valueCm)
+            initialChoice = MeasureChoice.Tape(defaultMeasurementType(state.measurements)),
+            weights = state.weights,
+            profileWeightKg = state.profile?.weightKg,
+            onSave = { choice, value ->
+                when (choice) {
+                    MeasureChoice.Weight -> actions.onAddWeight(value)
+                    is MeasureChoice.Tape -> actions.onAddMeasurement(LocalDate.now(), choice.type, value)
+                }
                 logSheetOpen = false
             },
             onDismiss = { logSheetOpen = false },

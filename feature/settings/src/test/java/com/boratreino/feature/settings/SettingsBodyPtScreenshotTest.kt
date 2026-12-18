@@ -72,19 +72,5 @@ class SettingsBodyPtScreenshotTest {
     fun `goal under pt`() = shootCard("settings-body-goal-under-pt", SettingsBodySamples.goalUnder)
 
     @Test
-    fun `with recent weights pt`() = shootCard("settings-body-weights-pt", SettingsBodySamples.withWeights)
-
-    @Test
-    fun `with recent weights dark pt`() =
-        shootCard("settings-body-weights-dark-pt", SettingsBodySamples.withWeights, dark = true)
-
-    @Test
-    fun `with recent weights large text pt`() =
-        shootCard("settings-body-weights-large-pt", SettingsBodySamples.withWeights, fontScale = 2f)
-
-    @Test
     fun `height pad with an error pt`() = shootDialog("settings-body-dialog-error-pt", SettingsBodySamples.dialogHeightError)
-
-    @Test
-    fun `log weight pad pt`() = shootDialog("settings-body-dialog-log-weight-pt", SettingsBodySamples.dialogLogWeight)
 }

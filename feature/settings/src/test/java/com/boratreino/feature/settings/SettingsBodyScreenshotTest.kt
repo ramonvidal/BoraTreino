@@ -78,23 +78,13 @@ class SettingsBodyScreenshotTest {
     fun `basal rate typed`() = shootCard("settings-body-basal", SettingsBodySamples.manualBasal)
 
     @Test
-    fun `with recent weights`() = shootCard("settings-body-weights", SettingsBodySamples.withWeights)
-
-    @Test
     fun `switch off`() = shootCard("settings-body-off", SettingsBodySamples.switchedOff)
 
     @Test
     fun `empty dark`() = shootCard("settings-body-empty-dark", SettingsBodySamples.empty, dark = true)
 
     @Test
-    fun `with recent weights dark`() = shootCard("settings-body-weights-dark", SettingsBodySamples.withWeights, dark = true)
-
-    @Test
     fun `goal under dark`() = shootCard("settings-body-goal-under-dark", SettingsBodySamples.goalUnder, dark = true)
-
-    @Test
-    fun `with recent weights large text`() =
-        shootCard("settings-body-weights-large", SettingsBodySamples.withWeights, fontScale = 2f)
 
     @Test
     fun `empty large text`() = shootCard("settings-body-empty-large", SettingsBodySamples.empty, fontScale = 2f)
@@ -110,11 +100,4 @@ class SettingsBodyScreenshotTest {
 
     @Test
     fun `basal pad`() = shootDialog("settings-body-dialog-basal", SettingsBodySamples.dialogBasal)
-
-    @Test
-    fun `log weight pad`() = shootDialog("settings-body-dialog-log-weight", SettingsBodySamples.dialogLogWeight)
-
-    @Test
-    fun `log weight pad dark`() =
-        shootDialog("settings-body-dialog-log-weight-dark", SettingsBodySamples.dialogLogWeight, dark = true)
 }

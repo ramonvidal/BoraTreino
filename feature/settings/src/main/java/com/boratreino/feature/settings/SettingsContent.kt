@@ -89,7 +89,6 @@ private fun SettingsDialogsHost(state: SettingsUiState, actions: SettingsActions
     if (state.timePickerOpen) TimeDialog(state, actions)
     if (state.body.dialog != null) BodyDialog(state.body, state.body.dialog, actions)
     if (state.importConfirm != null) ImportDialog(state.importConfirm, actions)
-    if (state.weightConfirm != null) WeightConfirmDialog(state.weightConfirm, actions)
 }
 
 /** The rows of the main list, or the sections of the open [page]. */

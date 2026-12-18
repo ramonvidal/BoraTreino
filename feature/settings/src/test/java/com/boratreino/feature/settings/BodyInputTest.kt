@@ -44,13 +44,6 @@ class BodyInputTest {
     }
 
     @Test
-    fun `the logged weight follows the same limits`() {
-        assertEquals(79.5, apply(BodyField.LOG_WEIGHT, "79.5")?.weightKg!!, 1e-9)
-        assertNull(apply(BodyField.LOG_WEIGHT, "29"))
-        assertNull(apply(BodyField.LOG_WEIGHT, "301"))
-    }
-
-    @Test
     fun `basal rate from 500 to 5000 and zero clears it`() {
         assertEquals(500, apply(BodyField.BASAL, "500")?.manualBmrKcal)
         assertEquals(5000, apply(BodyField.BASAL, "5000")?.manualBmrKcal)

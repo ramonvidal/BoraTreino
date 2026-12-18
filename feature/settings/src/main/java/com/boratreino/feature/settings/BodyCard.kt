@@ -17,17 +17,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.Sex
-import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.ui.NumberPadDialog
 import com.boratreino.core.ui.Stepper
 import java.text.NumberFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
 
 /** The values typed in the "Your body" card, one number pad each. */
-internal enum class BodyField { BIRTH_YEAR, HEIGHT, WEIGHT, BASAL, LOG_WEIGHT }
+internal enum class BodyField { BIRTH_YEAR, HEIGHT, WEIGHT, BASAL }
 
 /**
  * What has been typed so far. A [BodyProfile] exists (and is saved) only once every field
@@ -71,8 +68,6 @@ internal data class BodyDraft(
 /** What the "Your body" card shows. */
 internal data class BodyCardState(
     val draft: BodyDraft = BodyDraft(),
-    /** The latest weight entries, newest first (at most five). */
-    val weights: List<WeightEntry> = emptyList(),
     val showEstimate: Boolean = true,
     /** Basal rate and rest-day need, rounded to 10 kcal; null until the profile is complete. */
     val basalKcal: Int? = null,
@@ -109,7 +104,7 @@ internal object BodyInput {
             BodyField.HEIGHT -> clean.toIntOrNull()
                 ?.takeIf { it in MIN_HEIGHT..MAX_HEIGHT }
                 ?.let { draft.copy(heightCm = it) }
-            BodyField.WEIGHT, BodyField.LOG_WEIGHT -> clean.toDoubleOrNull()
+            BodyField.WEIGHT -> clean.toDoubleOrNull()
                 ?.takeIf { it >= MIN_WEIGHT && it <= MAX_WEIGHT }
                 ?.let { draft.copy(weightKg = it) }
             BodyField.BASAL -> clean.toIntOrNull()?.let { kcal ->
@@ -126,7 +121,7 @@ internal object BodyInput {
     fun range(field: BodyField, maxBirthYear: Int): Pair<Int, Int> = when (field) {
         BodyField.BIRTH_YEAR -> MIN_BIRTH_YEAR to maxBirthYear
         BodyField.HEIGHT -> MIN_HEIGHT to MAX_HEIGHT
-        BodyField.WEIGHT, BodyField.LOG_WEIGHT -> MIN_WEIGHT to MAX_WEIGHT
+        BodyField.WEIGHT -> MIN_WEIGHT to MAX_WEIGHT
         BodyField.BASAL -> MIN_BASAL to MAX_BASAL
     }
 }
@@ -141,7 +136,6 @@ internal fun Double.plain(): String = if (this % 1.0 == 0.0) toLong().toString()
 internal fun BodySection(body: BodyCardState, actions: SettingsActions) {
     val draft = body.draft
     val numbers = remember { NumberFormat.getIntegerInstance() }
-    val dateFormat = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()) }
     val notSet = stringResource(R.string.settings_body_not_set)
     SectionCard(stringResource(R.string.settings_body_title)) {
         Hint(stringResource(R.string.settings_body_hint))
@@ -170,6 +164,7 @@ internal fun BodySection(body: BodyCardState, actions: SettingsActions) {
             stringResource(R.string.settings_body_weight),
             draft.weightKg?.plain() ?: notSet,
         ) { actions.onOpenBodyField(BodyField.WEIGHT) }
+        Hint(stringResource(R.string.settings_body_weight_hint))
         val goal = draft.goalPercent
         Stepper(
             label = when {
@@ -198,30 +193,6 @@ internal fun BodySection(body: BodyCardState, actions: SettingsActions) {
             )
             Hint(stringResource(R.string.settings_body_estimate_note))
         }
-        ValueRow(
-            stringResource(R.string.settings_body_log_weight),
-            draft.weightKg?.let { stringResource(R.string.settings_body_kg, it.plain()) } ?: notSet,
-        ) { actions.onOpenBodyField(BodyField.LOG_WEIGHT) }
-        if (body.weights.isNotEmpty()) {
-            Text(
-                stringResource(R.string.settings_body_recent_weights),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            body.weights.forEach { entry ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        entry.date.format(dateFormat),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        stringResource(R.string.settings_body_kg, entry.kg.plain()),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-        }
         SwitchRow(stringResource(R.string.settings_body_show_estimate), body.showEstimate, actions.onShowEnergyEstimate)
     }
 }
@@ -245,7 +216,7 @@ internal fun BodyDialog(body: BodyCardState, field: BodyField, actions: Settings
     val initial = when (field) {
         BodyField.BIRTH_YEAR -> draft.birthYear?.toString().orEmpty()
         BodyField.HEIGHT -> draft.heightCm?.toString().orEmpty()
-        BodyField.WEIGHT, BodyField.LOG_WEIGHT -> draft.weightKg?.plain().orEmpty()
+        BodyField.WEIGHT -> draft.weightKg?.plain().orEmpty()
         BodyField.BASAL -> draft.manualBmrKcal?.toString().orEmpty()
     }
     val (min, max) = BodyInput.range(field, body.maxBirthYear)
@@ -257,13 +228,12 @@ internal fun BodyDialog(body: BodyCardState, field: BodyField, actions: Settings
             BodyField.HEIGHT -> stringResource(R.string.settings_body_height)
             BodyField.WEIGHT -> stringResource(R.string.settings_body_weight)
             BodyField.BASAL -> stringResource(R.string.settings_body_basal_dialog)
-            BodyField.LOG_WEIGHT -> stringResource(R.string.settings_body_log_weight_dialog)
         }
     }
     NumberPadDialog(
         title = title,
         initial = initial,
-        allowDecimal = field == BodyField.WEIGHT || field == BodyField.LOG_WEIGHT,
+        allowDecimal = field == BodyField.WEIGHT,
         onConfirm = actions.onConfirmBodyValue,
         onDismiss = actions.onDismissBodyField,
     )

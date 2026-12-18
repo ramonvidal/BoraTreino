@@ -18,6 +18,12 @@ interface BodySettings {
     /** Replaces an entry of the same date; also updates the profile's weight when one exists. */
     suspend fun addWeight(date: LocalDate, kg: Double)
 
+    /**
+     * Deletes the entry of [date]. When the profile exists and the removed entry was the newest, the profile's
+     * weight becomes the new newest entry's kg; with no entries left it stays unchanged.
+     */
+    suspend fun removeWeight(date: LocalDate)
+
     /** Show the daily energy estimate; on by default. */
     val showEnergyEstimate: Flow<Boolean>
 

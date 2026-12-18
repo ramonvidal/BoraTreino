@@ -182,6 +182,19 @@ class StatsViewModel @Inject constructor(
         viewModelScope.launch { measurements.add(date, type, valueCm) }
     }
 
+    /** Saves [kg] as today's weight (one entry per day: today's is replaced). */
+    internal fun addWeight(kg: Double) {
+        viewModelScope.launch { body.addWeight(LocalDate.now(clock), kg) }
+    }
+
+    internal fun deleteWeight(date: LocalDate) {
+        viewModelScope.launch { body.removeWeight(date) }
+    }
+
+    internal fun undoDeleteWeight(entry: WeightEntry) {
+        viewModelScope.launch { body.addWeight(entry.date, entry.kg) }
+    }
+
     internal fun deleteMeasurement(id: Long) {
         viewModelScope.launch { measurements.delete(id) }
     }

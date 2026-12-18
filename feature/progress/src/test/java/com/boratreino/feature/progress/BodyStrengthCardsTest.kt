@@ -64,7 +64,7 @@ class BodyStrengthCardsTest {
         val state = BodyInsightSamples.state(report.copy(strengthNow = BodyInsightSamples.strengthNow), bodyWeightKg = null)
         showCard { RelativeStrengthCard(state) }
 
-        compose.onNodeWithText("Log your weight in Settings to see strength per body weight.").assertIsDisplayed()
+        compose.onNodeWithText("Log your weight in Measurements to see strength per body weight.").assertIsDisplayed()
         compose.onNodeWithContentDescription("×", substring = true).assertDoesNotExist()
     }
 
@@ -73,7 +73,7 @@ class BodyStrengthCardsTest {
         val state = BodyInsightSamples.state(report.copy(strengthNow = BodyInsightSamples.strengthNow), bodyWeightKg = 0.0)
         showCard { RelativeStrengthCard(state) }
 
-        compose.onNodeWithText("Log your weight in Settings to see strength per body weight.").assertIsDisplayed()
+        compose.onNodeWithText("Log your weight in Measurements to see strength per body weight.").assertIsDisplayed()
         compose.onNodeWithContentDescription("×", substring = true).assertDoesNotExist()
     }
 
