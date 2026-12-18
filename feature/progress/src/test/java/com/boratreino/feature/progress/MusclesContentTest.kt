@@ -68,7 +68,7 @@ class MusclesContentTest {
 
         shown("Legs · today")
         shown("Chest · 2 days ago")
-        shown("Arms · 1 day ago")
+        shown("Arms · yesterday")
         shown("Core · 30 days ago")
     }
 

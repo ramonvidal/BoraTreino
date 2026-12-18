@@ -197,7 +197,7 @@ class MuscleSetsCardTest {
         shownRow("Chest · 2 days ago")
         shownRow("Back · 5 days ago")
         shownRow("Shoulders · 9 days ago")
-        shownRow("Arms · 1 day ago")
+        shownRow("Arms · yesterday")
         shownRow("Core · 30 days ago")
     }
 
