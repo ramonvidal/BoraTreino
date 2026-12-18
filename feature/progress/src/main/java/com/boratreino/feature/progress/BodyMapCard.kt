@@ -48,9 +48,10 @@ private const val MAX_OUTLINED_SHADE = 2
 /**
  * Average effective sets a week over the period per specific muscle, drawn on a front and a back figure.
  * Tapping a region shows that muscle's number below the figures; tapping it again (or empty space) clears it.
+ * The body of the "Map" view of the sets card (see [MuscleSetsCard]); it has no card around it.
  */
 @Composable
-internal fun BodyMapCard(report: StatsReport, modifier: Modifier = Modifier) {
+internal fun BodyMapBody(report: StatsReport, modifier: Modifier = Modifier) {
     val sets = BodyInsightRules.muscleDetailLoad(report)
     val direct = BodyInsightRules.directDetailLoad(report)
     val names = Muscle.entries.associateWith { it.label() }
@@ -68,7 +69,7 @@ internal fun BodyMapCard(report: StatsReport, modifier: Modifier = Modifier) {
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = Muscle.entries.firstOrNull { it.name == selectedName }
     val onTap: (Muscle?) -> Unit = { tapped -> selectedName = if (tapped == null || tapped == selected) null else tapped.name }
-    StatsCard(stringResource(R.string.stats_body_title), modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         NoteLine(stringResource(R.string.stats_body_note))
         Row(
             Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },

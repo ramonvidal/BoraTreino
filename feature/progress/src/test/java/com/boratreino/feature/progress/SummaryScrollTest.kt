@@ -17,17 +17,17 @@ import androidx.compose.ui.test.onNodeWithText
 /** A short screen, so the frequency section starts below the fold and the finding tap has to scroll to it. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w500dp-h120dp")
-class OverviewScrollTest {
+class SummaryScrollTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
     fun `tapping the frequency finding scrolls down to the frequency section`() {
         compose.setContent {
-            OverviewHost(OverviewSamples.state(findings = listOf(OverviewSamples.frequencyDrop)))
+            SummaryHost(OverviewSamples.state(findings = listOf(OverviewSamples.frequencyDrop)))
         }
 
-        // The sets per muscle group card is first, so on this short screen the finding starts out of the list
+        // The quick card is first, so on this short screen the finding starts out of the list
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Training fell to 1.5 days a week"))
         compose.onNodeWithText("Training fell to 1.5 days a week").performClick()
         compose.waitUntil(timeoutMillis = 5_000) {

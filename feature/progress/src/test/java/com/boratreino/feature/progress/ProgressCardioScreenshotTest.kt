@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Cardio in Progress: a cardio machine's detail (minutes chart, weekly bars, weeks list) and the overview card. */
+/** Cardio in Progress: a cardio machine's detail (minutes chart, weekly bars, weeks list) and its row in the exercise list. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
 class ProgressCardioScreenshotTest {
@@ -44,14 +44,8 @@ class ProgressCardioScreenshotTest {
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
-    private fun shootOverview(name: String, state: ProgressUiState, dark: Boolean = false) {
-        compose.setContent {
-            BoraTreinoTheme(darkTheme = dark) {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(state = state, actions = ProgressActions(), modifier = Modifier.fillMaxSize())
-                }
-            }
-        }
+    private fun shootList(name: String, state: ProgressUiState, dark: Boolean = false) {
+        compose.setContent { StatsCardHost(dark = dark) { ExerciseListCard(state = state, onOpen = {}) } }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
@@ -96,19 +90,19 @@ class ProgressCardioScreenshotTest {
     }
 
     @Test
-    fun `overview with the cardio this week card`() {
-        shootOverview("progress-cardio-overview", buildProgressState(ProgressCardioSamples.overview, today))
-        compose.onNodeWithText("Cardio this week: 45 min · 320 kcal · 3.2 km").assertExists()
+    fun `exercise list with a cardio row`() {
+        shootList("progress-cardio-overview", buildProgressState(ProgressCardioSamples.overview, today))
+        compose.onNodeWithText("Treadmill").assertExists()
     }
 
     @Test
-    fun `overview with the cardio this week card dark`() =
-        shootOverview("progress-cardio-overview-dark", buildProgressState(ProgressCardioSamples.overview, today), dark = true)
+    fun `exercise list with a cardio row dark`() =
+        shootList("progress-cardio-overview-dark", buildProgressState(ProgressCardioSamples.overview, today), dark = true)
 
     @Test
-    fun `overview without cardio this week has no card`() {
-        shootOverview("progress-cardio-overview-none", buildProgressState(ProgressSamples.overview, today))
-        compose.onNodeWithText("Cardio this week: 45 min · 320 kcal · 3.2 km").assertDoesNotExist()
+    fun `exercise list without a cardio machine has no cardio row`() {
+        shootList("progress-cardio-overview-none", buildProgressState(ProgressSamples.overview, today))
+        compose.onNodeWithText("Treadmill").assertDoesNotExist()
     }
 
     // WeeklyBars on its own
@@ -162,16 +156,10 @@ class ProgressCardioPtScreenshotTest {
     }
 
     @Test
-    fun `overview with the cardio card pt`() {
+    fun `exercise list with a cardio row pt`() {
         val state = buildProgressState(ProgressCardioSamples.overview, ProgressSamples.today)
-        compose.setContent {
-            BoraTreinoTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(state = state, actions = ProgressActions(), modifier = Modifier.fillMaxSize())
-                }
-            }
-        }
-        compose.onNodeWithText("Cardio da semana: 45 min · 320 kcal · 3,2 km").assertExists()
+        compose.setContent { StatsCardHost { ExerciseListCard(state = state, onOpen = {}) } }
+        compose.onNodeWithText("Treadmill").assertExists()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/progress-cardio-overview-pt.png")
     }
 }

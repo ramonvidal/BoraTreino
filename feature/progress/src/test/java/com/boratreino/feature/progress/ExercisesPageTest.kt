@@ -5,12 +5,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.boratreino.core.model.Improvement
+import com.boratreino.core.model.MuscleGroup
 import com.boratreino.core.model.ProgressMetric
 import com.boratreino.core.ui.theme.BoraTreinoTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -20,7 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Exercises page of the Progress tab and the exercise screen's not-found text, checked on what they show. */
+/** The exercise list of the Strength tab and the exercise screen's not-found text, checked on what they show. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
 class ExercisesPageTest {
@@ -61,37 +60,36 @@ class ExercisesPageTest {
         ),
     )
 
-    private fun state(
-        machines: List<MachineRow> = rows,
-        improved: List<ImprovedRow> = emptyList(),
-    ) = ProgressUiState(
+    private fun state(machines: List<MachineRow> = rows) = ProgressUiState(
         loaded = true,
         today = today,
         trainingsThisMonth = 9,
         recordsThisMonth = 4,
         setsThisMonth = 37,
-        improved = improved,
         machines = machines,
     )
 
-    private fun showPage(state: ProgressUiState, onOpen: (Long) -> Unit = {}) {
-        compose.setContent {
-            BoraTreinoTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(
-                        state = state,
-                        actions = ProgressActions(onOpenMachine = onOpen),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
-        }
+    /** [count] exercises "Extra 5", "Extra 6", ... after the four of [rows]. */
+    private fun extra(count: Int) = (5 until 5 + count).map { n ->
+        MachineRow(
+            machine = ProgressSamples.machine(100L + n, "Extra $n", MuscleGroup.BACK),
+            metric = ProgressMetric.WEIGHT,
+            best = 50.0,
+            lastTrained = today,
+            trend = listOf(50.0, 50.0),
+        )
     }
+
+    private fun showPage(state: ProgressUiState, onOpen: (Long) -> Unit = {}) {
+        compose.setContent { StatsCardHost { ExerciseListCard(state = state, onOpen = onOpen) } }
+    }
+
+    private fun notShown(text: String) = compose.onNodeWithText(text).assertDoesNotExist()
 
     private fun shown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
 
     @Test
-    fun `the exercises list has the title Exercises`() {
+    fun `the exercise list has the title Exercises`() {
         showPage(state())
 
         shown("Exercises")
@@ -130,22 +128,6 @@ class ExercisesPageTest {
     }
 
     @Test
-    fun `the most improved card shows its change with a sign`() {
-        val legPress = ProgressSamples.legPress
-        val improved = ImprovedRow(
-            machine = legPress,
-            metric = ProgressMetric.WEIGHT,
-            improvement = Improvement(from = 100.0, to = 108.0),
-            trend = listOf(100.0, 108.0),
-        )
-        showPage(state(improved = listOf(improved)))
-
-        shown("Most improved this month")
-        shown("100 → 108 kg")
-        shown("+8 %")
-    }
-
-    @Test
     fun `tapping a row opens its exercise`() {
         var opened: Long? = null
         showPage(state(), onOpen = { opened = it })
@@ -156,20 +138,45 @@ class ExercisesPageTest {
     }
 
     @Test
-    fun `tapping a most improved row opens its exercise`() {
+    fun `six exercises or fewer have no See all row`() {
+        showPage(state(rows + extra(2)))
+
+        shown("Extra 6")
+        compose.onNodeWithText("See all", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `more than six exercises show the first six and See all with the count`() {
+        showPage(state(rows + extra(4)))
+
+        shown("Extra 5")
+        shown("Extra 6")
+        notShown("Extra 7")
+        notShown("Extra 8")
+        shown("See all 8 exercises")
+    }
+
+    @Test
+    fun `See all expands the list in place and the row goes away`() {
+        showPage(state(rows + extra(4)))
+
+        compose.onNodeWithText("See all 8 exercises").performClick()
+
+        shown("Extra 7")
+        shown("Extra 8")
+        notShown("See all 8 exercises")
+        shown("Exercises")
+    }
+
+    @Test
+    fun `an exercise below the fold opens too after See all`() {
         var opened: Long? = null
-        val improved = ImprovedRow(
-            machine = ProgressSamples.legPress,
-            metric = ProgressMetric.WEIGHT,
-            improvement = Improvement(from = 100.0, to = 108.0),
-            trend = listOf(100.0, 108.0),
-        )
-        showPage(state(improved = listOf(improved)), onOpen = { opened = it })
+        showPage(state(rows + extra(4)), onOpen = { opened = it })
 
-        // The most improved card comes first, so its row is the first "Leg press" on the page.
-        compose.onAllNodesWithText("Leg press")[0].performClick()
+        compose.onNodeWithText("See all 8 exercises").performClick()
+        compose.onNodeWithText("Extra 8").performClick()
 
-        assertEquals(ProgressSamples.legPress.id, opened)
+        assertEquals(108L, opened)
     }
 
     @Test
@@ -189,15 +196,9 @@ class ExercisesPageTest {
     }
 
     @Test
-    fun `the exercises page is captured`() {
-        val improved = ImprovedRow(
-            machine = ProgressSamples.legPress,
-            metric = ProgressMetric.WEIGHT,
-            improvement = Improvement(from = 100.0, to = 108.0),
-            trend = listOf(100.0, 108.0),
-        )
-        showPage(state(improved = listOf(improved)))
+    fun `the exercise list is captured`() {
+        showPage(state(rows + extra(4)))
 
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/progress-exercises-page.png")
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/strength-exercise-list.png")
     }
 }

@@ -25,7 +25,7 @@ class BalanceCardTest {
     }
 
     private fun showPage(balance: BalanceStats) {
-        compose.setContent { AnalysisHost(BodyInsightSamples.state(StatsSamples.full.copy(balance = balance)), section = AnalysisSection.HIGHLIGHTS) }
+        compose.setContent { MusclesHost(BodyInsightSamples.state(StatsSamples.full.copy(balance = balance))) }
     }
 
     @Test

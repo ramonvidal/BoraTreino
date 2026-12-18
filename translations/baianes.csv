@@ -199,16 +199,12 @@ feature/calendar,calendar_intensity_short,,int. %1$s,int. %1$s
 feature/calendar,calendar_dash,,-,-
 feature/calendar,calendar_type_value,,Type the number,Digite o número
 feature/progress,progress_title,,Progress,Evolução
-feature/progress,progress_empty,,Log a training to see your progress.,Registre um treino pra ver sua evolução. Bora!
 feature/progress,progress_summary,,This month: %1$s · %2$s,Neste mês: %1$s · %2$s
 feature/progress,progress_trainings,one,%d training,%d treino
 feature/progress,progress_trainings,other,%d trainings,%d treinos
 feature/progress,progress_records,one,%d record,%d recorde
 feature/progress,progress_records,other,%d records,%d recordes
-feature/progress,progress_most_improved,,Most improved this month,Maiores evoluções do mês
 feature/progress,progress_machines,,Exercises,Exercícios
-feature/progress,progress_from_to_kg,,%1$s → %2$s kg,%1$s → %2$s kg
-feature/progress,progress_from_to_reps,,%1$s → %2$s reps,%1$s → %2$s reps
 feature/progress,progress_best_kg,,Best %1$s kg,Melhor: %1$s kg
 feature/progress,progress_best_reps,one,Best %d rep,Melhor: %d rep
 feature/progress,progress_best_reps,other,Best %d reps,Melhor: %d reps
@@ -217,10 +213,6 @@ feature/progress,progress_delta_reps,one,%1$s rep,%1$s rep
 feature/progress,progress_delta_reps,other,%1$s reps,%1$s reps
 feature/progress,progress_sets,one,%d set,%d série
 feature/progress,progress_sets,other,%d sets,%d séries
-feature/progress,progress_this_month,,This month,Este mês
-feature/progress,progress_stat_trainings,,Trainings,Treinos
-feature/progress,progress_stat_records,,Records,Recordes
-feature/progress,progress_stat_sets,,Sets,Séries
 feature/progress,stats_week_muscles_note,,Average sets per week in this period (indirect sets count as half),Média de séries por semana neste período (as séries indiretas contam como meia)
 feature/progress,stats_week_muscle_sets,,%1$s: %2$s sets a week (%3$s direct),%1$s: %2$s séries por semana (%3$s diretas)
 feature/progress,progress_detail,,%1$s · %2$s · %3$s,%1$s · %2$s · %3$s
@@ -245,8 +237,6 @@ feature/progress,progress_chart_description_one_weight,,Top weight %1$s kg on %2
 feature/progress,progress_chart_description_one_reps,,Top reps %1$s on %2$s,Mais repetições %1$s em %2$s
 feature/progress,progress_sessions,,Sessions,Treinos
 feature/progress,progress_show_all,,Show all,Ver tudo
-feature/progress,progress_cardio_week,,Cardio this week: %1$s,Cardio da semana: %1$s
-feature/progress,progress_from_to_minutes,,%1$s → %2$s min,%1$s → %2$s min
 feature/progress,progress_best_minutes,,Best %1$d min,Melhor: %1$d min
 feature/progress,progress_delta_minutes,,%1$s min,%1$s min
 feature/progress,progress_trend_minutes,,Trend: %1$s to %2$s min,Tendência: %1$s a %2$s min
@@ -267,7 +257,6 @@ feature/progress,progress_one_rm_top,,%1$s kg est. (%2$s),%1$s kg est. (%2$s)
 feature/progress,progress_trend_one_rm,,Trend: %1$s to %2$s kg est.,Tendência: %1$s a %2$s kg est.
 feature/progress,progress_chart_description_one_rm,,Estimated 1RM from %1$s kg on %2$s to %3$s kg on %4$s; best %5$s kg,1RM estimado de %1$s kg em %2$s até %3$s kg em %4$s; melhor %5$s kg
 feature/progress,progress_chart_description_one_one_rm,,Estimated 1RM %1$s kg on %2$s,1RM estimado %1$s kg em %2$s
-feature/progress,progress_page_machines,,Exercises,Exercícios
 feature/progress,progress_page_stats,,Stats,Estatísticas
 feature/progress,stats_period_1w,,1 week,1 semana
 feature/progress,stats_period_4w,,4 weeks,4 semanas
@@ -279,11 +268,7 @@ feature/progress,stats_volume_chart_description,one,"Weekly volume over %1$d wee
 feature/progress,stats_volume_chart_description,other,"Weekly volume over %1$d weeks: %2$s in total, best week %3$s","Volume por semana em %1$d semanas: %2$s no total, melhor semana %3$s"
 feature/progress,stats_period_title,,Period,Período
 feature/progress,stats_period_pill_description,,Period: %1$s,Período: %1$s
-feature/progress,stats_recency_title,,Days since each muscle group was trained,Dias desde que cada grupo muscular foi treinado
 feature/progress,stats_today,,Today,Hoje
-feature/progress,stats_never,,Never,Nunca
-feature/progress,stats_days_ago,one,%d day ago,há %d dia
-feature/progress,stats_days_ago,other,%d days ago,há %d dias
 feature/progress,stats_records_title,,Records,Recordes
 feature/progress,stats_record_heaviest,,Heaviest: %1$s kg,Maior carga: %1$s kg
 feature/progress,stats_record_most_reps,,Most reps: %1$d at %2$s kg,Mais repetições: %1$d com %2$s kg
@@ -353,9 +338,6 @@ feature/progress,stats_weight_delete,,Delete weight of %1$s,Apagar peso de %1$s
 feature/progress,stats_weight_deleted,,Weight deleted,Peso apagado
 feature/progress,stats_weight_chart,,%1$s: %2$s kg to %3$s kg,%1$s: de %2$s kg a %3$s kg
 feature/progress,stats_weight_value_description,,Value in kg,Valor em kg
-feature/progress,stats_page_body,,Body,Corpo
-feature/progress,stats_page_strength,,Strength,Força
-feature/progress,stats_page_habit,,Habit,Hábito
 feature/progress,stats_highlight_load,,%1$s: %2$s sets a week,%1$s: %2$s séries por semana
 feature/progress,stats_highlight_behind,one,%1$s: %2$d day since last time,%1$s: %2$d dia desde a última vez
 feature/progress,stats_highlight_behind,other,%1$s: %2$d days since last time,%1$s: %2$d dias desde a última vez
@@ -372,9 +354,6 @@ feature/progress,progress_days_ago,other,%d days ago,há %d dias
 feature/progress,progress_best_speed,,Best %1$s km/h,Melhor: %1$s km/h
 feature/progress,progress_best_intensity,,Best intensity %1$s,Melhor intensidade: %1$s
 feature/progress,progress_best_distance,,Best %1$s km,Melhor: %1$s km
-feature/progress,progress_from_to_speed,,%1$s → %2$s km/h,%1$s → %2$s km/h
-feature/progress,progress_from_to_intensity,,%1$s → %2$s intensity,%1$s → %2$s de intensidade
-feature/progress,progress_from_to_distance,,%1$s → %2$s km,%1$s → %2$s km
 feature/progress,progress_value_speed,,%1$s km/h,%1$s km/h
 feature/progress,progress_trend_speed,,Trend: %1$s to %2$s km/h,Tendência: %1$s a %2$s km/h
 feature/progress,progress_trend_intensity,,Trend: intensity %1$s to %2$s,Tendência: intensidade %1$s a %2$s
@@ -503,8 +482,6 @@ feature/progress,stats_patterns_slot_description,,"%1$s: %2$s percent, %3$d sess
 feature/progress,progress_metric_weight,,Weight,Peso
 feature/progress,progress_chart_title_seconds,,Time (s),Tempo (s)
 feature/progress,progress_chart_title_metres,,Distance (m),Distância (m)
-feature/progress,progress_from_to_seconds,,%1$s → %2$s s,%1$s → %2$s s
-feature/progress,progress_from_to_metres,,%1$s → %2$s m,%1$s → %2$s m
 feature/progress,progress_best_seconds,,Best: %1$d s,Melhor: %1$d s
 feature/progress,progress_best_metres,,Best: %1$d m,Melhor: %1$d m
 feature/progress,progress_delta_seconds,,%1$s s,%1$s s
@@ -517,7 +494,6 @@ feature/progress,stats_record_longest_time,,Longest time: %1$d s at %2$s kg,Maio
 feature/progress,stats_record_longest_time_no_load,,Longest time: %1$d s,Maior tempo: %1$d s
 feature/progress,stats_record_longest_distance,,Longest distance: %1$d m at %2$s kg,Maior distância: %1$d m com %2$s kg
 feature/progress,stats_record_longest_distance_no_load,,Longest distance: %1$d m,Maior distância: %1$d m
-feature/progress,progress_page_overview,,Overview,Resumo
 feature/progress,overview_now_title,,What matters now,O que importa agora
 feature/progress,overview_now_none,,Nothing needs your attention right now.,Nada precisa da sua atenção agora.
 feature/progress,finding_frequency_title,,Training fell to %1$s days a week,Treino caiu para %1$s dias por semana
@@ -563,25 +539,15 @@ feature/progress,strength_jump,one,%1$s → %2$s kg in %3$d day,%1$s → %2$s kg
 feature/progress,strength_jump,other,%1$s → %2$s kg in %3$d days,%1$s → %2$s kg em %3$d dias
 feature/progress,strength_check_marker,,Check this value,Confira este valor
 feature/progress,strength_section_empty,,Train an exercise in two different weeks of the period to compare.,Treine um exercício em duas semanas diferentes do período para comparar.
-feature/progress,body_section_title,,Body,Corpo
-feature/progress,body_log_link,,Log,Registrar
-feature/progress,body_note_trend,,"In cm, latest on %1$s.","Em cm, última medição em %1$s."
-feature/progress,body_note_once,,"In cm, measured on %1$s. Measure again to see the trend.","Em cm, medido em %1$s. Meça de novo para ver a tendência."
-feature/progress,body_empty,,"Log your waist, hips and more to follow your body.","Registre cintura, quadril e mais para acompanhar o corpo."
 feature/progress,habit_section_title,,Habit,Hábito
 feature/progress,habit_since,,since %1$s,desde %1$s
 feature/progress,habit_cardio,one,%1$d × cardio,%1$d × cardio
 feature/progress,habit_cardio,other,%1$d × cardio,%1$d × cardio
 feature/progress,habit_session_length,,%1$d min a training,%1$d min por treino
 feature/progress,habit_between_sets,,%1$s min between sets,%1$s min entre séries
-feature/progress,analysis_row_title,,Detailed analysis,Ver análise detalhada
-feature/progress,analysis_row_subtitle,,"Trend, recent load, patterns, sets per muscle, proportions","Tendência, carga recente, padrões, séries por músculo, proporções"
-feature/progress,analysis_title,,Detailed analysis,Análise detalhada
-feature/progress,analysis_group_muscles,,Muscles,Músculos
 feature/progress,action_back,,Back,Voltar
 feature/progress,progress_show_all_count,,Show all %1$d sessions,Ver todos os %1$d treinos
 feature/progress,stats_muscles_show_all,,Show all %1$d muscles,Ver todos os %1$d músculos
-feature/progress,analysis_section_highlights,,Highlights,Destaques
 feature/progress,stats_energy_title,,Daily energy,Energia por dia
 feature/progress,stats_energy_last7,,Last 7 days: about %1$s kcal a day,Últimos 7 dias: cerca de %1$s kcal por dia
 feature/progress,stats_energy_last28,,Last 28 days: about %1$s kcal a day,Últimos 28 dias: cerca de %1$s kcal por dia
@@ -594,6 +560,35 @@ feature/progress,muscle_sets_value,one,%1$s set,%1$s série
 feature/progress,muscle_sets_value,other,%1$s sets,%1$s séries
 feature/progress,muscle_sets_hint,,"Dashed band: %1$d to %2$d sets a week, what most programs use.","Faixa tracejada: %1$d a %2$d séries por semana, o que a maioria dos programas usa."
 feature/progress,muscle_sets_hint_expand,,Tap a group to see which exercises its sets come from.,Toque num grupo para ver de quais exercícios vêm as séries.
+feature/progress,progress_page_summary,,Summary,Resumo
+feature/progress,progress_page_muscles,,Muscles,Músculos
+feature/progress,progress_page_strength,,Strength,Força
+feature/progress,progress_page_body,,Body,Corpo
+feature/progress,body_quick_title,,Your body,Seu corpo
+feature/progress,body_quick_log_prompt,,Log your weight,Registre seu peso
+feature/progress,body_last,,last %1$s,último %1$s
+feature/progress,body_yesterday,,yesterday,ontem
+feature/progress,body_action_weight,,Weight,Peso
+feature/progress,body_action_measurement,,Measurement,Medida
+feature/progress,body_unit_kg,,kg,kg
+feature/progress,body_unit_cm,,cm,cm
+feature/progress,body_value_none,,—,—
+feature/progress,body_log_weight,,Log weight,Registrar peso
+feature/progress,body_history,,History,Histórico
+feature/progress,body_tile_add,,Log %1$s,Registrar %1$s
+feature/progress,body_tile_none,,Not measured,Sem medida
+feature/progress,body_tile_change,,%1$s cm,%1$s cm
+feature/progress,body_tile_one,,only 1 measurement,só 1 medição
+feature/progress,body_tile_no_period,,No entry in the period,Sem registro no período
+feature/progress,estimates_title,,Estimates,Estimativas
+feature/progress,estimates_show,,Show estimates,Mostrar estimativas
+feature/progress,estimates_hide,,Hide estimates,Esconder estimativas
+feature/progress,estimates_strength_hint,,Strength per body weight · strength and body weight,Força por peso corporal · força e peso juntos
+feature/progress,estimates_body_hint,,Body fat · energy per day,Gordura corporal · energia por dia
+feature/progress,exercises_see_all,,See all %1$d exercises,Ver os %1$d exercícios
+feature/progress,muscle_sets_view_bars,,Bars,Barras
+feature/progress,muscle_sets_view_map,,Map,Mapa
+feature/progress,muscle_sets_never,,never,nunca
 feature/routines,routines_title,,Routines,Fichas
 feature/routines,routines_new_routine,,New routine,Nova ficha
 feature/routines,routines_next_routine,,Next routine,Próxima ficha

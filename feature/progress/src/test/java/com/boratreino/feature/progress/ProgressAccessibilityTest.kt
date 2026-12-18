@@ -1,8 +1,5 @@
 package com.boratreino.feature.progress
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -13,32 +10,49 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.boratreino.core.ui.theme.BoraTreinoTheme
+import com.boratreino.core.model.BodyMeasurement
+import com.boratreino.core.model.MeasurementType
+import com.boratreino.core.model.WeightEntry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Progress tab overview: every clickable node is labelled and at least 48 dp tall. */
+/** The Progress tabs: every clickable node is labelled and at least 48 dp tall. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
+@Config(sdk = [34], qualifiers = "en-w411dp-h6000dp")
 class ProgressAccessibilityTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private val today = ProgressSamples.today
+
     @Test
-    fun `every clickable node in the overview is labelled and at least 48 dp tall`() {
+    fun `every clickable node in the Summary is labelled and at least 48 dp tall`() {
+        val state = OverviewSamples.state().copy(weights = listOf(WeightEntry(today.minusDays(6), 76.9)))
+        compose.setContent { SummaryHost(state) }
+
+        assertClickableNodesAreLabelledAndLarge(compose)
+    }
+
+    @Test
+    fun `every clickable node in the Strength tab is labelled and at least 48 dp tall`() {
         compose.setContent {
-            BoraTreinoTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(
-                        state = buildProgressState(ProgressSamples.overview, ProgressSamples.today),
-                        actions = ProgressActions(),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-            }
+            StrengthHost(
+                state = StatsSamples.state(StatsSamples.fullWithTrends),
+                progress = buildProgressState(ProgressSamples.overview, today),
+            )
+        }
+
+        assertClickableNodesAreLabelledAndLarge(compose)
+    }
+
+    @Test
+    fun `every clickable node in the Body tab is labelled and at least 48 dp tall`() {
+        val tapes = listOf(BodyMeasurement(id = 1, date = today.minusDays(2), type = MeasurementType.WAIST, valueCm = 82.5))
+        compose.setContent {
+            BodyHost(StatsSamples.state().copy(weights = listOf(WeightEntry(today.minusDays(6), 76.9)), measurements = tapes))
         }
 
         assertClickableNodesAreLabelledAndLarge(compose)

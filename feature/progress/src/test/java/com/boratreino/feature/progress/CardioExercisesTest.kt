@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.Instant
 
-/** A cardio exercise on the Exercises list and on its detail page: the row's best line, and the measure chips. */
+/** A cardio exercise on the Strength tab's exercise list and on its detail page: the row's best line, and the measure chips. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h1600dp")
 class CardioExercisesTest {
@@ -42,19 +42,13 @@ class CardioExercisesTest {
 
     private fun showList(row: MachineRow, onOpen: (Long) -> Unit = {}) {
         compose.setContent {
-            BoraTreinoTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(
-                        state = ProgressUiState(loaded = true, today = today, machines = listOf(row)),
-                        actions = ProgressActions(onOpenMachine = onOpen),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+            StatsCardHost {
+                ExerciseListCard(state = ProgressUiState(loaded = true, today = today, machines = listOf(row)), onOpen = onOpen)
             }
         }
     }
 
-    // The Exercises row: the default measure, its best and how long ago
+    // The exercise row: the default measure, its best and how long ago
 
     @Test
     fun `a speed row says the best speed and how long ago`() {

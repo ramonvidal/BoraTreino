@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.IndexPoint
 import org.junit.Rule
@@ -25,8 +26,10 @@ class BodyStrengthCardsTest {
         compose.setContent { StatsCardHost { content() } }
     }
 
+    /** The Strength tab with its collapsed "Estimates" row opened, where these two cards live. */
     private fun showPage(state: StatsUiState) {
-        compose.setContent { AnalysisHost(state, section = AnalysisSection.STRENGTH) }
+        compose.setContent { StrengthHost(state) }
+        compose.onNodeWithText("Estimates").performClick()
     }
 
     // Strength per body weight

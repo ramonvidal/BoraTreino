@@ -13,8 +13,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * The Progress header in Baianês at 360 dp, the narrowest phone width, so the two page chips
- * (Resumo, Exercícios) can be looked at; saved to build/outputs/roborazzi.
+ * The Progress header in Baianês at 360 dp, the narrowest phone width, so the four tabs
+ * (Resumo, Músculos, Força, Corpo) can be looked at; saved to build/outputs/roborazzi.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "pt-rBR-w360dp-h3000dp")
@@ -26,7 +26,6 @@ class ProgressHeaderPtScreenshotTest {
         name: String,
         page: ProgressPage,
         period: StatsPeriod = StatsPeriod.FOUR_WEEKS,
-        showPeriod: Boolean = page != ProgressPage.EXERCISES,
         dark: Boolean = false,
         fontScale: Float = 1f,
     ) {
@@ -37,7 +36,6 @@ class ProgressHeaderPtScreenshotTest {
                     onPage = {},
                     period = period,
                     onPeriod = {},
-                    showPeriod = showPeriod,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -51,16 +49,22 @@ class ProgressHeaderPtScreenshotTest {
     }
 
     @Test
-    fun `header exercises page`() = header("progress-header-exercises", ProgressPage.EXERCISES)
+    fun `header summary tab`() = header("progress-header-summary", ProgressPage.SUMMARY)
 
     @Test
-    fun `header overview page`() = header("progress-header-overview", ProgressPage.OVERVIEW)
+    fun `header muscles tab`() = header("progress-header-muscles", ProgressPage.MUSCLES)
 
     @Test
-    fun `header overview page dark`() = header("progress-header-overview-dark", ProgressPage.OVERVIEW, dark = true)
+    fun `header strength tab`() = header("progress-header-strength", ProgressPage.STRENGTH)
 
     @Test
-    fun `header overview page large text`() = header("progress-header-overview-large", ProgressPage.OVERVIEW, fontScale = 2f)
+    fun `header body tab`() = header("progress-header-body", ProgressPage.BODY)
+
+    @Test
+    fun `header summary tab dark`() = header("progress-header-summary-dark", ProgressPage.SUMMARY, dark = true)
+
+    @Test
+    fun `header summary tab large text`() = header("progress-header-summary-large", ProgressPage.SUMMARY, fontScale = 2f)
 
     @Test
     fun `period sheet content`() = sheet("progress-period-sheet")

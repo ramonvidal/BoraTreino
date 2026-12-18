@@ -26,43 +26,80 @@ internal fun StatsScreenHost(dark: Boolean = false, fontScale: Float = 1f, conte
     }
 }
 
-/** The Overview tab over [state], with its own list state. */
+/** The Summary tab over [state], with its own list state. */
 @Composable
-internal fun OverviewHost(
+internal fun SummaryHost(
     state: StatsUiState,
     actions: StatsActions = StatsActions(),
     dark: Boolean = false,
     fontScale: Float = 1f,
 ) {
     StatsScreenHost(dark, fontScale) {
-        OverviewContent(state = state, actions = actions, listState = rememberLazyListState(), modifier = Modifier.fillMaxSize())
+        SummaryContent(state = state, actions = actions, listState = rememberLazyListState(), modifier = Modifier.fillMaxSize())
     }
 }
 
-/**
- * The Analysis list over [state], with its own list state and no anchor. Shows [section]; the chips call [onSection]
- * (the caller keeps the selection, as ProgressShell does).
- */
+/** The Muscles tab over [state], with its own list state. */
 @Composable
-internal fun AnalysisHost(
+internal fun MusclesHost(
     state: StatsUiState,
     actions: StatsActions = StatsActions(),
     dark: Boolean = false,
     fontScale: Float = 1f,
-    section: AnalysisSection = AnalysisSection.MUSCLES,
-    onSection: (AnalysisSection) -> Unit = {},
 ) {
     StatsScreenHost(dark, fontScale) {
-        AnalysisContent(
+        MusclesContent(state = state, actions = actions, listState = rememberLazyListState(), modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** The Strength tab over [state] and the exercise list's [progress], with its own list state. */
+@Composable
+internal fun StrengthHost(
+    state: StatsUiState,
+    actions: StatsActions = StatsActions(),
+    progress: ProgressUiState = ProgressUiState(),
+    dark: Boolean = false,
+    fontScale: Float = 1f,
+) {
+    StatsScreenHost(dark, fontScale) {
+        StrengthContent(
             state = state,
             actions = actions,
+            progress = progress,
             listState = rememberLazyListState(),
-            anchor = null,
-            onAnchorShown = {},
-            section = section,
-            onSection = onSection,
             modifier = Modifier.fillMaxSize(),
         )
+    }
+}
+
+/** The Body tab over [state], with its own list state. */
+@Composable
+internal fun BodyHost(
+    state: StatsUiState,
+    actions: StatsActions = StatsActions(),
+    dark: Boolean = false,
+    fontScale: Float = 1f,
+) {
+    StatsScreenHost(dark, fontScale) {
+        BodyContent(state = state, actions = actions, listState = rememberLazyListState(), modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** The tab [page] over [state], so a test can walk the four tabs with one host. */
+@Composable
+internal fun PageHost(
+    page: ProgressPage,
+    state: StatsUiState,
+    actions: StatsActions = StatsActions(),
+    progress: ProgressUiState = ProgressUiState(),
+    dark: Boolean = false,
+    fontScale: Float = 1f,
+) {
+    when (page) {
+        ProgressPage.SUMMARY -> SummaryHost(state, actions, dark, fontScale)
+        ProgressPage.MUSCLES -> MusclesHost(state, actions, dark, fontScale)
+        ProgressPage.STRENGTH -> StrengthHost(state, actions, progress, dark, fontScale)
+        ProgressPage.BODY -> BodyHost(state, actions, dark, fontScale)
     }
 }
 

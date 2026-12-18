@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Progress header on each page, the period sheet and the header at large text; saved to build/outputs/roborazzi. */
+/** The Progress header on each tab, the period sheet and the header at large text; saved to build/outputs/roborazzi. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w411dp-h3000dp")
 class ProgressHeaderScreenshotTest {
@@ -23,7 +23,6 @@ class ProgressHeaderScreenshotTest {
         name: String,
         page: ProgressPage,
         period: StatsPeriod = StatsPeriod.FOUR_WEEKS,
-        showPeriod: Boolean = page != ProgressPage.EXERCISES,
         dark: Boolean = false,
         fontScale: Float = 1f,
     ) {
@@ -34,7 +33,6 @@ class ProgressHeaderScreenshotTest {
                     onPage = {},
                     period = period,
                     onPeriod = {},
-                    showPeriod = showPeriod,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -50,29 +48,34 @@ class ProgressHeaderScreenshotTest {
     // Each page selected
 
     @Test
-    fun `header exercises page`() = header("progress-header-exercises", ProgressPage.EXERCISES)
+    fun `header summary tab`() = header("progress-header-summary", ProgressPage.SUMMARY)
 
     @Test
-    fun `header overview page`() = header("progress-header-overview", ProgressPage.OVERVIEW)
+    fun `header muscles tab`() = header("progress-header-muscles", ProgressPage.MUSCLES)
 
     @Test
-    fun `header overview page one year selected`() =
-        header("progress-header-one-year", ProgressPage.OVERVIEW, period = StatsPeriod.ONE_YEAR)
+    fun `header strength tab`() = header("progress-header-strength", ProgressPage.STRENGTH)
+
+    @Test
+    fun `header body tab`() = header("progress-header-body", ProgressPage.BODY)
+
+    @Test
+    fun `header summary tab one year selected`() =
+        header("progress-header-one-year", ProgressPage.SUMMARY, period = StatsPeriod.ONE_YEAR)
 
     // Dark and large text
 
     @Test
-    fun `header overview page dark`() = header("progress-header-overview-dark", ProgressPage.OVERVIEW, dark = true)
+    fun `header summary tab dark`() = header("progress-header-summary-dark", ProgressPage.SUMMARY, dark = true)
 
     @Test
-    fun `header exercises page dark`() =
-        header("progress-header-exercises-dark", ProgressPage.EXERCISES, dark = true)
+    fun `header strength tab dark`() = header("progress-header-strength-dark", ProgressPage.STRENGTH, dark = true)
 
     @Test
-    fun `header overview page large text`() =
-        header("progress-header-overview-large", ProgressPage.OVERVIEW, fontScale = 2f)
+    fun `header summary tab large text`() =
+        header("progress-header-summary-large", ProgressPage.SUMMARY, fontScale = 2f)
 
-    // The period sheet    // The period sheet
+    // The period sheet
 
     @Test
     fun `period sheet content`() = sheet("progress-period-sheet")

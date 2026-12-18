@@ -11,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.Muscle
 import com.boratreino.core.model.MuscleDetailWeek
 import com.boratreino.core.model.StatsReport
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -19,8 +18,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * The Muscles card: one bar per specific muscle, highest average first. The muscles with no sets are hidden behind
- * "Show all 14 muscles"; the card is left out when no muscle is trained.
+ * The muscle list (MusclesBody, under the body map in the Map view of the sets card): one bar per specific muscle, highest average first. The muscles with no sets are hidden behind
+ * "Show all 14 muscles"; the Map view is left out when no muscle is trained.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w500dp-h20000dp")
@@ -33,7 +32,7 @@ class MusclesCardTest {
     private val showAllButton = "Show all 14 muscles"
 
     private fun showCard(report: StatsReport) {
-        compose.setContent { StatsCardHost { MusclesCard(report) } }
+        compose.setContent { StatsCardHost { MusclesBody(report) } }
     }
 
     private fun yOf(text: String): Float = compose.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
@@ -41,10 +40,9 @@ class MusclesCardTest {
     private fun showAll() = compose.onNodeWithText(showAllButton).performClick()
 
     @Test
-    fun `the card is titled Muscles and says the sets are averages per week`() {
+    fun `the list says the sets are averages per week`() {
         showCard(report)
 
-        compose.onNodeWithText("Muscles").assertIsDisplayed()
         compose.onNodeWithText("Average sets per week in this period (indirect sets count as half)").assertIsDisplayed()
     }
 
@@ -156,14 +154,23 @@ class MusclesCardTest {
     }
 
     @Test
-    fun `the Muscles card is left out of the analysis when no muscle is trained`() {
-        val state = BodyInsightSamples.state(report.copy(muscleWeeks = emptyList(), detailWeeks = emptyList()))
+    fun `the Map view is left out of the sets card when no muscle is trained`() {
+        compose.setContent {
+            StatsCardHost {
+                MuscleSetsCard(report.copy(muscleWeeks = emptyList(), detailWeeks = emptyList()), emptyMap())
+            }
+        }
 
-        assertFalse(AnalysisCard.MUSCLES in analysisCards(state))
+        compose.onNodeWithText("Map").assertDoesNotExist()
+        compose.onNodeWithText("Bars").assertDoesNotExist()
     }
 
     @Test
-    fun `the Muscles card is in the analysis when a muscle is trained`() {
-        assertTrue(AnalysisCard.MUSCLES in analysisCards(BodyInsightSamples.state(report)))
+    fun `the Map view is in the sets card when a muscle is trained`() {
+        compose.setContent { StatsCardHost { MuscleSetsCard(report, emptyMap()) } }
+
+        compose.onNodeWithText("Map").performClick()
+
+        compose.onNodeWithText(showAllButton).assertIsDisplayed()
     }
 }

@@ -41,21 +41,19 @@ class CardioExercisesScreenshotTest {
     )
 
     @Test
-    fun `exercises list cardio row`() {
+    fun `exercise list cardio row`() {
         compose.setContent {
-            BoraTreinoTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    ProgressContent(
-                        state = ProgressUiState(
-                            loaded = true,
-                            today = today,
-                            machines = listOf(
-                                MachineRow(bike, ProgressMetric.SPEED, 24.5, today.minusDays(3), listOf(21.0, 23.0, 24.5)),
-                            ),
+            StatsCardHost {
+                ExerciseListCard(
+                    state = ProgressUiState(
+                        loaded = true,
+                        today = today,
+                        machines = listOf(
+                            MachineRow(bike, ProgressMetric.SPEED, 24.5, today.minusDays(3), listOf(21.0, 23.0, 24.5)),
                         ),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+                    ),
+                    onOpen = {},
+                )
             }
         }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/progress-cardio-exercises.png")

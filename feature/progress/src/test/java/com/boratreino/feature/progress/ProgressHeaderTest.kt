@@ -1,6 +1,9 @@
 package com.boratreino.feature.progress
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Progress header: the title, the period pill and sheet, and the four page chips. */
+/** The Progress header: the title, the period pill (on every tab) and sheet, and the four tabs. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w500dp-h6000dp")
 class ProgressHeaderTest {
@@ -28,9 +31,8 @@ class ProgressHeaderTest {
     val compose = createComposeRule()
 
     private fun showHeader(
-        page: ProgressPage = ProgressPage.EXERCISES,
+        page: ProgressPage = ProgressPage.SUMMARY,
         period: StatsPeriod = StatsPeriod.THREE_MONTHS,
-        showPeriod: Boolean = true,
         onPage: (ProgressPage) -> Unit = {},
         onPeriod: (StatsPeriod) -> Unit = {},
     ) {
@@ -41,7 +43,6 @@ class ProgressHeaderTest {
                     onPage = onPage,
                     period = period,
                     onPeriod = onPeriod,
-                    showPeriod = showPeriod,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -62,7 +63,7 @@ class ProgressHeaderTest {
 
     private fun periodPill(label: String) = compose.onNodeWithContentDescription("Period: $label")
 
-    // The title and the page chips
+    // The title and the tabs
 
     @Test
     fun `the header has the Progress title`() {
@@ -72,56 +73,100 @@ class ProgressHeaderTest {
     }
 
     @Test
-    fun `the two page chips are Overview and Exercises`() {
+    fun `the four tabs are Summary, Muscles, Strength and Body`() {
         showHeader()
 
-        shown("Overview")
-        shown("Exercises")
+        shown("Summary")
+        shown("Muscles")
+        shown("Strength")
+        shown("Body")
     }
 
     @Test
-    fun `the page chips are in one row, Overview first`() {
+    fun `the tabs are in one row, in the order of the spec`() {
         showHeader()
 
-        assertTrue(xOf("Overview") < xOf("Exercises"))
-        assertEquals(yOf("Overview"), yOf("Exercises"), 0.5f)
+        assertTrue(xOf("Summary") < xOf("Muscles"))
+        assertTrue(xOf("Muscles") < xOf("Strength"))
+        assertTrue(xOf("Strength") < xOf("Body"))
+        assertEquals(yOf("Summary"), yOf("Muscles"), 0.5f)
+        assertEquals(yOf("Summary"), yOf("Strength"), 0.5f)
+        assertEquals(yOf("Summary"), yOf("Body"), 0.5f)
     }
 
     @Test
-    fun `the chosen page chip is selected`() {
-        showHeader(page = ProgressPage.OVERVIEW)
+    fun `the four tabs have equal widths`() {
+        showHeader()
 
-        compose.onNodeWithText("Overview").assertIsSelected()
-        compose.onNodeWithText("Exercises").assertIsNotSelected()
+        val widths = listOf("Summary", "Muscles", "Strength", "Body").map {
+            compose.onNodeWithText(it).fetchSemanticsNode().size.width
+        }
+        assertEquals(1, widths.toSet().size)
     }
 
     @Test
-    fun `tapping each page chip reports its page`() {
+    fun `each tab is at least 40 dp tall`() {
+        showHeader()
+
+        listOf("Summary", "Muscles", "Strength", "Body").forEach { compose.onNodeWithText(it).assertHeightIsAtLeast(40.dp) }
+    }
+
+    @Test
+    fun `only the chosen tab is selected`() {
+        val labels = mapOf(
+            ProgressPage.SUMMARY to "Summary",
+            ProgressPage.MUSCLES to "Muscles",
+            ProgressPage.STRENGTH to "Strength",
+            ProgressPage.BODY to "Body",
+        )
+        var page by mutableStateOf(ProgressPage.SUMMARY)
+        compose.setContent {
+            StatsScreenHost { ProgressHeader(page = page, onPage = {}, period = StatsPeriod.THREE_MONTHS, onPeriod = {}) }
+        }
+
+        ProgressPage.entries.forEach { chosen ->
+            page = chosen
+            compose.waitForIdle()
+            labels.forEach { (tab, label) ->
+                if (tab == chosen) {
+                    compose.onNodeWithText(label).assertIsSelected()
+                } else {
+                    compose.onNodeWithText(label).assertIsNotSelected()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `tapping each tab reports its page`() {
         val asked = mutableListOf<ProgressPage>()
-        showHeader(page = ProgressPage.OVERVIEW, onPage = { asked += it })
+        showHeader(page = ProgressPage.SUMMARY, onPage = { asked += it })
 
-        compose.onNodeWithText("Exercises").performClick()
-        compose.onNodeWithText("Overview").performClick()
+        compose.onNodeWithText("Muscles").performClick()
+        compose.onNodeWithText("Strength").performClick()
+        compose.onNodeWithText("Body").performClick()
+        compose.onNodeWithText("Summary").performClick()
 
-        assertEquals(listOf(ProgressPage.EXERCISES, ProgressPage.OVERVIEW), asked)
+        assertEquals(
+            listOf(ProgressPage.MUSCLES, ProgressPage.STRENGTH, ProgressPage.BODY, ProgressPage.SUMMARY),
+            asked,
+        )
     }
 
     // The period pill
 
     @Test
-    fun `the period pill is shown when the period is shown`() {
-        showHeader(showPeriod = true)
+    fun `the period pill is shown on every tab`() {
+        var page by mutableStateOf(ProgressPage.SUMMARY)
+        compose.setContent {
+            StatsScreenHost { ProgressHeader(page = page, onPage = {}, period = StatsPeriod.THREE_MONTHS, onPeriod = {}) }
+        }
 
-        periodPill("3 months").assertIsDisplayed()
-        shown("3 months")
-    }
-
-    @Test
-    fun `the period pill is left out on the Exercises page`() {
-        showHeader(showPeriod = false)
-
-        periodPill("3 months").assertDoesNotExist()
-        notShown("3 months")
+        ProgressPage.entries.forEach { chosen ->
+            page = chosen
+            compose.waitForIdle()
+            periodPill("3 months").assertIsDisplayed()
+        }
     }
 
     @Test
@@ -165,14 +210,6 @@ class ProgressHeaderTest {
 
         assertEquals(listOf(StatsPeriod.ONE_WEEK), asked)
         notShown("Period")
-    }
-
-    @Test
-    fun `the period sheet is not opened when the period pill is left out`() {
-        showHeader(showPeriod = false)
-
-        notShown("Period")
-        notShown("1 year")
     }
 
     // The period sheet on its own

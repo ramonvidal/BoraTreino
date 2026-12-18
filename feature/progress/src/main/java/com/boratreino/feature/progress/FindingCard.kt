@@ -26,9 +26,10 @@ import com.boratreino.core.ui.R as CoreUiR
 
 /** What a tap on a finding does. */
 internal sealed interface FindingTarget {
-    /** Scroll the Overview to the "frequency" item. */
+    /** Scroll the Summary tab to the "frequency" item. */
     data object Frequency : FindingTarget
 
+    /** Switch to the tab that owns [card] and scroll to it. */
     data class Analysis(val card: AnalysisCard) : FindingTarget
 
     data class Machine(val id: Long) : FindingTarget

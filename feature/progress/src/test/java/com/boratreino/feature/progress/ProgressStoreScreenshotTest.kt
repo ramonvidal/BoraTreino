@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** Play listing screenshots in English: Leg press over three months (5), the Overview (6) and the Analysis (7). Saved to build/outputs/roborazzi. */
+/** Play listing screenshots in English: Leg press over three months (5), the Summary (6) and the Body tab (7). Saved to build/outputs/roborazzi. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w360dp-h720dp-xxhdpi")
 class ProgressStoreScreenshotTest {
@@ -61,23 +61,22 @@ class ProgressStoreScreenshotTest {
     }
 
     /**
-     * The Overview as the listing shows it: the header (title, period pill, page chips) above the first screen of
-     * the "What matters now" findings, the frequency and the strength section.
+     * The Summary as the listing shows it: the header (title, period pill, four tabs) above the first screen, the
+     * quick "Your body" card, "What matters now" and the frequency.
      */
     @Test
-    fun `store 6 overview`() {
+    fun `store 6 summary`() {
         compose.setContent {
             StoreFrame {
                 Column(Modifier.fillMaxSize()) {
                     ProgressHeader(
-                        page = ProgressPage.OVERVIEW,
+                        page = ProgressPage.SUMMARY,
                         onPage = {},
                         period = StatsPeriod.FOUR_WEEKS,
                         onPeriod = {},
-                        showPeriod = true,
                     )
-                    OverviewContent(
-                        state = OverviewSamples.state(),
+                    SummaryContent(
+                        state = BodyTabSamples.state(),
                         actions = StatsActions(),
                         listState = rememberLazyListState(),
                         modifier = Modifier.weight(1f),
@@ -85,29 +84,30 @@ class ProgressStoreScreenshotTest {
                 }
             }
         }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/store-en-6-overview.png")
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/store-en-6-summary.png")
     }
 
-    /** The Analysis level as the listing shows it: the header with its back arrow above the detail cards. */
+    /** The Body tab as the listing shows it: the weight card, the measurement tiles and the Estimates row. */
     @Test
-    fun `store 7 analysis`() {
+    fun `store 7 body`() {
         compose.setContent {
             StoreFrame {
                 Column(Modifier.fillMaxSize()) {
-                    AnalysisHeader(period = StatsPeriod.FOUR_WEEKS, onPeriod = {}, onBack = {})
-                    AnalysisContent(
-                        state = OverviewSamples.state(),
+                    ProgressHeader(
+                        page = ProgressPage.BODY,
+                        onPage = {},
+                        period = StatsPeriod.FOUR_WEEKS,
+                        onPeriod = {},
+                    )
+                    BodyContent(
+                        state = BodyTabSamples.state(),
                         actions = StatsActions(),
                         listState = rememberLazyListState(),
-                        anchor = null,
-                        onAnchorShown = {},
-                        section = AnalysisSection.MUSCLES,
-                        onSection = {},
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
         }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/store-en-7-analysis.png")
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/store-en-7-body.png")
     }
 }

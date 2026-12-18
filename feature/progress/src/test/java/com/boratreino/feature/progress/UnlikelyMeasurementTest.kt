@@ -24,7 +24,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * Logging a measurement that looks unlikely: the owner is asked first and the value is saved only on Save.
+ * Logging a measurement that looks unlikely: the owner is asked first and the value is saved only on Save. Every
+ * path asks: the Body tab (tile "+", "Log weight") and the Summary tab ("+ Weight", "+ Measurement"), which used to skip it.
  * Chest was 108 cm; 36 taps of minus (half a centimetre each) make 90 cm, which is more than 15 % away.
  */
 @RunWith(AndroidJUnit4::class)
@@ -41,10 +42,9 @@ class UnlikelyMeasurementTest {
             measurements = listOf(BodyMeasurement(id = 1, date = today.minusDays(3), type = MeasurementType.CHEST, valueCm = 108.0)),
         )
         compose.setContent {
-            AnalysisHost(
+            BodyHost(
                 state = state,
                 actions = StatsActions(onAddMeasurement = { date, type, cm -> saved += Triple(date, type, cm) }),
-                section = AnalysisSection.BODY,
             )
         }
     }
@@ -53,9 +53,14 @@ class UnlikelyMeasurementTest {
         compose.onNodeWithContentDescription("Decrease Value in cm").performClick()
     }
 
-    /** Opens the log sheet, which starts at the last chest value. */
+    /** Opens the log sheet from the chest tile's "+", which starts at the last chest value. */
     private fun openSheet() {
-        compose.onNodeWithText("Log measurement").performClick()
+        compose.onNodeWithContentDescription("Log Chest").performClick()
+    }
+
+    /** Opens the log sheet from the weight card's "Log weight". */
+    private fun openWeightSheet() {
+        compose.onNodeWithText("Log weight").performClick()
     }
 
     private fun dialogButton(text: String) = compose.onNode(hasText(text) and hasAnyAncestor(isDialog()))
@@ -120,16 +125,15 @@ class UnlikelyMeasurementTest {
 
     private val savedWeights = mutableListOf<Double>()
 
-    /** The newest weight is 80 kg three days ago; weight is the card's default choice. */
+    /** The newest weight is 80 kg three days ago; the sheet opens on Weight. */
     private fun showWeight() {
         val state = StatsSamples.state().copy(
             weights = listOf(WeightEntry(today.minusDays(3), 80.0)),
         )
         compose.setContent {
-            AnalysisHost(
+            BodyHost(
                 state = state,
                 actions = StatsActions(onAddWeight = { savedWeights += it }),
-                section = AnalysisSection.BODY,
             )
         }
     }
@@ -141,7 +145,7 @@ class UnlikelyMeasurementTest {
     @Test
     fun `a weight far from the last one asks before it is saved`() {
         showWeight()
-        openSheet()
+        openWeightSheet()
         tapWeightPlus(80)
 
         compose.onNodeWithText("Save").performClick()
@@ -154,7 +158,7 @@ class UnlikelyMeasurementTest {
     @Test
     fun `the owner's save of the unlikely weight saves it`() {
         showWeight()
-        openSheet()
+        openWeightSheet()
         tapWeightPlus(80)
         compose.onNodeWithText("Save").performClick()
 
@@ -168,7 +172,7 @@ class UnlikelyMeasurementTest {
     @Test
     fun `cancelling the unlikely weight saves nothing`() {
         showWeight()
-        openSheet()
+        openWeightSheet()
         tapWeightPlus(80)
         compose.onNodeWithText("Save").performClick()
 
@@ -181,12 +185,84 @@ class UnlikelyMeasurementTest {
     @Test
     fun `a weight close to the last one is saved without asking`() {
         showWeight()
-        openSheet()
+        openWeightSheet()
         tapWeightPlus(1)
 
         compose.onNodeWithText("Save").performClick()
 
         assertEquals(listOf(80.1), savedWeights)
+        notShown("Save this value?")
+    }
+
+    // The Summary path: "+ Weight" and "+ Measurement" ask too, as every tab does (it used to skip the check)
+
+    private fun showSummary(state: StatsUiState, actions: StatsActions) {
+        compose.setContent { SummaryHost(state = state, actions = actions) }
+    }
+
+    @Test
+    fun `the Summary weight far from the last one asks before it is saved`() {
+        showSummary(
+            StatsSamples.state().copy(weights = listOf(WeightEntry(today.minusDays(3), 80.0))),
+            StatsActions(onAddWeight = { savedWeights += it }),
+        )
+        compose.onNodeWithText("Weight").performClick()
+        tapWeightPlus(80)
+
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onNodeWithText("Save this value?").assertIsDisplayed()
+        compose.onNodeWithText("Save 88 kg for weight? Your last was 80 kg.").assertExists()
+        assertEquals(emptyList<Double>(), savedWeights)
+    }
+
+    @Test
+    fun `the Summary weight is saved once the owner confirms`() {
+        showSummary(
+            StatsSamples.state().copy(weights = listOf(WeightEntry(today.minusDays(3), 80.0))),
+            StatsActions(onAddWeight = { savedWeights += it }),
+        )
+        compose.onNodeWithText("Weight").performClick()
+        tapWeightPlus(80)
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onAllNodesWithText("Save").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+
+        assertEquals(listOf(88.0), savedWeights)
+    }
+
+    @Test
+    fun `the Summary measurement far from the last one asks before it is saved`() {
+        showSummary(
+            StatsSamples.state().copy(
+                measurements = listOf(BodyMeasurement(id = 1, date = today.minusDays(3), type = MeasurementType.CHEST, valueCm = 108.0)),
+            ),
+            StatsActions(onAddMeasurement = { date, type, cm -> saved += Triple(date, type, cm) }),
+        )
+        compose.onNodeWithText("Measurement").performClick()
+        tapMinus(36)
+
+        compose.onNodeWithText("Save").performClick()
+
+        compose.onNodeWithText("Save this value?").assertIsDisplayed()
+        compose.onNodeWithText("Save 90 cm for chest? Your last was 108 cm.").assertExists()
+        assertEquals(emptyList<Triple<LocalDate, MeasurementType, Double>>(), saved)
+    }
+
+    @Test
+    fun `the Summary measurement close to the last one is saved without asking`() {
+        showSummary(
+            StatsSamples.state().copy(
+                measurements = listOf(BodyMeasurement(id = 1, date = today.minusDays(3), type = MeasurementType.CHEST, valueCm = 108.0)),
+            ),
+            StatsActions(onAddMeasurement = { date, type, cm -> saved += Triple(date, type, cm) }),
+        )
+        compose.onNodeWithText("Measurement").performClick()
+
+        compose.onNodeWithText("Save").performClick()
+
+        assertEquals(listOf(MeasurementType.CHEST to 108.0), saved.map { it.second to it.third })
         notShown("Save this value?")
     }
 }

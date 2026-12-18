@@ -17,7 +17,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -43,19 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.boratreino.core.model.StatsPeriod
 import com.boratreino.core.ui.R as CoreUiR
 
-/**
- * The one header of the Progress tab: the title with the period pill at its right (hidden when
- * [showPeriod] is false), and one row of page chips. The pill opens the period sheet.
- */
-/** Added to a label's length to get its tab weight in the page row. */
-private const val TAB_WEIGHT_PADDING = 2
-
 /** Screen title size in sp (44 to 64 in the Monolito look). */
 private const val TITLE_SIZE = 44
 
 /**
  * One tab of the page row: the BoraChip look (Ink fill when selected, outlined otherwise, pill) with a small side padding
- * and a single line, so the labels fit at 360 dp in English and Portuguese ("Exercícios", "Hábito").
+ * and a single line, so the four labels fit at 360 dp in English and Portuguese ("Músculos", "Resumo").
  */
 @Composable
 private fun PageTab(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -82,13 +74,16 @@ private fun PageTab(label: String, selected: Boolean, onClick: () -> Unit, modif
     }
 }
 
+/**
+ * The one header of the Progress tab: the title with the period pill at its right (on every tab), and one row of four
+ * equal tabs. The pill opens the period sheet.
+ */
 @Composable
 internal fun ProgressHeader(
     page: ProgressPage,
     onPage: (ProgressPage) -> Unit,
     period: StatsPeriod,
     onPeriod: (StatsPeriod) -> Unit,
-    showPeriod: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth().padding(start = PageSidePadding, top = 16.dp, end = PageSidePadding, bottom = 8.dp)) {
@@ -98,7 +93,7 @@ internal fun ProgressHeader(
                 style = numberStyle(TITLE_SIZE),
                 modifier = Modifier.weight(1f),
             )
-            if (showPeriod) PeriodSelector(period, onPeriod)
+            PeriodSelector(period, onPeriod)
         }
         Row(
             Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -106,47 +101,18 @@ internal fun ProgressHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ProgressPage.entries.forEach { option ->
-                val label = stringResource(pageLabel(option))
-                // The chips share the row by label length, so "Exercises" does not take more than it needs.
                 PageTab(
-                    label = label,
+                    label = stringResource(pageLabel(option)),
                     selected = option == page,
                     onClick = { onPage(option) },
-                    modifier = Modifier.weight((label.length + TAB_WEIGHT_PADDING).toFloat()),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
     }
 }
 
-/** The header of the Analysis level: back arrow, "Detailed analysis" and the period pill. */
-@Composable
-internal fun AnalysisHeader(
-    period: StatsPeriod,
-    onPeriod: (StatsPeriod) -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = PageSidePadding, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-            Icon(painterResource(CoreUiR.drawable.ic_back), contentDescription = stringResource(CoreUiR.string.back))
-        }
-        Text(
-            stringResource(R.string.analysis_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-        )
-        PeriodSelector(period, onPeriod)
-    }
-}
-
-/** The period pill and the sheet it opens, shared by both headers. */
+/** The period pill and the sheet it opens. */
 @Composable
 private fun PeriodSelector(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit, modifier: Modifier = Modifier) {
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -164,8 +130,10 @@ private fun PeriodSelector(period: StatsPeriod, onPeriod: (StatsPeriod) -> Unit,
 }
 
 private fun pageLabel(page: ProgressPage): Int = when (page) {
-    ProgressPage.OVERVIEW -> R.string.progress_page_overview
-    ProgressPage.EXERCISES -> R.string.progress_page_machines
+    ProgressPage.SUMMARY -> R.string.progress_page_summary
+    ProgressPage.MUSCLES -> R.string.progress_page_muscles
+    ProgressPage.STRENGTH -> R.string.progress_page_strength
+    ProgressPage.BODY -> R.string.progress_page_body
 }
 
 @Composable

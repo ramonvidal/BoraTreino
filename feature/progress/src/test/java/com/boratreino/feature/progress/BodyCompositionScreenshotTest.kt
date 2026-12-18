@@ -1,7 +1,9 @@
 package com.boratreino.feature.progress
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.BodyMeasurement
 import com.boratreino.core.model.BodyProfile
@@ -13,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Body section of Analysis with the body composition card (waist and neck measured), English and Baianês. */
+/** The Body tab with its "Estimates" opened, showing the body composition card (waist and neck measured), English and Baianês. */
 private fun bodyState(): StatsUiState {
     val today = StatsSamples.today
     return StatsSamples.state().copy(
@@ -33,9 +35,10 @@ class BodyCompositionScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun `analysis body section with body composition`() {
-        compose.setContent { AnalysisHost(bodyState(), section = AnalysisSection.BODY) }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/analysis-body-composition.png")
+    fun `body tab with body composition`() {
+        compose.setContent { BodyHost(bodyState()) }
+        compose.onNodeWithText("Estimates").performClick()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/body-tab-composition.png")
     }
 }
 
@@ -46,8 +49,9 @@ class BodyCompositionPtScreenshotTest {
     val compose = createComposeRule()
 
     @Test
-    fun `analysis body section with body composition pt`() {
-        compose.setContent { AnalysisHost(bodyState(), section = AnalysisSection.BODY) }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/analysis-body-composition-pt.png")
+    fun `body tab with body composition pt`() {
+        compose.setContent { BodyHost(bodyState()) }
+        compose.onNodeWithText("Estimativas").performClick()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/body-tab-composition-pt.png")
     }
 }

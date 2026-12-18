@@ -1,6 +1,5 @@
 <resources>
     <string name="progress_title">Progress</string>
-    <string name="progress_empty">Log a training to see your progress.</string>
     <string name="progress_summary">This month: %1$s · %2$s</string>
     <plurals name="progress_trainings">
         <item quantity="one">%d training</item>
@@ -10,10 +9,7 @@
         <item quantity="one">%d record</item>
         <item quantity="other">%d records</item>
     </plurals>
-    <string name="progress_most_improved">Most improved this month</string>
     <string name="progress_machines">Exercises</string>
-    <string name="progress_from_to_kg">%1$s → %2$s kg</string>
-    <string name="progress_from_to_reps">%1$s → %2$s reps</string>
     <string name="progress_best_kg">Best %1$s kg</string>
     <plurals name="progress_best_reps">
         <item quantity="one">Best %d rep</item>
@@ -28,10 +24,6 @@
         <item quantity="one">%d set</item>
         <item quantity="other">%d sets</item>
     </plurals>
-    <string name="progress_this_month">This month</string>
-    <string name="progress_stat_trainings">Trainings</string>
-    <string name="progress_stat_records">Records</string>
-    <string name="progress_stat_sets">Sets</string>
     <string name="stats_week_muscles_note">Average sets per week in this period (indirect sets count as half)</string>
     <string name="stats_week_muscle_sets">%1$s: %2$s sets a week (%3$s direct)</string>
     <string name="progress_detail">%1$s · %2$s · %3$s</string>
@@ -57,8 +49,6 @@
     <string name="progress_chart_description_one_reps">Top reps %1$s on %2$s</string>
     <string name="progress_sessions">Sessions</string>
     <string name="progress_show_all">Show all</string>
-    <string name="progress_cardio_week">Cardio this week: %1$s</string>
-    <string name="progress_from_to_minutes">%1$s → %2$s min</string>
     <string name="progress_best_minutes">Best %1$d min</string>
     <string name="progress_delta_minutes">%1$s min</string>
     <string name="progress_trend_minutes">Trend: %1$s to %2$s min</string>
@@ -79,7 +69,6 @@
     <string name="progress_trend_one_rm">Trend: %1$s to %2$s kg est.</string>
     <string name="progress_chart_description_one_rm">Estimated 1RM from %1$s kg on %2$s to %3$s kg on %4$s; best %5$s kg</string>
     <string name="progress_chart_description_one_one_rm">Estimated 1RM %1$s kg on %2$s</string>
-    <string name="progress_page_machines">Exercises</string>
     <string name="progress_page_stats">Stats</string>
     <string name="stats_period_1w">1 week</string>
     <string name="stats_period_4w">4 weeks</string>
@@ -93,13 +82,7 @@
     </plurals>
     <string name="stats_period_title">Period</string>
     <string name="stats_period_pill_description">Period: %1$s</string>
-    <string name="stats_recency_title">Days since each muscle group was trained</string>
     <string name="stats_today">Today</string>
-    <string name="stats_never">Never</string>
-    <plurals name="stats_days_ago">
-        <item quantity="one">%d day ago</item>
-        <item quantity="other">%d days ago</item>
-    </plurals>
     <string name="stats_records_title">Records</string>
     <string name="stats_record_heaviest">Heaviest: %1$s kg</string>
     <string name="stats_record_most_reps">Most reps: %1$d at %2$s kg</string>
@@ -171,9 +154,6 @@
     <string name="stats_weight_deleted">Weight deleted</string>
     <string name="stats_weight_chart">%1$s: %2$s kg to %3$s kg</string>
     <string name="stats_weight_value_description">Value in kg</string>
-    <string name="stats_page_body">Body</string>
-    <string name="stats_page_strength">Strength</string>
-    <string name="stats_page_habit">Habit</string>
     <string name="stats_highlight_load">%1$s: %2$s sets a week</string>
     <plurals name="stats_highlight_behind">
         <item quantity="one">%1$s: %2$d day since last time</item>
@@ -196,9 +176,6 @@
     <string name="progress_best_speed">Best %1$s km/h</string>
     <string name="progress_best_intensity">Best intensity %1$s</string>
     <string name="progress_best_distance">Best %1$s km</string>
-    <string name="progress_from_to_speed">%1$s → %2$s km/h</string>
-    <string name="progress_from_to_intensity">%1$s → %2$s intensity</string>
-    <string name="progress_from_to_distance">%1$s → %2$s km</string>
     <string name="progress_value_speed">%1$s km/h</string>
     <string name="progress_trend_speed">Trend: %1$s to %2$s km/h</string>
     <string name="progress_trend_intensity">Trend: intensity %1$s to %2$s</string>
@@ -335,8 +312,6 @@
     <string name="progress_metric_weight">Weight</string>
     <string name="progress_chart_title_seconds">Time (s)</string>
     <string name="progress_chart_title_metres">Distance (m)</string>
-    <string name="progress_from_to_seconds">%1$s → %2$s s</string>
-    <string name="progress_from_to_metres">%1$s → %2$s m</string>
     <string name="progress_best_seconds">Best: %1$d s</string>
     <string name="progress_best_metres">Best: %1$d m</string>
     <string name="progress_delta_seconds">%1$s s</string>
@@ -349,7 +324,6 @@
     <string name="stats_record_longest_time_no_load">Longest time: %1$d s</string>
     <string name="stats_record_longest_distance">Longest distance: %1$d m at %2$s kg</string>
     <string name="stats_record_longest_distance_no_load">Longest distance: %1$d m</string>
-    <string name="progress_page_overview">Overview</string>
     <string name="overview_now_title">What matters now</string>
     <string name="overview_now_none">Nothing needs your attention right now.</string>
     <string name="finding_frequency_title">Training fell to %1$s days a week</string>
@@ -411,11 +385,6 @@
     </plurals>
     <string name="strength_check_marker">Check this value</string>
     <string name="strength_section_empty">Train an exercise in two different weeks of the period to compare.</string>
-    <string name="body_section_title">Body</string>
-    <string name="body_log_link">Log</string>
-    <string name="body_note_trend">In cm, latest on %1$s.</string>
-    <string name="body_note_once">In cm, measured on %1$s. Measure again to see the trend.</string>
-    <string name="body_empty">Log your waist, hips and more to follow your body.</string>
     <string name="habit_section_title">Habit</string>
     <string name="habit_since">since %1$s</string>
     <plurals name="habit_cardio">
@@ -424,14 +393,9 @@
     </plurals>
     <string name="habit_session_length">%1$d min a training</string>
     <string name="habit_between_sets">%1$s min between sets</string>
-    <string name="analysis_row_title">Detailed analysis</string>
-    <string name="analysis_row_subtitle">Trend, recent load, patterns, sets per muscle, proportions</string>
-    <string name="analysis_title">Detailed analysis</string>
-    <string name="analysis_group_muscles">Muscles</string>
     <string name="action_back">Back</string>
     <string name="progress_show_all_count">Show all %1$d sessions</string>
     <string name="stats_muscles_show_all">Show all %1$d muscles</string>
-    <string name="analysis_section_highlights">Highlights</string>
     <string name="stats_energy_title">Daily energy</string>
     <string name="stats_energy_last7">Last 7 days: about %1$s kcal a day</string>
     <string name="stats_energy_last28">Last 28 days: about %1$s kcal a day</string>
@@ -446,4 +410,34 @@
     </plurals>
     <string name="muscle_sets_hint">Dashed band: %1$d to %2$d sets a week, what most programs use.</string>
     <string name="muscle_sets_hint_expand">Tap a group to see which exercises its sets come from.</string>
+    <!-- Evolução in four tabs -->
+    <string name="progress_page_summary">Summary</string>
+    <string name="progress_page_muscles">Muscles</string>
+    <string name="progress_page_strength">Strength</string>
+    <string name="progress_page_body">Body</string>
+    <string name="body_quick_title">Your body</string>
+    <string name="body_quick_log_prompt">Log your weight</string>
+    <string name="body_last">last %1$s</string>
+    <string name="body_yesterday">yesterday</string>
+    <string name="body_action_weight">Weight</string>
+    <string name="body_action_measurement">Measurement</string>
+    <string name="body_unit_kg">kg</string>
+    <string name="body_unit_cm">cm</string>
+    <string name="body_value_none">—</string>
+    <string name="body_log_weight">Log weight</string>
+    <string name="body_history">History</string>
+    <string name="body_tile_add">Log %1$s</string>
+    <string name="body_tile_none">Not measured</string>
+    <string name="body_tile_change">%1$s cm</string>
+    <string name="body_tile_one">only 1 measurement</string>
+    <string name="body_tile_no_period">No entry in the period</string>
+    <string name="estimates_title">Estimates</string>
+    <string name="estimates_show">Show estimates</string>
+    <string name="estimates_hide">Hide estimates</string>
+    <string name="estimates_strength_hint">Strength per body weight · strength and body weight</string>
+    <string name="estimates_body_hint">Body fat · energy per day</string>
+    <string name="exercises_see_all">See all %1$d exercises</string>
+    <string name="muscle_sets_view_bars">Bars</string>
+    <string name="muscle_sets_view_map">Map</string>
+    <string name="muscle_sets_never">never</string>
 </resources>

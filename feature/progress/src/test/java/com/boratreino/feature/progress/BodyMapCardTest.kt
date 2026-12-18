@@ -6,9 +6,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.StatsReport
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -28,20 +30,17 @@ class BodyMapCardTest {
     private val report = BodyInsightSamples.bodyMapReport
 
     private fun showCard(report: StatsReport) {
-        compose.setContent { StatsCardHost { BodyMapCard(report) } }
+        compose.setContent { StatsCardHost { BodyMapBody(report) } }
     }
 
     private fun showPage(report: StatsReport) {
-        compose.setContent { AnalysisHost(BodyInsightSamples.state(report), section = AnalysisSection.MUSCLES) }
+        compose.setContent { MusclesHost(BodyInsightSamples.state(report)) }
     }
 
-    private fun yOf(text: String): Float = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
-
     @Test
-    fun `the card has its title and says the sets are averages per week in this period`() {
+    fun `the body says the sets are averages per week in this period`() {
         showCard(report)
 
-        compose.onNodeWithText("Body map").assertIsDisplayed()
         compose.onNodeWithText("Average sets per week in this period (indirect sets count as half)").assertIsDisplayed()
     }
 
@@ -145,26 +144,31 @@ class BodyMapCardTest {
     // The page
 
     @Test
-    fun `the body map is in the analysis below the sets per muscle group card`() {
+    fun `the map is in the sets card of the Muscles tab, after a tap on Map, with the muscle list under it`() {
         showPage(report)
 
-        val week = compose.onNodeWithText("Sets per muscle group").fetchSemanticsNode().positionInRoot.y
-        val body = compose.onNodeWithText("Body map").fetchSemanticsNode().positionInRoot.y
-        assertTrue(week < body)
+        compose.onNodeWithText("Body map").assertDoesNotExist()
+        compose.onNodeWithText("Map").performClick()
+
+        val map = compose.onNodeWithText("Body map").fetchSemanticsNode().positionInRoot.y
+        val muscles = compose.onNodeWithText("Muscles", useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+        assertTrue(map < muscles)
     }
 
     @Test
-    fun `the muscles card is in the analysis right after the body map`() {
-        // "Muscles" is also the name of its group heading, so the order is checked on the card list.
-        val cards = analysisCards(BodyInsightSamples.state(report))
+    fun `the map has no card of its own in the Muscles tab list`() {
+        val keys = pageItemKeys(ProgressPage.MUSCLES, BodyInsightSamples.state(report))
 
-        assertEquals(cards.indexOf(AnalysisCard.BODY_MAP) + 1, cards.indexOf(AnalysisCard.MUSCLES))
+        assertEquals(listOf("MUSCLE_SETS", "WEEKLY_VOLUME"), keys.take(2))
+        assertFalse("BODY_MAP" in keys)
+        assertFalse("MUSCLES" in keys)
     }
 
     @Test
-    fun `the body map is left out of the page when the period has no sets`() {
+    fun `the map is left out of the page when the period has no sets`() {
         showPage(report.copy(muscleWeeks = emptyList(), detailWeeks = emptyList()))
 
+        compose.onNodeWithText("Map").assertDoesNotExist()
         compose.onNodeWithText("Body map").assertDoesNotExist()
     }
 }

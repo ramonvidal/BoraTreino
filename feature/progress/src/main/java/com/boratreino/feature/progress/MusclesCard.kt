@@ -37,9 +37,12 @@ internal fun musclesByLoad(load: Map<Muscle, Double>): List<Muscle> =
 /** Below this a row would read "0.0": such muscles are hidden until "Show all". */
 private const val SHOWN_MIN_LOAD = 0.05
 
-/** One bar per specific muscle: average effective sets a week over the period, highest first, untrained last. */
+/**
+ * One bar per specific muscle: average effective sets a week over the period, highest first, untrained last. Shown
+ * under the body map in the "Map" view of the sets card (see [MuscleSetsCard]); it has no card around it.
+ */
 @Composable
-internal fun MusclesCard(report: StatsReport, modifier: Modifier = Modifier) {
+internal fun MusclesBody(report: StatsReport, modifier: Modifier = Modifier) {
     val load = BodyInsightRules.muscleDetailLoad(report)
     val all = musclesByLoad(load)
     var showAll by rememberSaveable { mutableStateOf(false) }
@@ -51,7 +54,7 @@ internal fun MusclesCard(report: StatsReport, modifier: Modifier = Modifier) {
     val track = StatsPalette.track()
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val description = ordered.joinToString(". ") { "${names.getValue(it)}: ${formatOneDecimal(load.getValue(it))}" }
-    StatsCard(stringResource(R.string.stats_muscles_title), modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         NoteLine(stringResource(R.string.stats_week_muscles_note))
         Column(
             Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },

@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The performance drop finding on the Overview: what it says, and that a tap opens the Strength section. */
+/** The performance drop finding on the Summary tab: what it says, and that a tap asks for the trend card (Strength tab). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w500dp-h6000dp")
 class PerformanceDropCardTest {
@@ -29,7 +29,7 @@ class PerformanceDropCardTest {
     )
 
     private fun show(actions: StatsActions = StatsActions()) {
-        compose.setContent { OverviewHost(state = OverviewSamples.state(findings = listOf(drop)), actions = actions) }
+        compose.setContent { SummaryHost(state = OverviewSamples.state(findings = listOf(drop)), actions = actions) }
     }
 
     @Test
@@ -49,12 +49,13 @@ class PerformanceDropCardTest {
     }
 
     @Test
-    fun `tapping the finding opens the trend card of Analysis`() {
+    fun `tapping the finding asks for the trend card, which is on the Strength tab`() {
         var opened: AnalysisCard? = null
-        show(StatsActions(onOpenAnalysis = { opened = it }))
+        show(StatsActions(onOpenCard = { opened = it }))
 
         compose.onNodeWithText("Performance dropped this week").performClick()
 
         assertEquals(AnalysisCard.TREND, opened)
+        assertEquals(ProgressPage.STRENGTH, pageOf(AnalysisCard.TREND))
     }
 }

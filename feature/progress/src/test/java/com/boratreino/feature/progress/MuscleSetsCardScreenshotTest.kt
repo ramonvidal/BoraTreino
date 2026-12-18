@@ -21,9 +21,9 @@ class MuscleSetsCardScreenshotTest {
 
     private val full = StatsSamples.full
 
-    private fun show(report: StatsReport = full, dark: Boolean = false, fontScale: Float = 1f, expandable: Boolean = true) {
+    private fun show(report: StatsReport = full, dark: Boolean = false, fontScale: Float = 1f) {
         compose.setContent {
-            StatsCardHost(dark, fontScale) { MuscleSetsCard(report, StatsSamples.machineNames, expandable = expandable) }
+            StatsCardHost(dark, fontScale) { MuscleSetsCard(report, StatsSamples.machineNames) }
         }
     }
 
@@ -49,9 +49,10 @@ class MuscleSetsCardScreenshotTest {
     }
 
     @Test
-    fun `overview version without the expand hint`() {
-        show(expandable = false)
-        shoot("muscle-sets-overview")
+    fun `map view`() {
+        show()
+        compose.onNodeWithText("Map").performClick()
+        shoot("muscle-sets-map")
     }
 
     @Test

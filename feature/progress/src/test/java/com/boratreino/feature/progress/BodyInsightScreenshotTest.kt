@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.boratreino.core.model.StatsReport
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -23,18 +24,18 @@ class BodyInsightScreenshotTest {
     }
 
     @Test
-    fun `stats body map`() = card("stats-body-map") { BodyMapCard(BodyInsightSamples.bodyMapReport) }
+    fun `stats body map`() = card("stats-body-map") { MapCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
-    fun `stats body map with shades 1 to 4`() = card("stats-body-map-shades") { BodyMapCard(BodyInsightSamples.shadeReport) }
+    fun `stats body map with shades 1 to 4`() = card("stats-body-map-shades") { MapCard(BodyInsightSamples.shadeReport) }
 
     @Test
     fun `stats body map with all five shades`() =
-        card("stats-body-map-all-shades") { BodyMapCard(BodyInsightSamples.allShadesReport) }
+        card("stats-body-map-all-shades") { MapCard(BodyInsightSamples.allShadesReport) }
 
     @Test
     fun `stats body map with a muscle selected`() {
-        compose.setContent { StatsCardHost { BodyMapCard(BodyInsightSamples.bodyMapReport) } }
+        compose.setContent { StatsCardHost { MapCard(BodyInsightSamples.bodyMapReport) } }
         // The middle of the front chest: its number shows below the figures.
         compose.tapBodyMap(BodyInsightSamples.BODY_MAP_FIGURES, front = true, gridX = 60.2f, gridY = 49.85f)
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/stats-body-map-selected.png")
@@ -42,17 +43,17 @@ class BodyInsightScreenshotTest {
 
     @Test
     fun `stats body map dark`() =
-        card("stats-body-map-dark", dark = true) { BodyMapCard(BodyInsightSamples.bodyMapReport) }
+        card("stats-body-map-dark", dark = true) { MapCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
     fun `stats body map large font`() =
-        card("stats-body-map-large-font", fontScale = 1.6f) { BodyMapCard(BodyInsightSamples.bodyMapReport) }
+        card("stats-body-map-large-font", fontScale = 1.6f) { MapCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
-    fun `stats muscles`() = card("stats-muscles") { MusclesCard(BodyInsightSamples.bodyMapReport) }
+    fun `stats muscles`() = card("stats-muscles") { MusclesListCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
-    fun `stats muscles dark`() = card("stats-muscles-dark", dark = true) { MusclesCard(BodyInsightSamples.bodyMapReport) }
+    fun `stats muscles dark`() = card("stats-muscles-dark", dark = true) { MusclesListCard(BodyInsightSamples.bodyMapReport) }
 
     @Test
     fun `stats relative strength`() = card("stats-relative-strength") {
@@ -73,3 +74,11 @@ class BodyInsightScreenshotTest {
     @Test
     fun `stats balance`() = card("stats-balance") { BalanceCard(BodyInsightSamples.balance) }
 }
+
+/** The map body in a titled card, as the Map view of the sets card draws it. */
+@Composable
+private fun MapCard(report: StatsReport) = StatsCard("Body map") { BodyMapBody(report) }
+
+/** The muscle list in a titled card, as the Map view of the sets card draws it. */
+@Composable
+private fun MusclesListCard(report: StatsReport) = StatsCard("Muscles") { MusclesBody(report) }

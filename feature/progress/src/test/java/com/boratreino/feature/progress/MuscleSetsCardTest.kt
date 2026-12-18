@@ -18,9 +18,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * "Sets per muscle group": a chip for this week and one for the last four weeks, a bar and a value per group, and, in
- * Analysis, the exercises under a group. The bars are a picture, so the screenshot shows them; the words, the values
- * and the taps are checked here.
+ * "Sets per muscle group": a bar and a value per group, how long ago each group was trained, the exercises under a
+ * group, and the Bars and Map views. The bars are a picture, so the screenshot shows them; the words, the values and
+ * the taps are checked here.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "en-w500dp-h6000dp")
@@ -60,24 +60,23 @@ class MuscleSetsCardTest {
 
     private fun show(
         report: StatsReport = fourWeeks,
-        expandable: Boolean = false,
         onOpenMachine: (Long) -> Unit = {},
-        onOpen: (() -> Unit)? = null,
     ) {
         compose.setContent {
             StatsCardHost {
                 MuscleSetsCard(
                     report = report,
                     machineNames = StatsSamples.machineNames,
-                    expandable = expandable,
                     onOpenMachine = onOpenMachine,
-                    onOpen = onOpen,
                 )
             }
         }
     }
 
     private fun shown(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
+
+    /** A group row: its name and, muted, how long ago it was trained, are one text. */
+    private fun shownRow(text: String) = compose.onNodeWithText(text).assertIsDisplayed()
 
     private fun notShown(text: String, substring: Boolean = false) =
         compose.onNodeWithText(text, substring = substring).assertDoesNotExist()
@@ -106,8 +105,10 @@ class MuscleSetsCardTest {
     fun `every group but cardio has a row`() {
         show()
 
-        listOf("Legs", "Chest", "Back", "Shoulders", "Arms", "Core").forEach { shown(it) }
-        notShown("Cardio")
+        listOf("Legs", "Chest", "Back", "Shoulders", "Arms", "Core").forEach {
+            compose.onNodeWithText(it, substring = true).assertIsDisplayed()
+        }
+        notShown("Cardio", substring = true)
     }
 
     @Test
@@ -180,43 +181,98 @@ class MuscleSetsCardTest {
     }
 
     @Test
-    fun `only the expandable card tells that a group can be tapped`() {
-        show(expandable = false)
-        notShown("Tap a group", substring = true)
+    fun `the card always tells that a group can be tapped`() {
+        show()
+
+        compose.onNodeWithText("Tap a group to see which exercises", substring = true).assertIsDisplayed()
+    }
+
+    // How long ago
+
+    @Test
+    fun `each group row says how long ago the group was trained`() {
+        show()
+
+        shownRow("Legs · today")
+        shownRow("Chest · 2 days ago")
+        shownRow("Back · 5 days ago")
+        shownRow("Shoulders · 9 days ago")
+        shownRow("Arms · 1 day ago")
+        shownRow("Core · 30 days ago")
     }
 
     @Test
-    fun `the expandable card tells that a group can be tapped`() {
-        show(expandable = true)
+    fun `a group trained yesterday says yesterday`() {
+        val yesterday = base.recency.map { if (it.muscleGroup == MuscleGroup.CHEST) it.copy(daysSince = 1) else it }
+        show(report = fourWeeks.copy(recency = yesterday))
 
-        compose.onNodeWithText("Tap a group to see which exercises", substring = true).assertIsDisplayed()
+        shownRow("Chest · yesterday")
+    }
+
+    @Test
+    fun `a group that was never trained says never`() {
+        val never = base.recency.map { if (it.muscleGroup == MuscleGroup.CORE) it.copy(lastTrained = null, daysSince = null) else it }
+        show(report = fourWeeks.copy(recency = never))
+
+        shownRow("Core · never")
+    }
+
+    @Test
+    fun `the old recency card is gone, its title is nowhere`() {
+        show()
+
+        notShown("Days since each muscle group was trained")
+    }
+
+    // Bars and Map
+
+    @Test
+    fun `the card opens on Bars with both views offered`() {
+        show()
+
+        shown("Bars")
+        shown("Map")
+        shown("Average week over the last 4 weeks")
+        notShown("Body map")
+    }
+
+    @Test
+    fun `Map shows the body map and the muscle list under it, and hides the bars`() {
+        show()
+
+        compose.onNodeWithText("Map").performClick()
+
+        shown("Body map")
+        compose.onAllNodesWithText("Muscles").assertCountEquals(1)
+        assertTrue(yOf("Body map") < yOf("Muscles"))
+        notShown("Average week over the last 4 weeks")
+        notShown("Chest · 2 days ago")
+    }
+
+    @Test
+    fun `Bars brings the bars back`() {
+        show()
+        compose.onNodeWithText("Map").performClick()
+
+        compose.onNodeWithText("Bars").performClick()
+
+        shownRow("Chest · 2 days ago")
+        notShown("Body map")
+    }
+
+    @Test
+    fun `without muscle data there are no Bars and Map chips`() {
+        show(report = base.copy(muscleWeeks = emptyList(), detailWeeks = emptyList()))
+
+        notShown("Bars")
+        notShown("Map")
     }
 
     // Taps
 
     @Test
-    fun `tapping the card calls onOpen when it is given`() {
-        var opened = 0
-        show(onOpen = { opened++ })
-
-        compose.onNodeWithText("Sets per muscle group").performClick()
-
-        assertEquals(1, opened)
-    }
-
-    @Test
-    fun `without expandable a tap on a group shows no exercises`() {
-        show(onOpen = {})
-
-        compose.onNodeWithText("6 sets").performClick()
-
-        notShown("Leg press")
-        notShown("Leg extension")
-    }
-
-    @Test
-    fun `expandable shows no exercise until a group is tapped`() {
-        show(expandable = true)
+    fun `no exercise shows until a group is tapped`() {
+        show()
 
         notShown("Leg press")
         notShown("Bench press")
@@ -224,7 +280,7 @@ class MuscleSetsCardTest {
 
     @Test
     fun `tapping a group shows its exercises with their sets`() {
-        show(expandable = true)
+        show()
 
         compose.onNodeWithText("6 sets").performClick()
 
@@ -236,7 +292,7 @@ class MuscleSetsCardTest {
 
     @Test
     fun `tapping an open group closes it`() {
-        show(expandable = true)
+        show()
 
         compose.onNodeWithText("6 sets").performClick()
         compose.onNodeWithText("6 sets").performClick()
@@ -247,7 +303,7 @@ class MuscleSetsCardTest {
     @Test
     fun `tapping an exercise opens that exercise`() {
         val opened = mutableListOf<Long>()
-        show(expandable = true, onOpenMachine = { opened += it })
+        show(onOpenMachine = { opened += it })
 
         compose.onNodeWithText("6 sets").performClick()
         compose.onNodeWithText("Leg press").performClick()
@@ -258,7 +314,7 @@ class MuscleSetsCardTest {
 
     @Test
     fun `the exercises follow the period`() {
-        show(expandable = true)
+        show()
 
         compose.onNodeWithText("6 sets").performClick()
 
@@ -267,25 +323,21 @@ class MuscleSetsCardTest {
         shown("1 set")
     }
 
-    // In Analysis and in the Overview
+    // On the Muscles tab
 
     @Test
-    fun `the Analysis shows the card first in the muscles section`() {
-        compose.setContent { AnalysisHost(StatsSamples.state(), section = AnalysisSection.MUSCLES) }
+    fun `the Muscles tab shows the card first`() {
+        compose.setContent { MusclesHost(StatsSamples.state()) }
 
         shown("Sets per muscle group")
-        assertTrue(yOf("Sets per muscle group") < yOf("Body map"))
+        assertTrue(yOf("Sets per muscle group") < yOf("Weekly volume"))
     }
 
     @Test
-    fun `in the Analysis a tap on a group opens its exercises and a tap on one opens it`() {
+    fun `on the Muscles tab a tap on a group opens its exercises and a tap on one opens it`() {
         var opened: Long? = null
         compose.setContent {
-            AnalysisHost(
-                StatsSamples.state(),
-                actions = StatsActions(onOpenMachine = { opened = it }),
-                section = AnalysisSection.MUSCLES,
-            )
+            MusclesHost(StatsSamples.state(), actions = StatsActions(onOpenMachine = { opened = it }))
         }
 
         compose.onAllNodesWithText("10 sets")[0].performClick()
@@ -295,51 +347,11 @@ class MuscleSetsCardTest {
     }
 
     @Test
-    fun `the Overview shows the card before What matters now`() {
-        compose.setContent { OverviewHost(OverviewSamples.state()) }
-
-        shown("Sets per muscle group")
-        assertTrue(yOf("Sets per muscle group") < yOf("WHAT MATTERS NOW"))
-    }
-
-    @Test
-    fun `the Overview card agrees with the low volume finding`() {
-        compose.setContent { OverviewHost(OverviewSamples.state()) }
-
-        shown("Shoulders: only 4 sets a week")
-        shown("4 sets")
-    }
-
-    @Test
-    fun `tapping the Overview card opens Analysis at the sets per muscle group card`() {
-        val opened = mutableListOf<AnalysisCard?>()
-        compose.setContent { OverviewHost(OverviewSamples.state(), StatsActions(onOpenAnalysis = { opened += it })) }
-
-        compose.onNodeWithText("Sets per muscle group").performClick()
-
-        assertEquals(listOf<AnalysisCard?>(AnalysisCard.MUSCLE_SETS), opened)
-    }
-
-    @Test
-    fun `the Overview card does not expand a group, a tap opens Analysis`() {
-        val opened = mutableListOf<AnalysisCard?>()
-        compose.setContent { OverviewHost(OverviewSamples.state(), StatsActions(onOpenAnalysis = { opened += it })) }
-
-        // "Leg press" is also in the records row; only an expanded Legs group would add "Leg extension"
-        val legPressBefore = compose.onAllNodesWithText("Leg press").fetchSemanticsNodes().size
-
-        compose.onAllNodesWithText("10 sets")[0].performClick()
-
-        notShown("Leg extension")
-        assertEquals(legPressBefore, compose.onAllNodesWithText("Leg press").fetchSemanticsNodes().size)
-        assertEquals(listOf<AnalysisCard?>(AnalysisCard.MUSCLE_SETS), opened)
-    }
-
-    @Test
-    fun `an empty period has no sets per muscle group card in the Overview`() {
-        compose.setContent { OverviewHost(OverviewSamples.state(report = StatsSamples.empty)) }
+    fun `an empty period has no sets per muscle group card on the Muscles tab`() {
+        compose.setContent { MusclesHost(StatsSamples.state(StatsSamples.empty)) }
 
         notShown("Sets per muscle group")
+        shown("No training in this period yet")
     }
 
     private fun yOf(text: String): Float = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y

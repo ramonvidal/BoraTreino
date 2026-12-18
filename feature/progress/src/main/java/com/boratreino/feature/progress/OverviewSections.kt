@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,11 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.boratreino.core.model.BodyMeasurement
-import com.boratreino.core.model.BodySnapshot
 import com.boratreino.core.model.FrequencySummary
 import com.boratreino.core.model.HabitSummary
-import com.boratreino.core.model.OverviewRules
 import com.boratreino.core.model.StatsPeriod
 import com.boratreino.core.model.StrengthDirection
 import com.boratreino.core.model.StrengthRow
@@ -56,7 +50,6 @@ import com.boratreino.core.ui.R as CoreUiR
 private val BAR_AREA_HEIGHT = 56.dp
 private val BAR_WIDTH = 28.dp
 private const val HERO_SIZE = 64
-private const val TILE_NUMBER_SIZE = 24
 
 /** A card title with an optional link on the right ("Calendar >") or plain text (the period). */
 @Composable
@@ -348,67 +341,6 @@ private fun ChevronIcon() {
     )
 }
 
-/** The latest tape measurements as tiles; "Log" opens the sheet, the tiles open the Measurements card. */
-@Composable
-internal fun BodySection(
-    body: BodySnapshot,
-    today: LocalDate,
-    onLog: () -> Unit,
-    onOpen: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val latest = body.latestDate
-    val note = when {
-        latest == null -> null
-        body.hasTrend -> stringResource(R.string.body_note_trend, formatShortDate(latest, today).removeSuffix("."))
-        else -> stringResource(R.string.body_note_once, formatShortDate(latest, today).removeSuffix("."))
-    }
-    SectionBlock(modifier = modifier.fillMaxWidth()) {
-        SectionHeader(
-            stringResource(R.string.body_section_title),
-            link = stringResource(R.string.body_log_link),
-            onLink = onLog,
-        )
-        if (body.tiles.isEmpty()) {
-            Text(
-                stringResource(R.string.body_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
-        } else {
-            Column(Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    body.tiles.forEach { tile -> MeasurementTile(tile, Modifier.weight(1f)) }
-                    // Keeps tile widths equal when fewer than MAX_TILES are shown.
-                    repeat(OverviewRules.MAX_TILES - body.tiles.size) { Spacer(Modifier.weight(1f)) }
-                }
-                if (note != null) {
-                    Text(note, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MeasurementTile(tile: BodyMeasurement, modifier: Modifier = Modifier) {
-    Column(
-        modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp)).padding(vertical = 10.dp, horizontal = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(formatDecimal(tile.valueCm, 1), style = numberStyle(TILE_NUMBER_SIZE))
-        Text(
-            tile.type.label(),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
 /** Cardio and session length of the period; a tile with no data is left out. */
 @Composable
 internal fun HabitSection(habit: HabitSummary, today: LocalDate, modifier: Modifier = Modifier) {
@@ -452,35 +384,6 @@ private fun HabitTile(title: String, detail: String?, modifier: Modifier = Modif
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         if (detail != null) {
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** An outlined card that opens the Analysis level. */
-@Composable
-internal fun AnalysisRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    Card(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        border = BorderStroke(1.dp, colors.outline),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.analysis_row_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    stringResource(R.string.analysis_row_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            ChevronIcon()
         }
     }
 }

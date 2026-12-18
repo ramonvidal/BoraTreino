@@ -61,8 +61,8 @@ class MusclePeriodTest {
         compose.setContent {
             StatsCardHost {
                 Column {
-                    MuscleSetsCard(reportFor(StatsPeriod.FOUR_WEEKS), emptyMap(), expandable = false)
-                    MuscleSetsCard(reportFor(StatsPeriod.THREE_MONTHS), emptyMap(), expandable = false)
+                    MuscleSetsCard(reportFor(StatsPeriod.FOUR_WEEKS), emptyMap())
+                    MuscleSetsCard(reportFor(StatsPeriod.THREE_MONTHS), emptyMap())
                 }
             }
         }
@@ -76,7 +76,7 @@ class MusclePeriodTest {
 
     @Test
     fun `the sets per muscle group card of one week shows that week's sets and no average line`() {
-        compose.setContent { StatsCardHost { MuscleSetsCard(reportFor(StatsPeriod.ONE_WEEK), emptyMap(), expandable = false) } }
+        compose.setContent { StatsCardHost { MuscleSetsCard(reportFor(StatsPeriod.ONE_WEEK), emptyMap()) } }
 
         compose.onNodeWithText("12 sets").assertExists()
         compose.onNodeWithText("Average week", substring = true).assertDoesNotExist()
@@ -87,8 +87,8 @@ class MusclePeriodTest {
         compose.setContent {
             StatsCardHost {
                 Column {
-                    BodyMapCard(reportFor(StatsPeriod.FOUR_WEEKS))
-                    BodyMapCard(reportFor(StatsPeriod.THREE_MONTHS))
+                    BodyMapBody(reportFor(StatsPeriod.FOUR_WEEKS))
+                    BodyMapBody(reportFor(StatsPeriod.THREE_MONTHS))
                 }
             }
         }

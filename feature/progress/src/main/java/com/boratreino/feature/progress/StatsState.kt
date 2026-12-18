@@ -14,7 +14,7 @@ import com.boratreino.core.model.StrengthSummary
 import com.boratreino.core.model.WeightEntry
 import java.time.LocalDate
 
-/** Everything the Stats page shows. [loaded] false (no [report] yet) draws a blank body. */
+/** Everything the Summary, Muscles, Strength and Body tabs show. [loaded] false (no [report] yet) draws a blank body. */
 internal data class StatsUiState(
     val loaded: Boolean = false,
     val period: StatsPeriod = StatsPeriod.FOUR_WEEKS,
@@ -39,29 +39,14 @@ internal data class StatsUiState(
     val machineNames: Map<Long, String> = emptyMap(),
 )
 
-/** Where Analysis opens. */
+/** The cards the tabs show; also what a finding or a tap asks the shell to scroll to. */
 internal enum class AnalysisCard {
     TREND, WORKLOAD, PATTERNS, BALANCE, RECORDS, REP_RANGES, STRENGTH_VS_WEIGHT, RELATIVE_STRENGTH,
-    MUSCLE_SETS, BODY_MAP, MUSCLES, RECENCY, WEEKLY_VOLUME, ENERGY, CARDIO,
+    MUSCLE_SETS, BODY_MAP, MUSCLES, WEEKLY_VOLUME, ENERGY, CARDIO,
     MEASUREMENTS, PROPORTIONS, BODY_COMPOSITION,
 }
 
-/** The Analysis level shows one section at a time; the chips at its top pick it, in this order. */
-internal enum class AnalysisSection { MUSCLES, STRENGTH, HABIT, BODY, HIGHLIGHTS }
-
-/** Pure: the section a card belongs to. */
-internal fun sectionOf(card: AnalysisCard): AnalysisSection = when (card) {
-    AnalysisCard.TREND, AnalysisCard.WORKLOAD, AnalysisCard.PATTERNS, AnalysisCard.BALANCE ->
-        AnalysisSection.HIGHLIGHTS
-    AnalysisCard.RECORDS, AnalysisCard.REP_RANGES, AnalysisCard.STRENGTH_VS_WEIGHT,
-    AnalysisCard.RELATIVE_STRENGTH -> AnalysisSection.STRENGTH
-    AnalysisCard.MUSCLE_SETS, AnalysisCard.BODY_MAP, AnalysisCard.MUSCLES, AnalysisCard.RECENCY,
-    AnalysisCard.WEEKLY_VOLUME -> AnalysisSection.MUSCLES
-    AnalysisCard.ENERGY, AnalysisCard.CARDIO -> AnalysisSection.HABIT
-    AnalysisCard.MEASUREMENTS, AnalysisCard.PROPORTIONS, AnalysisCard.BODY_COMPOSITION -> AnalysisSection.BODY
-}
-
-/** What the Stats page can ask for. */
+/** What the four tabs can ask for. */
 internal data class StatsActions(
     val onPeriod: (StatsPeriod) -> Unit = {},
     val onOpenMachine: (Long) -> Unit = {},
@@ -72,8 +57,8 @@ internal data class StatsActions(
     val onAddWeight: (Double) -> Unit = {},
     val onDeleteWeight: (LocalDate) -> Unit = {},
     val onUndoDeleteWeight: (WeightEntry) -> Unit = {},
-    /** Opens the Analysis level, scrolled to [card] (null = top). */
-    val onOpenAnalysis: (AnalysisCard?) -> Unit = {},
+    /** Switches to the tab that owns [card] (see [pageOf]) and scrolls to it. */
+    val onOpenCard: (AnalysisCard) -> Unit = {},
     /** Opens the Calendar tab through :app. */
     val onOpenCalendar: () -> Unit = {},
 )

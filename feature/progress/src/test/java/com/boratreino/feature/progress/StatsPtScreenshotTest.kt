@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Stats page and each of its cards in Baianês; saved to build/outputs/roborazzi. */
+/** The Muscles tab and each of the stats cards in Baianês; saved to build/outputs/roborazzi. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "pt-rBR-w411dp-h3000dp")
 class StatsPtScreenshotTest {
@@ -21,7 +21,7 @@ class StatsPtScreenshotTest {
     private val full = StatsSamples.full
 
     private fun page(name: String, state: StatsUiState, dark: Boolean = false, fontScale: Float = 1f) {
-        compose.setContent { AnalysisHost(state, dark = dark, fontScale = fontScale) }
+        compose.setContent { PageHost(ProgressPage.MUSCLES, state, dark = dark, fontScale = fontScale) }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name-pt.png")
     }
 
@@ -63,10 +63,7 @@ class StatsPtScreenshotTest {
     fun `weekly volume card`() = card("stats-weekly-volume") { WeeklyVolumeCard(full) }
 
     @Test
-    fun `muscle sets card`() = card("stats-muscle-sets") { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
-
-    @Test
-    fun `recency card`() = card("stats-recency") { RecencyCard(full) }
+    fun `muscle sets card`() = card("stats-muscle-sets") { MuscleSetsCard(full, StatsSamples.machineNames) }
 
     @Test
     fun `records card`() = card("stats-records") { RecordsCard(full, {}) }
@@ -83,10 +80,7 @@ class StatsPtScreenshotTest {
     fun `weekly volume card dark`() = card("stats-weekly-volume-dark", dark = true) { WeeklyVolumeCard(full) }
 
     @Test
-    fun `muscle sets card dark`() = card("stats-muscle-sets-dark", dark = true) { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
-
-    @Test
-    fun `recency card dark`() = card("stats-recency-dark", dark = true) { RecencyCard(full) }
+    fun `muscle sets card dark`() = card("stats-muscle-sets-dark", dark = true) { MuscleSetsCard(full, StatsSamples.machineNames) }
 
     @Test
     fun `rep ranges card dark`() = card("stats-rep-ranges-dark", dark = true) { RepRangesCard(full) }
@@ -95,11 +89,8 @@ class StatsPtScreenshotTest {
 
     @Test
     fun `muscle sets card large text`() =
-        card("stats-muscle-sets-large", fontScale = 2f) { MuscleSetsCard(full, StatsSamples.machineNames, expandable = true) }
+        card("stats-muscle-sets-large", fontScale = 2f) { MuscleSetsCard(full, StatsSamples.machineNames) }
 
     @Test
     fun `records card large text`() = card("stats-records-large", fontScale = 2f) { RecordsCard(full, {}) }
-
-    @Test
-    fun `recency card large text`() = card("stats-recency-large", fontScale = 2f) { RecencyCard(full) }
 }

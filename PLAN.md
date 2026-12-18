@@ -346,6 +346,12 @@ CI green, screenshots looked at).
       highlighted, tap opens the session). Progress: a "Sets per muscle group" card first in Overview (this week /
       4 weeks, 10 to 20 band); Analysis consolidated to Muscles, Strength, Habit, Body, Highlights without the
       duplicated cards (hard sets, muscle tiles, strength trend list, habit summary, session length).
+- [x] **F3: Progress in four tabs, logging in front.** One level, period on every tab: Summary (a highlighted
+      "Your body" card with + Weight / + Measurement, what matters now, frequency, habit, cardio, patterns,
+      workload), Muscles (sets per group with days since, bars or map, weekly volume, balance), Strength (records,
+      rising and stalled, all exercises, trend, rep ranges, estimates folded) and Body (weight card with Log
+      weight, a tile per measurement with its own +, proportions, estimates folded). Weight logging moved here
+      from Settings; calf added. Every log path runs the unlikely-value check. The Analysis level is gone.
 
 ## Settled questions
 

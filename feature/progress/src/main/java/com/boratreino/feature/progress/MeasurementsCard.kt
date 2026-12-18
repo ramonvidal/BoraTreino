@@ -103,7 +103,7 @@ internal fun MeasureChoice.label(): String = when (this) {
 private fun kgText(kg: Double): String = stringResource(R.string.stats_weight_value, formatDecimal(kg, 1))
 
 /** "+0.4" / "-1.2" / "0": one decimal, dropped when whole. */
-private fun signedDecimal(value: Double): String {
+internal fun signedDecimal(value: Double): String {
     val text = formatDecimal(value, 1)
     return if (value > 0 && !text.startsWith("+")) "+$text" else text
 }
@@ -115,7 +115,8 @@ private fun cmText(valueCm: Double): String = stringResource(R.string.stats_meas
  * Body measurements: type chips, the latest value, its change over the period [from], a line chart,
  * the last entries (each with a delete icon and an Undo row afterwards) and the "Log measurement"
  * button. [selected] null means the default choice. Weight (from [weights], newest first) is the first chip
- * and shows the same things in kg. Drawn from its arguments alone.
+ * and shows the same things in kg. With [showChips] false (the Body tab, whose tile grid does the choosing) the chip
+ * row is left out and the title is the chosen name. Drawn from its arguments alone.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -132,6 +133,7 @@ internal fun MeasurementsCard(
     weights: List<WeightEntry> = emptyList(),
     onDeleteWeight: (WeightEntry) -> Unit = {},
     onUndoWeight: (WeightEntry) -> Unit = {},
+    showChips: Boolean = true,
 ) {
     val choice = selected ?: defaultMeasureChoice(weights, measurements)
     var deleted by remember { mutableStateOf<BodyMeasurement?>(null) }
@@ -149,10 +151,13 @@ internal fun MeasurementsCard(
             deletedWeight = null
         }
     }
-    StatsCard(stringResource(R.string.stats_measure_title), modifier) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MeasureChoice.all.forEach { entry ->
-                BoraChip(label = entry.label(), selected = entry == choice, onClick = { onSelect(entry) })
+    val title = if (showChips) stringResource(R.string.stats_measure_title) else choice.label()
+    StatsCard(title, modifier) {
+        if (showChips) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MeasureChoice.all.forEach { entry ->
+                    BoraChip(label = entry.label(), selected = entry == choice, onClick = { onSelect(entry) })
+                }
             }
         }
         when (choice) {
