@@ -36,6 +36,8 @@ internal data class CalendarActions(
     val onNextMonth: () -> Unit = {},
     val onSelectDay: (LocalDate) -> Unit = {},
     val onEditSession: (sessionId: Long) -> Unit = {},
+    /** Opens the exercise's progress (through :app). */
+    val onOpenMachine: (machineId: Long) -> Unit = {},
     val onDeleteSession: (sessionId: Long) -> Unit = {},
     val onConfirmDelete: () -> Unit = {},
     val onDismissDelete: () -> Unit = {},
@@ -54,6 +56,7 @@ internal data class CalendarActions(
 internal fun CalendarScreen(
     onOpenSession: (sessionId: Long) -> Unit,
     onNewSession: (date: LocalDate) -> Unit,
+    onOpenMachine: (machineId: Long) -> Unit = {},
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -87,6 +90,7 @@ internal fun CalendarScreen(
             onNextMonth = viewModel::nextMonth,
             onSelectDay = viewModel::selectDay,
             onEditSession = onOpenSession,
+            onOpenMachine = onOpenMachine,
             onDeleteSession = viewModel::askDelete,
             onConfirmDelete = viewModel::confirmDelete,
             onDismissDelete = viewModel::dismissDelete,

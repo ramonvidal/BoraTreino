@@ -45,6 +45,7 @@ import com.boratreino.feature.calendar.calendarSessionRoute
 import com.boratreino.feature.calendar.calendarGraph
 import com.boratreino.feature.progress.PROGRESS_ROUTE
 import com.boratreino.feature.progress.progressGraph
+import com.boratreino.feature.progress.progressMachineRoute
 import com.boratreino.feature.routines.ROUTINES_ROUTE
 import com.boratreino.feature.routines.exerciseLibraryRoute
 import com.boratreino.feature.routines.exerciseLibraryScreen
@@ -152,7 +153,10 @@ fun BoraTreinoNavHost() {
                 onEditRoutine = { routineId -> navController.navigate(routineEditorRoute(routineId)) },
                 onStartSetup = { navController.navigate(SETUP_ROUTE) },
             )
-            calendarGraph(navController)
+            calendarGraph(
+                navController,
+                onOpenMachine = { machineId -> navController.navigate(progressMachineRoute(machineId)) },
+            )
             progressGraph(navController, onOpenCalendar = { navController.navigateToTab(CALENDAR_ROUTE) })
             routinesScreen(
                 onOpenEditor = { machineId -> navController.navigate(machineEditorRoute(machineId)) },

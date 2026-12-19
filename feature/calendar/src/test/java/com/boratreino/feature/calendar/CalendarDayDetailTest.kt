@@ -3,12 +3,19 @@ package com.boratreino.feature.calendar
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.MachineKind
@@ -116,6 +123,43 @@ class CalendarDayDetailTest {
         compose.onNodeWithText("Delete").performClick()
 
         assertEquals(sessionId, deleted)
+    }
+
+    // Exercises of a session card open their progress
+
+    @Test
+    fun `tapping an exercise name on the session card asks to open that exercise`() {
+        var opened: Long? = null
+        show(CalendarSamples.monthWithTraining, CalendarActions(onOpenMachine = { opened = it }))
+        val seatedRowId = CalendarSamples.mondaySession.machines.first { it.machine.name == "Seated row" }.machine.id
+
+        compose.onNodeWithText("Seated row").performClick()
+
+        assertEquals(seatedRowId, opened)
+    }
+
+    @Test
+    fun `an exercise row on the session card is a button at least 48 dp tall`() {
+        show(CalendarSamples.monthWithTraining)
+
+        val row = compose.onNode(hasText("Seated row") and hasClickAction())
+        row.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        row.assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun `Edit on the session card does not open an exercise`() {
+        var edited: Long? = null
+        var opened: Long? = null
+        show(
+            CalendarSamples.monthWithTraining,
+            CalendarActions(onEditSession = { edited = it }, onOpenMachine = { opened = it }),
+        )
+
+        compose.onNodeWithText("Edit").performClick()
+
+        assertEquals(sessionId, edited)
+        assertEquals(null, opened)
     }
 
     // A past day with a cardio session logged at its end

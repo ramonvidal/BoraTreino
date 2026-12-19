@@ -14,6 +14,9 @@ internal const val MACHINE_PROGRESS_ROUTE = "progress/machine/{$MACHINE_ID_ARG}"
 
 internal fun machineProgressRoute(machineId: Long): String = "progress/machine/$machineId"
 
+/** The route of one exercise's progress, for other features to open through :app. */
+fun progressMachineRoute(machineId: Long): String = machineProgressRoute(machineId)
+
 /**
  * The Progress tab and the machine detail it opens. [navController] is only used for this feature's own screens;
  * [onOpenCalendar] lets :app switch to the Calendar tab, since features never depend on each other.

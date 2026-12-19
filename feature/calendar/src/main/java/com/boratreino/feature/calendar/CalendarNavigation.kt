@@ -24,12 +24,16 @@ internal const val NEW_SESSION_ROUTE = "calendar/session/new/{$DATE_ARG}"
 
 internal fun newSessionRoute(date: LocalDate): String = "calendar/session/new/$date"
 
-/** The Calendar tab and the session editor it opens. [navController] is only used for this feature's own screens. */
-fun NavGraphBuilder.calendarGraph(navController: NavController) {
+/**
+ * The Calendar tab and the session editor it opens. [navController] is only used for this feature's own screens;
+ * [onOpenMachine] lets :app open an exercise's progress, since features never depend on each other.
+ */
+fun NavGraphBuilder.calendarGraph(navController: NavController, onOpenMachine: (machineId: Long) -> Unit = {}) {
     composable(CALENDAR_ROUTE) {
         CalendarScreen(
             onOpenSession = { navController.navigate(sessionRoute(it)) },
             onNewSession = { navController.navigate(newSessionRoute(it)) },
+            onOpenMachine = onOpenMachine,
         )
     }
     composable(
