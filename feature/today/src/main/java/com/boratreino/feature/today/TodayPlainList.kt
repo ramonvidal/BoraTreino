@@ -151,7 +151,7 @@ internal fun SessionRows(machines: List<SessionMachineUi>, actions: TodayActions
 
 /** A tappable row: picture, bold name and one muted line. */
 @Composable
-private fun PlainExerciseRow(
+internal fun PlainExerciseRow(
     machine: com.boratreino.core.model.Machine,
     supporting: String?,
     onClick: () -> Unit,
@@ -214,6 +214,15 @@ internal fun LazyListScope.restDay(state: TodayUiState, routines: RoutineUi, act
             modifier = Modifier.fillMaxWidth(),
             style = BoraButtonStyle.Tonal,
         )
+    }
+    item(key = "another") {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            QuietTextButton(
+                text = stringResource(R.string.today_another),
+                onClick = actions.onAnother,
+                leadingIcon = CoreUiR.drawable.ic_add,
+            )
+        }
     }
     energyLine(state.energy)
 }

@@ -11,9 +11,13 @@ const val TODAY_ROUTE = "today"
 
 internal const val PICKER_ROUTE = "today/pick"
 internal const val MACHINE_ID_ARG = "machineId"
-internal const val MACHINE_ROUTE = "today/machine/{$MACHINE_ID_ARG}"
+/** The routine the machine screen offers "Add to routine" for, after the picker added the machine for today; -1 = none. */
+internal const val OFFER_ROUTINE_ARG = "offerRoutineId"
+internal const val NO_OFFER = -1L
+internal const val MACHINE_ROUTE = "today/machine/{$MACHINE_ID_ARG}?$OFFER_ROUTINE_ARG={$OFFER_ROUTINE_ARG}"
 
-internal fun machineRoute(machineId: Long): String = "today/machine/$machineId"
+internal fun machineRoute(machineId: Long, offerRoutineId: Long? = null): String =
+    if (offerRoutineId == null) "today/machine/$machineId" else "today/machine/$machineId?$OFFER_ROUTINE_ARG=$offerRoutineId"
 
 /** True on the machine screen, which draws the big rest card itself (`:app` hides its rest banner there). */
 fun isMachineRoute(route: String?): Boolean = route == MACHINE_ROUTE
@@ -43,15 +47,21 @@ fun NavGraphBuilder.todayGraph(
         PickerScreen(
             onBack = { navController.popBackStack() },
             // The picker is replaced by the machine, so Back from the machine goes to where the picker was opened.
-            onOpenMachine = { id ->
-                navController.navigate(machineRoute(id)) { popUpTo(PICKER_ROUTE) { inclusive = true } }
+            onOpenMachine = { id, offerRoutineId ->
+                navController.navigate(machineRoute(id, offerRoutineId)) { popUpTo(PICKER_ROUTE) { inclusive = true } }
             },
             onNewMachine = onNewMachine,
         )
     }
     composable(
         route = MACHINE_ROUTE,
-        arguments = listOf(navArgument(MACHINE_ID_ARG) { type = NavType.LongType }),
+        arguments = listOf(
+            navArgument(MACHINE_ID_ARG) { type = NavType.LongType },
+            navArgument(OFFER_ROUTINE_ARG) {
+                type = NavType.LongType
+                defaultValue = NO_OFFER
+            },
+        ),
     ) {
         MachineScreen(
             onBack = { navController.popBackStack() },

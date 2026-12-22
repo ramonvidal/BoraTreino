@@ -20,9 +20,13 @@ import com.boratreino.core.model.DayKind
 import com.boratreino.core.model.EnergyRules
 import com.boratreino.core.model.Machine
 import com.boratreino.core.model.SessionSets
+import com.boratreino.core.model.TodayOrder
+import com.boratreino.core.model.TodayOrderRules
 import com.boratreino.core.model.Sex
 import com.boratreino.core.model.WorkoutSet
 import com.boratreino.core.settings.BodySettings
+import com.boratreino.core.settings.TodayOrderSettings
+import kotlinx.coroutines.flow.flowOf
 import java.time.Clock
 import java.time.LocalDate
 import java.time.Instant
@@ -40,6 +44,7 @@ import com.boratreino.core.model.working
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -118,15 +123,23 @@ internal enum class HeroAction {
     FINISH,
     /** No routine (or an empty one): the exercise picker ("Add exercise"). */
     ADD,
+    /**
+     * The routine is finished and no session is open: "+ Another workout or class". It chooses Free (see
+     * `TodayScreen`) and opens the picker. A Free session has no routine, so it is separate from the finished one
+     * (nothing is merged into it), it never counts as the routine the rotation suggests next, and its first logged
+     * set creates it like any Free training. Choosing the routine again as an extra would show the finished
+     * routine's exercises once more and start a session of that same routine.
+     */
+    ANOTHER,
 }
 
 /**
  * The hero's main action for the routines [routines] (null: no routines at all). [sessionOpen] false with every
- * exercise done means the routine already finished today: nothing left to finish, so the action is ADD.
+ * exercise done means the routine already finished today: nothing left to finish, so the action is ANOTHER.
  */
 internal fun heroActionFor(routines: RoutineUi?, sessionOpen: Boolean = true): HeroAction {
     if (routines == null || routines.activeName == null || routines.machines.isEmpty()) return HeroAction.ADD
-    if (routines.machines.all { it.done }) return if (sessionOpen) HeroAction.FINISH else HeroAction.ADD
+    if (routines.machines.all { it.done }) return if (sessionOpen) HeroAction.FINISH else HeroAction.ANOTHER
     if (routines.machines.none { it.highlighted }) return HeroAction.ADD
     return if (routines.machines.any { it.setCount > 0 }) HeroAction.CONTINUE else HeroAction.START
 }
@@ -150,10 +163,11 @@ private data class SideState(
     val energy: DayEnergyUi?,
     val summary: SummaryUi?,
     val mascotSex: Sex?,
+    val order: TodayOrder?,
 )
 
-/** The energy line and the profile's sex, merged into one flow for the same reason. */
-private data class ExtraState(val energy: DayEnergyUi?, val sex: Sex?)
+/** The energy line, the profile's sex and the order given to today's exercises, merged into one flow for the same reason. */
+private data class ExtraState(val energy: DayEnergyUi?, val sex: Sex?, val order: TodayOrder?)
 
 /** [loaded] is false until the first database read, so the screen doesn't flash the empty state. */
 internal data class TodayUiState(
@@ -208,6 +222,8 @@ class TodayViewModel @Inject constructor(
     body: BodySettings,
     measurements: MeasurementRepository,
     private val clock: Clock,
+    /** The order of today's exercises; tests that don't care about order leave the default (no order). */
+    private val todayOrder: TodayOrderSettings = NoTodayOrder,
 ) : ViewModel() {
 
     private val eventChannel = Channel<TodayEvent>(Channel.BUFFERED)
@@ -279,8 +295,8 @@ class TodayViewModel @Inject constructor(
         }
     }.combine(protein) { energyUi, proteinGrams -> energyUi?.copy(proteinGrams = proteinGrams) }
 
-    private val extra: Flow<ExtraState> = combine(energy, body.profile) { energyUi, profile ->
-        ExtraState(energyUi, profile?.sex)
+    private val extra: Flow<ExtraState> = combine(energy, body.profile, todayOrder.order) { energyUi, profile, order ->
+        ExtraState(energyUi, profile?.sex, order)
     }
 
     internal val state: StateFlow<TodayUiState> = combine(
@@ -290,7 +306,7 @@ class TodayViewModel @Inject constructor(
         machines.observeMachines(includeArchived = true),
         // combine() takes at most five flows with a typed lambda: the UI-only flows, the repeat offer and the energy line go in as one.
         combine(skipDialog, editing, training.observeRepeatOffer(), extra, summaryState) { dialog, editRequested, offer, extraUi, summaryUi ->
-            SideState(dialog, editRequested, offer?.let { RepeatOfferUi(it.machineCount, it.setCount) }, extraUi.energy, summaryUi, extraUi.sex)
+            SideState(dialog, editRequested, offer?.let { RepeatOfferUi(it.machineCount, it.setCount) }, extraUi.energy, summaryUi, extraUi.sex, extraUi.order)
         },
     ) { open, recent, plan, allMachines, uiOnly ->
         val dialog = uiOnly.dialog
@@ -307,18 +323,23 @@ class TodayViewModel @Inject constructor(
             }
             val setsByMachine = open?.machines.orEmpty().associate { it.machine.id to it.sets }
             val itemIds = active?.items?.map { it.machineId }.orEmpty().toSet()
-            var highlightedGiven = false
-            val rows = active?.items.orEmpty().mapNotNull { item ->
+            val date = LocalDate.now(clock)
+            // Edit mode shows the routine's own order (its arrows change it for good); otherwise today's order applies.
+            val order = uiOnly.order.takeUnless { editRequested }
+            val plainRows = active?.items.orEmpty().mapNotNull { item ->
                 val machine = byId[item.machineId] ?: return@mapNotNull null
                 val count = setCounts[item.machineId] ?: 0
                 val done = count >= item.targetFor(machine.kind)
-                val highlight = !done && !highlightedGiven
-                if (highlight) highlightedGiven = true
                 RoutineMachineUi(
-                    machine, item, count, done, highlight,
+                    machine, item, count, done, highlighted = false,
                     canSkip = count == 0,
                     cardioSummary = if (machine.kind == MachineKind.CARDIO) setsByMachine[machine.id]?.let { SetSummary.of(it) } else null,
                 )
+            }
+            // The first exercise not done, in the order shown, is the one Start / Continue opens.
+            val rows = plainRows.orderedBy(order, date) { it.machine.id }.let { shown ->
+                val first = shown.indexOfFirst { !it.done }
+                shown.mapIndexed { index, row -> if (index == first) row.copy(highlighted = true) else row }
             }
             RoutineUi(
                 chips = plan.routines.map { RoutineChipUi(it.id, it.shortName, it.id == active?.routine?.id, suggested = it.id == plan.suggested?.id) },
@@ -332,7 +353,8 @@ class TodayViewModel @Inject constructor(
                 machines = rows,
                 alsoThisSession = open?.machines.orEmpty()
                     .filter { it.machine.id !in itemIds }
-                    .map { SessionMachineUi(it.machine, SetSummary.of(it.sets)) },
+                    .map { SessionMachineUi(it.machine, SetSummary.of(it.sets)) }
+                    .orderedBy(order, date) { it.machine.id },
                 extra = active != null && (plan.choice as? RoutineChoice.Chosen)?.extra == true,
             )
         }
@@ -481,9 +503,9 @@ class TodayViewModel @Inject constructor(
         }
     }
 
-    internal fun choose(choice: RoutineChoice) {
+    internal fun choose(choice: RoutineChoice): Job {
         editing.value = false
-        viewModelScope.launch {
+        return viewModelScope.launch {
             try {
                 training.chooseRoutine(choice)
             } catch (e: CancellationException) {
@@ -590,4 +612,17 @@ class TodayViewModel @Inject constructor(
             }
         }
     }
+}
+
+/** The rows in the order [order] gives for [today] (see [TodayOrderRules.apply]); [id] is a row's machine id. */
+internal fun <T> List<T>.orderedBy(order: TodayOrder?, today: LocalDate, id: (T) -> Long): List<T> {
+    if (order == null) return this
+    val byId = associateBy(id)
+    return TodayOrderRules.apply(map(id), order, today).mapNotNull { byId[it] }
+}
+
+/** No order at all: what [TodayViewModel] uses when it is built without [TodayOrderSettings]. */
+internal object NoTodayOrder : TodayOrderSettings {
+    override val order: Flow<TodayOrder?> = flowOf(null)
+    override suspend fun setOrder(order: TodayOrder) = Unit
 }

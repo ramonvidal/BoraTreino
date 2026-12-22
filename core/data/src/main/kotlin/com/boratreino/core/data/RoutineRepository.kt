@@ -34,6 +34,11 @@ interface RoutineRepository {
     suspend fun moveRoutine(id: Long, up: Boolean)
     /** Moves the machine one step up or down in the routine; positions persisted in one transaction; no-op at the ends. */
     suspend fun moveItem(routineId: Long, machineId: Long, up: Boolean)
+    /**
+     * Arranges the routine's machines in the order of [machineIds] (see `RoutineEditRules.reordered`): ids that are not
+     * in the routine are ignored and machines not named stay where they are. Positions persisted in one transaction.
+     */
+    suspend fun reorder(routineId: Long, machineIds: List<Long>)
     /** New routine "<name> copy" with the same items, at the next position; returns its id (0 if the source is gone). */
     suspend fun duplicateRoutine(id: Long): Long
     /** New empty routine "Routine <letter>" (first unused A, B, C... short name) at the next position; returns its id. */

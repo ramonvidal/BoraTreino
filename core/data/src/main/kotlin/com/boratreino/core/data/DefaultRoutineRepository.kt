@@ -143,6 +143,14 @@ internal class DefaultRoutineRepository @Inject constructor(
         }
     }
 
+    override suspend fun reorder(routineId: Long, machineIds: List<Long>) {
+        store.inTransaction {
+            val items = store.routineItems(routineId)
+            val updated = RoutineEditRules.reordered(items, machineIds)
+            if (updated != items) store.replaceRoutineItems(routineId, updated)
+        }
+    }
+
     override suspend fun duplicateRoutine(id: Long): Long =
         store.inTransaction {
             val plan = store.ensurePlan()

@@ -64,16 +64,13 @@ internal fun LazyListScope.routineToday(state: TodayUiState, routines: RoutineUi
                     )
                 }
             }
-            routines.machines.forEachIndexed { index, row ->
-                RowDivider()
-                RoutineExerciseRow(row, index, routines.machines.lastIndex, editing, actions)
-            }
+            RoutineRows(routines.machines, editing, actions)
         }
     }
     if (routines.alsoThisSession.isNotEmpty() && !editing) {
         item(key = "also") { SectionTitle(stringResource(R.string.today_also_this_session)) }
         item(key = "also_rows") {
-            Column(Modifier.fillMaxWidth()) { SessionRows(routines.alsoThisSession, actions) }
+            AlsoRows(routines.alsoThisSession, actions)
         }
     }
     if (!editing) item(key = "quiet") { QuietActions(state.repeatOffer, actions) }
@@ -116,43 +113,23 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
                 leadingIcon = CoreUiR.drawable.ic_edit,
             )
         } else {
-            val nextId = state.nextExerciseId
-            val action = when {
-                state.heroPrimary == HeroAction.START && nextId != null && nextName != null -> HeroAction.START
-                state.heroPrimary == HeroAction.CONTINUE && nextId != null && nextName != null -> HeroAction.CONTINUE
-                state.heroPrimary == HeroAction.FINISH -> HeroAction.FINISH
-                else -> HeroAction.ADD
-            }
-            when (action) {
-                HeroAction.START -> HeroButton(
-                    stringResource(R.string.today_hero_start, nextName.orEmpty()),
-                    { actions.onOpenMachine(nextId!!) },
-                    trailingIcon = CoreUiR.drawable.ic_arrow_forward,
-                )
-                HeroAction.CONTINUE -> HeroButton(
-                    stringResource(R.string.today_hero_continue, nextName.orEmpty()),
-                    { actions.onOpenMachine(nextId!!) },
-                    trailingIcon = CoreUiR.drawable.ic_arrow_forward,
-                )
-                HeroAction.FINISH -> HeroButton(
-                    stringResource(R.string.today_hero_finish),
-                    actions.onDone,
-                    trailingIcon = CoreUiR.drawable.ic_check,
-                )
-                HeroAction.ADD -> HeroButton(
-                    stringResource(R.string.today_add_machine),
-                    actions.onAddMachine,
-                    trailingIcon = CoreUiR.drawable.ic_add,
-                )
-            }
-            // The routine switcher and "Finish training" stay one tap away, quietly. With a long routine name
-            // "Finish training" moves to the next line instead of being squeezed into a column of letters.
+            val action = heroPrimaryButton(state.heroPrimary, state.nextExerciseId, nextName, actions)
+            // The routine switcher, "+ Add" and "Finish training" stay one tap away, quietly. With a long routine name
+            // the items wrap to the next line instead of being squeezed into a column of letters.
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
+                // When the big button already adds an exercise there is no second "+ Add".
+                if (action != HeroAction.ADD) {
+                    QuietTextButton(
+                        text = stringResource(R.string.today_add),
+                        onClick = actions.onAddMachine,
+                        leadingIcon = CoreUiR.drawable.ic_add,
+                    )
+                }
                 if (state.session != null && action != HeroAction.FINISH) {
                     QuietTextButton(text = stringResource(R.string.today_hero_finish), onClick = actions.onDone)
                 }
@@ -161,7 +138,96 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
     }
 }
 
-/** One row of the routine card: number, name, target and the "n/3" count; long press opens the row menu. */
+/**
+ * Draws the hero's one filled button for [wanted] and returns the action it really shows: Start and Continue fall
+ * back to "Add exercise" without a next exercise to open.
+ */
+@Composable
+private fun heroPrimaryButton(wanted: HeroAction, nextId: Long?, nextName: String?, actions: TodayActions): HeroAction {
+    val action = when {
+        (wanted == HeroAction.START || wanted == HeroAction.CONTINUE) && (nextId == null || nextName == null) -> HeroAction.ADD
+        else -> wanted
+    }
+    val next = nextId ?: 0L
+    when (action) {
+        HeroAction.START -> HeroButton(
+            stringResource(R.string.today_hero_start, nextName.orEmpty()),
+            { actions.onOpenMachine(next) },
+            trailingIcon = CoreUiR.drawable.ic_arrow_forward,
+        )
+        HeroAction.CONTINUE -> HeroButton(
+            stringResource(R.string.today_hero_continue, nextName.orEmpty()),
+            { actions.onOpenMachine(next) },
+            trailingIcon = CoreUiR.drawable.ic_arrow_forward,
+        )
+        HeroAction.FINISH -> HeroButton(
+            stringResource(R.string.today_hero_finish),
+            actions.onDone,
+            trailingIcon = CoreUiR.drawable.ic_check,
+        )
+        HeroAction.ADD -> HeroButton(
+            stringResource(R.string.today_add_machine),
+            actions.onAddMachine,
+            trailingIcon = CoreUiR.drawable.ic_add,
+        )
+        HeroAction.ANOTHER -> HeroButton(
+            stringResource(R.string.today_another),
+            actions.onAnother,
+            trailingIcon = CoreUiR.drawable.ic_add,
+        )
+    }
+    return action
+}
+
+/**
+ * The routine's rows: long press and drag reorders them for today (not in edit mode, where the arrows are used);
+ * a long press released without moving opens the row menu.
+ */
+@Composable
+private fun RoutineRows(rows: List<RoutineMachineUi>, editing: Boolean, actions: TodayActions) {
+    var menuFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    val byId = rows.associateBy { it.machine.id }
+    ReorderColumn(
+        ids = rows.map { it.machine.id },
+        enabled = !editing,
+        onReorder = actions.onReorder,
+        onHold = { menuFor = it },
+        modifier = Modifier.fillMaxWidth(),
+        optionsLabel = stringResource(R.string.today_row_options),
+    ) { id, position ->
+        val row = byId[id] ?: return@ReorderColumn
+        RowDivider()
+        RoutineExerciseRow(
+            row, position, rows.lastIndex, editing, actions,
+            menuOpen = menuFor == id && !editing,
+            onDismissMenu = { menuFor = null },
+        )
+    }
+}
+
+/** The extras of the session ("Also this session"): tap opens the exercise, long press and drag reorders them for today. */
+@Composable
+private fun AlsoRows(rows: List<SessionMachineUi>, actions: TodayActions) {
+    val byId = rows.associateBy { it.machine.id }
+    ReorderColumn(
+        ids = rows.map { it.machine.id },
+        enabled = true,
+        onReorder = actions.onReorder,
+        // The extras have no row menu: a long press released in place does nothing.
+        onHold = {},
+        modifier = Modifier.fillMaxWidth(),
+    ) { id, _ ->
+        val item = byId[id] ?: return@ReorderColumn
+        RowDivider()
+        PlainExerciseRow(
+            machine = item.machine,
+            supporting = item.summary?.let { summaryLabel(item.machine, it) },
+            onClick = { actions.onOpenMachine(item.machine.id) },
+        )
+    }
+}
+
+/** One row of the routine card: number, name, target and the "n/3" count; the row menu opens from [menuOpen]. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RoutineExerciseRow(
@@ -170,19 +236,22 @@ private fun RoutineExerciseRow(
     lastIndex: Int,
     editing: Boolean,
     actions: TodayActions,
+    menuOpen: Boolean,
+    onDismissMenu: () -> Unit,
 ) {
-    var menuOpen by rememberSaveable(row.machine.id) { mutableStateOf(false) }
     val current = row.highlighted && !editing
     // A finished exercise is dimmed, not ticked.
     val dim = if (row.done && !editing) 0.45f else 1f
     Box {
         Row(
             Modifier.fillMaxWidth()
+                // The long press belongs to the drag handler in ReorderColumn (it opens the menu when the finger
+                // does not move); the empty onLongClick only keeps the release from counting as a tap.
                 .combinedClickable(
                     enabled = !editing,
                     role = Role.Button,
                     onClick = { actions.onOpenMachine(row.machine.id) },
-                    onLongClick = { menuOpen = true },
+                    onLongClick = {},
                 )
                 .heightIn(min = 64.dp)
                 .padding(vertical = 12.dp),
@@ -192,7 +261,7 @@ private fun RoutineExerciseRow(
             Spacer(Modifier.width(8.dp))
             RowTrailing(row, index, lastIndex, editing, current, dim, actions)
         }
-        RowMenu(row, expanded = menuOpen && !editing, onDismiss = { menuOpen = false }, actions = actions)
+        RowMenu(row, expanded = menuOpen, onDismiss = onDismissMenu, actions = actions)
     }
 }
 

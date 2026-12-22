@@ -3,10 +3,12 @@ package com.boratreino.core.testing
 import com.boratreino.core.model.BodyProfile
 import com.boratreino.core.model.ReminderSettings
 import com.boratreino.core.model.RestTimerSettings
+import com.boratreino.core.model.TodayOrder
 import com.boratreino.core.model.WeightEntry
 import com.boratreino.core.settings.BackupSettings
 import com.boratreino.core.settings.BodySettings
 import com.boratreino.core.settings.HealthSettings
+import com.boratreino.core.settings.TodayOrderSettings
 import com.boratreino.core.settings.TrainingSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,4 +78,19 @@ open class StubBackupSettings(
     override suspend fun setAutoBackup(enabled: Boolean, folderUri: String?) = Unit
     override suspend fun setLastAutoBackup(at: Instant) = Unit
     override suspend fun setLastAutoBackupFailed(failed: Boolean) = Unit
+}
+
+/**
+ * [TodayOrderSettings] for tests, holding [order] (none by default). [setOrder] stores the value, so a test reads it
+ * back from [order] or [saved]; override it for anything else.
+ */
+open class StubTodayOrderSettings(order: TodayOrder? = null) : TodayOrderSettings {
+    private val stored = MutableStateFlow(order)
+    override val order: Flow<TodayOrder?> = stored
+    override suspend fun setOrder(order: TodayOrder) {
+        stored.value = order
+    }
+
+    /** What is stored now. */
+    val saved: TodayOrder? get() = stored.value
 }

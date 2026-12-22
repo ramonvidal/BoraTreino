@@ -960,10 +960,15 @@ feature/today,today_edit_ficha,,Edit routine,Editar ficha
 feature/today,today_edit_hint,,Move exercises or remove them. Changes are saved at once.,Mude a ordem dos exercícios ou tire-os. As mudanças são salvas na hora.
 feature/today,today_edit_sets_reps,,Edit sets and reps,Editar séries e repetições
 feature/today,today_remove_machine,,Remove %1$s from the routine,Tirar %1$s da ficha
-feature/today,today_ficha_add_title,,Add %1$s to %2$s?,Adicionar %1$s a %2$s?
-feature/today,today_ficha_add_text,,Next time it will be part of this routine.,Da próxima vez ele fará parte desta ficha.
+feature/today,today_add,,Add,Adicionar
+feature/today,today_another,,Another workout or class,Outro treino ou aula
+feature/today,today_search,,Search exercises,Buscar exercícios
+feature/today,today_cardio,,Cardio,Cardio
+feature/today,today_added_today,,Added for today,Adicionado só para hoje
+feature/today,today_order_changed,,Order changed for today,Ordem mudada só hoje
+feature/today,today_save_order,,Save to routine,Salvar na ficha
+feature/today,today_row_options,,Options,Opções
 feature/today,today_ficha_add,,Add to routine,Adicionar à ficha
-feature/today,today_ficha_just_today,,Just today,Só hoje
 feature/today,today_skip_title,,Skip %1$s today?,Pular %1$s hoje?
 feature/today,today_skip_today,,Skip today,Pular hoje
 feature/today,today_remove_from,,Remove from %1$s,Remover de %1$s

@@ -128,14 +128,22 @@ internal fun MachineScreen(
     onRoutineFinished: () -> Unit = onBack,
     onOpenMachine: (machineId: Long) -> Unit = {},
     viewModel: MachineViewModel = hiltViewModel(),
+    addedToday: AddedTodayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val addedText = stringResource(R.string.today_added_today)
+    val addToRoutineLabel = stringResource(R.string.today_ficha_add)
     val haptic = LocalHapticFeedback.current
     val removedText = stringResource(R.string.today_set_removed)
     val undoLabel = stringResource(CoreUiR.string.undo)
     val failedText = stringResource(CoreUiR.string.error_generic)
     val resources = LocalContext.current.resources
+
+    // Opened from the picker with a machine that is not in the routine: it was added for today, offer the routine.
+    LaunchedEffect(addedToday) {
+        if (addedToday.takeOffer() && snackbar.showUndo(addedText, addToRoutineLabel)) addedToday.addToRoutine()
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.restFinished.collect {

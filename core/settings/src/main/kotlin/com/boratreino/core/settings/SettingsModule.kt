@@ -41,4 +41,9 @@ internal object SettingsModule {
     @Singleton
     fun provideBackupSettings(dataStore: DataStore<Preferences>): BackupSettings =
         DataStoreBackupSettings(dataStore)
+
+    @Provides
+    @Singleton
+    fun provideTodayOrderSettings(dataStore: DataStore<Preferences>): TodayOrderSettings =
+        DataStoreTodayOrderSettings(dataStore)
 }

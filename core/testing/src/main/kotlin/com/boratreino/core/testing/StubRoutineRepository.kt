@@ -33,6 +33,7 @@ open class StubRoutineRepository(private val plan: RoutinePlanWithRoutines = EMP
     override suspend fun deleteRoutine(id: Long) = Unit
     override suspend fun moveRoutine(id: Long, up: Boolean) = Unit
     override suspend fun moveItem(routineId: Long, machineId: Long, up: Boolean) = Unit
+    override suspend fun reorder(routineId: Long, machineIds: List<Long>) = Unit
     override suspend fun duplicateRoutine(id: Long): Long = 0L
     override suspend fun createRoutine(): Long = 0L
     override suspend fun addMachine(routineId: Long, machineId: Long) = Unit

@@ -143,10 +143,10 @@ class TodayViewModelFinishedRoutineTest {
     }
 
     @Test
-    fun `the hero adds an exercise when the routine finished today and no session is open`() = runTest {
+    fun `the hero offers another workout when the routine finished today and no session is open`() = runTest {
         start(finished = mapOf(spinning.id to 1))
 
-        assertEquals(HeroAction.ADD, state.heroPrimary)
+        assertEquals(HeroAction.ANOTHER, state.heroPrimary)
     }
 
     @Test

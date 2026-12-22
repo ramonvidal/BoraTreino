@@ -7,18 +7,20 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,14 +39,14 @@ internal data class PickerActions(
     val onAddStarter: (StarterMachine) -> Unit = {},
     val onToggleMore: () -> Unit = {},
     val onNewMachine: () -> Unit = {},
-    val onFichaAdd: () -> Unit = {},
-    val onFichaJustToday: () -> Unit = {},
+    val onQueryChange: (String) -> Unit = {},
 )
 
 @Composable
 internal fun PickerScreen(
     onBack: () -> Unit,
-    onOpenMachine: (Long) -> Unit,
+    /** Opens the machine; the second value is the routine to offer "Add to routine" for (null: no offer). */
+    onOpenMachine: (machineId: Long, offerRoutineId: Long?) -> Unit,
     onNewMachine: () -> Unit,
     viewModel: PickerViewModel = hiltViewModel(),
 ) {
@@ -54,16 +56,16 @@ internal fun PickerScreen(
         state = state,
         actions = PickerActions(
             onBack = onBack,
-            onOpenMachine = { id -> scope.launch { if (!viewModel.requestOpen(id)) onOpenMachine(id) } },
+            // Added for today at once; the machine screen offers "Add to routine" when it applies.
+            onOpenMachine = { id -> scope.launch { onOpenMachine(id, viewModel.routineToOffer(id)) } },
             // Added first, then opened: one tap from the list to the machine screen.
             onAddStarter = { starter ->
                 scope.launch {
                     val id = viewModel.addStarter(starter)
-                    if (!viewModel.requestOpen(id)) onOpenMachine(id)
+                    onOpenMachine(id, viewModel.routineToOffer(id))
                 }
             },
-            onFichaAdd = { scope.launch { viewModel.answerPrompt(addToFicha = true)?.let(onOpenMachine) } },
-            onFichaJustToday = { scope.launch { viewModel.answerPrompt(addToFicha = false)?.let(onOpenMachine) } },
+            onQueryChange = viewModel::setQuery,
             onToggleMore = viewModel::toggleMore,
             onNewMachine = onNewMachine,
         ),
@@ -97,7 +99,10 @@ internal fun PickerContent(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Never focused by itself: the keyboard opens only when the field is tapped.
+            item(key = "search") { SearchField(state.query, actions.onQueryChange) }
             recentSection(state, actions)
+            cardioSection(state, actions)
             for (group in state.groups) {
                 item(key = "gh-${group.group}") { SectionTitle(group.group.label()) }
                 items(group.machines, key = { "m${it.id}" }) { machine ->
@@ -115,8 +120,48 @@ internal fun PickerContent(
             }
         }
     }
+}
 
-    state.fichaPrompt?.let { FichaPromptDialog(it, actions) }
+/** The search box at the top of the picker. */
+@Composable
+private fun SearchField(initial: String, onChange: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(initial) }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { text = it; onChange(it) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.today_search)) },
+        trailingIcon = {
+            if (text.isNotEmpty()) {
+                IconButton(onClick = { text = ""; onChange("") }) {
+                    Icon(painterResource(CoreUiR.drawable.ic_close), stringResource(CoreUiR.string.cancel))
+                }
+            }
+        },
+        singleLine = true,
+    )
+}
+
+/** Cardio, pinned under Recent: the owner's own cardio machines, then the library ones. */
+private fun LazyListScope.cardioSection(state: PickerUiState, actions: PickerActions) {
+    if (state.cardio.isEmpty() && state.cardioStarters.isEmpty()) return
+    item(key = "cardio-h") { SectionTitle(stringResource(R.string.today_cardio)) }
+    items(state.cardio, key = { "c${it.id}" }) { machine ->
+        MachineRow(
+            machine.name,
+            machine.setupNote,
+            onClick = { actions.onOpenMachine(machine.id) },
+            leading = { RowThumb(machine) },
+        )
+    }
+    items(state.cardioStarters, key = { "cs${it.name}" }) { starter ->
+        MachineRow(
+            starter.displayName(state.portuguese),
+            null,
+            onClick = { actions.onAddStarter(starter) },
+            leading = { MachineThumb(starter.name, starter.muscleGroup, size = 44.dp) },
+        )
+    }
 }
 
 private fun LazyListScope.recentSection(state: PickerUiState, actions: PickerActions) {
@@ -157,20 +202,4 @@ private fun LazyListScope.moreSection(state: PickerUiState, actions: PickerActio
             )
         }
     }
-}
-
-/** "Add Leg curl to Treino B?" Dismissing counts as Just today. */
-@Composable
-private fun FichaPromptDialog(prompt: FichaPrompt, actions: PickerActions) {
-    AlertDialog(
-        onDismissRequest = actions.onFichaJustToday,
-        title = { Text(stringResource(R.string.today_ficha_add_title, prompt.machine.name, prompt.routineName)) },
-        text = { Text(stringResource(R.string.today_ficha_add_text)) },
-        confirmButton = {
-            TextButton(onClick = actions.onFichaAdd) { Text(stringResource(R.string.today_ficha_add)) }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onFichaJustToday) { Text(stringResource(R.string.today_ficha_just_today)) }
-        },
-    )
 }

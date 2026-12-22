@@ -70,11 +70,18 @@
     <string name="today_edit_sets_reps">Edit sets and reps</string>
     <string name="today_remove_machine">Remove %1$s from the routine</string>
 
+    <!-- Adding and ordering the day's exercises -->
+    <string name="today_add">Add</string>
+    <string name="today_another">Another workout or class</string>
+    <string name="today_search">Search exercises</string>
+    <string name="today_cardio">Cardio</string>
+    <string name="today_added_today">Added for today</string>
+    <string name="today_order_changed">Order changed for today</string>
+    <string name="today_save_order">Save to routine</string>
+    <string name="today_row_options">Options</string>
+
     <!-- Updating the ficha -->
-    <string name="today_ficha_add_title">Add %1$s to %2$s?</string>
-    <string name="today_ficha_add_text">Next time it will be part of this routine.</string>
     <string name="today_ficha_add">Add to routine</string>
-    <string name="today_ficha_just_today">Just today</string>
     <string name="today_skip_title">Skip %1$s today?</string>
     <string name="today_skip_today">Skip today</string>
     <string name="today_remove_from">Remove from %1$s</string>

@@ -253,6 +253,65 @@ class RoutineEditRulesTest {
     fun `an empty active ficha offers any machine`() {
         assertTrue(RoutineEditRules.shouldOfferAdding(ficha(), emptySet(), 9L))
     }
+
+    // reordered
+
+    private fun ids(list: List<RoutineItem>) = list.map { it.machineId }
+
+    @Test
+    fun `reordered arranges the named machines in the given order`() {
+        val result = RoutineEditRules.reordered(items, listOf(3L, 1L, 2L))
+
+        assertEquals(listOf(3L, 1L, 2L), ids(result))
+        assertEquals(listOf(0, 1, 2), result.map { it.position })
+    }
+
+    @Test
+    fun `reordered keeps each machine's own target`() {
+        val result = RoutineEditRules.reordered(items, listOf(2L, 1L, 3L))
+
+        assertEquals(listOf(3, 4, 3), result.map { it.targetSets })
+        assertEquals(listOf(10, 6, 8), result.map { it.repsMin })
+        assertEquals(listOf(15, 10, 12), result.map { it.repsMax })
+    }
+
+    @Test
+    fun `reordered leaves unnamed machines in their slots`() {
+        val result = RoutineEditRules.reordered(items, listOf(3L, 1L))
+
+        // 1 and 3 swap; 2 keeps the middle slot.
+        assertEquals(listOf(3L, 2L, 1L), ids(result))
+    }
+
+    @Test
+    fun `reordered ignores ids that are not in the list`() {
+        val result = RoutineEditRules.reordered(items, listOf(99L, 2L, 98L, 1L))
+
+        assertEquals(listOf(2L, 1L, 3L), ids(result))
+    }
+
+    @Test
+    fun `reordered with no named machine changes nothing`() {
+        assertEquals(items.map { it.machineId }, ids(RoutineEditRules.reordered(items, emptyList())))
+        assertEquals(items.map { it.machineId }, ids(RoutineEditRules.reordered(items, listOf(98L, 99L))))
+    }
+
+    @Test
+    fun `reordered renumbers positions from zero`() {
+        val gapped = listOf(item(1L, 5), item(2L, 9), item(3L, 12))
+
+        val result = RoutineEditRules.reordered(gapped, listOf(2L, 1L))
+
+        assertEquals(listOf(2L, 1L, 3L), ids(result))
+        assertEquals(listOf(0, 1, 2), result.map { it.position })
+    }
+
+    @Test
+    fun `reordered uses a repeated id once`() {
+        val result = RoutineEditRules.reordered(items, listOf(2L, 2L, 1L))
+
+        assertEquals(listOf(2L, 1L, 3L), ids(result))
+    }
 }
 
 /** The routine without the given machines; the positions of the rest stay as they were. */

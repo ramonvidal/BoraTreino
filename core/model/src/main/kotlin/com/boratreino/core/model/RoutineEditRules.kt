@@ -46,6 +46,19 @@ object RoutineEditRules {
         return renumbered(list)
     }
 
+    /**
+     * [items] with the machines named in [machineIds] arranged in that order; positions renumbered. The items that
+     * [machineIds] does not name stay where they are, and ids that are not in [items] are ignored.
+     */
+    fun reordered(items: List<RoutineItem>, machineIds: List<Long>): List<RoutineItem> {
+        val byId = items.associateBy { it.machineId }
+        val order = machineIds.distinct().mapNotNull { byId[it] }
+        val named = order.map { it.machineId }.toSet()
+        val queue = order.iterator()
+        val result = items.map { if (it.machineId in named) queue.next() else it }
+        return renumbered(result)
+    }
+
     /** The first of A, B, C... (then A1, B1...) not used by [usedShortNames], ignoring case. */
     fun nextLetter(usedShortNames: Collection<String>): String {
         val used = usedShortNames.map { it.trim().uppercase() }.toSet()

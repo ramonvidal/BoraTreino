@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,10 @@ internal data class TodayActions(
     val onFinishEditing: () -> Unit = {},
     val onMoveMachine: (machineId: Long, up: Boolean) -> Unit = { _, _ -> },
     val onRemoveMachine: (machineId: Long) -> Unit = {},
+    /** A row was dragged: the new order of the list it belongs to (the routine rows or the extras), for today only. */
+    val onReorder: (machineIds: List<Long>) -> Unit = {},
+    /** The hero's "+ Another workout or class": starts a separate extra session and opens the picker. */
+    val onAnother: () -> Unit = {},
     /** Opens the full editor of the active ficha (Edit sets and reps). */
     val onEditRoutine: () -> Unit = {},
     val onChooseRoutine: (RoutineChoice) -> Unit = {},
@@ -70,17 +75,70 @@ internal fun TodayScreen(
     onEditMachine: (Long) -> Unit = {},
     onStartSetup: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
+    orderViewModel: TodayOrderViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    // Leaving the screen ends edit mode.
+    DisposableEffect(viewModel) { onDispose { viewModel.finishEditing() } }
+    TodayEvents(viewModel, snackbar)
+    OrderEvents(orderViewModel, snackbar)
+
+    val actions = TodayActions(
+        onOpenMachine = onOpenMachine,
+        onAllMachines = onAllMachines,
+        onStartSetup = onStartSetup,
+        onAddMachine = onAllMachines,
+        onDone = viewModel::finish,
+        onStartEditing = viewModel::startEditing,
+        onFinishEditing = viewModel::finishEditing,
+        onMoveMachine = viewModel::moveMachine,
+        onRemoveMachine = viewModel::removeMachine,
+        onReorder = { ids -> orderViewModel.reorder(state.routines, ids) },
+        // Free first, then the picker: the picker reads the choice, so it adds nothing to the finished routine.
+        onAnother = {
+            scope.launch {
+                if (state.session == null) viewModel.choose(RoutineChoice.Free).join()
+                onAllMachines()
+            }
+        },
+        onEditRoutine = {
+            state.routines?.activeId?.let {
+                viewModel.finishEditing()
+                onEditRoutine(it)
+            }
+        },
+        onChooseRoutine = viewModel::choose,
+        onExtra = viewModel::setExtra,
+        onSkipMachine = viewModel::askSkip,
+        onSkipToday = viewModel::skipToday,
+        onEditMachine = onEditMachine,
+        onMenuSkip = viewModel::skipFromMenu,
+        onRemoveFromRoutine = viewModel::removeFromRoutine,
+        onDismissSkip = viewModel::dismissSkip,
+        onRepeatSame = { viewModel.repeatLast(RepeatMode.SAME) },
+        onRepeatSuggested = { viewModel.repeatLast(RepeatMode.SUGGESTED) },
+        summary = SummaryActions(
+            onShare = viewModel::shareSummary,
+            onUpdateRoutine = viewModel::applyRoutineUpdate,
+            onUndoRoutineUpdate = viewModel::undoRoutineUpdate,
+            onNotFinished = viewModel::reopenFromSummary,
+            onClose = viewModel::dismissSummary,
+        ),
+    )
+
+    TodayContent(state = state, actions = actions, snackbarHostState = snackbar)
+}
+
+/** The Today view model's one-off events: snackbars with Undo, the share sheet and the failure message. */
+@Composable
+private fun TodayEvents(viewModel: TodayViewModel, snackbar: SnackbarHostState) {
     val resources = LocalContext.current.resources
     val undoLabel = stringResource(CoreUiR.string.undo)
     val failedText = stringResource(CoreUiR.string.error_generic)
     val context = LocalContext.current
-
-    // Leaving the screen ends edit mode.
-    DisposableEffect(viewModel) { onDispose { viewModel.finishEditing() } }
-
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
@@ -116,45 +174,30 @@ internal fun TodayScreen(
             }
         }
     }
+}
 
-    TodayContent(
-        state = state,
-        actions = TodayActions(
-            onOpenMachine = onOpenMachine,
-            onAllMachines = onAllMachines,
-            onStartSetup = onStartSetup,
-            onAddMachine = onAllMachines,
-            onDone = viewModel::finish,
-            onStartEditing = viewModel::startEditing,
-            onFinishEditing = viewModel::finishEditing,
-            onMoveMachine = viewModel::moveMachine,
-            onRemoveMachine = viewModel::removeMachine,
-            onEditRoutine = {
-                state.routines?.activeId?.let {
-                    viewModel.finishEditing()
-                    onEditRoutine(it)
+/** After a drag: "Order changed for today", with "Save to routine" when the routine's own rows moved. */
+@Composable
+private fun OrderEvents(orderViewModel: TodayOrderViewModel, snackbar: SnackbarHostState) {
+    val failedText = stringResource(CoreUiR.string.error_generic)
+    val saveOrderLabel = stringResource(R.string.today_save_order)
+    val orderChangedText = stringResource(R.string.today_order_changed)
+    LaunchedEffect(orderViewModel) {
+        orderViewModel.events.collect { event ->
+            when (event) {
+                is OrderEvent.Changed -> launch {
+                    val routineId = event.routineId
+                    if (routineId == null) {
+                        snackbar.currentSnackbarData?.dismiss()
+                        snackbar.showSnackbar(orderChangedText)
+                    } else if (snackbar.showUndo(orderChangedText, saveOrderLabel)) {
+                        orderViewModel.saveToRoutine(routineId, event.machineIds)
+                    }
                 }
-            },
-            onChooseRoutine = viewModel::choose,
-            onExtra = viewModel::setExtra,
-            onSkipMachine = viewModel::askSkip,
-            onSkipToday = viewModel::skipToday,
-            onEditMachine = onEditMachine,
-            onMenuSkip = viewModel::skipFromMenu,
-            onRemoveFromRoutine = viewModel::removeFromRoutine,
-            onDismissSkip = viewModel::dismissSkip,
-            onRepeatSame = { viewModel.repeatLast(RepeatMode.SAME) },
-            onRepeatSuggested = { viewModel.repeatLast(RepeatMode.SUGGESTED) },
-            summary = SummaryActions(
-                onShare = viewModel::shareSummary,
-                onUpdateRoutine = viewModel::applyRoutineUpdate,
-                onUndoRoutineUpdate = viewModel::undoRoutineUpdate,
-                onNotFinished = viewModel::reopenFromSummary,
-                onClose = viewModel::dismissSummary,
-            ),
-        ),
-        snackbarHostState = snackbar,
-    )
+                OrderEvent.Failed -> launch { snackbar.showSnackbar(failedText) }
+            }
+        }
+    }
 }
 
 /** Drawn from its state alone, so screenshot tests can render it. */

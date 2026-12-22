@@ -46,12 +46,12 @@ class TodayHeroActionTest {
     }
 
     @Test
-    fun `when every exercise is done but no session is open the hero adds an exercise`() {
+    fun `when every exercise is done but no session is open the hero offers another workout or class`() {
         val allDone = inProgress.copy(
             machines = inProgress.machines.map { it.copy(done = true, highlighted = false, setCount = it.target.targetSets) },
         )
 
-        assertEquals(HeroAction.ADD, heroActionFor(allDone, sessionOpen = false))
+        assertEquals(HeroAction.ANOTHER, heroActionFor(allDone, sessionOpen = false))
     }
 
     @Test
