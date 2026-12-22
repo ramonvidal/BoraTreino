@@ -111,8 +111,10 @@ class TodayRowReorderTest {
     fun `in edit mode the rows have no custom actions`() {
         setToday(inProgress.copy(editing = true))
 
-        assertEquals(emptyList<String>(), labels("Leg press"))
-        assertEquals(emptyList<String>(), labels("Lat pulldown"))
+        // With no actions the rows carry no CustomActions at all.
+        row("Leg press").assertDoesNotExist()
+        row("Lat pulldown").assertDoesNotExist()
+        compose.onNodeWithText("Leg press").assertIsDisplayed()
     }
 
     // Invoking them
