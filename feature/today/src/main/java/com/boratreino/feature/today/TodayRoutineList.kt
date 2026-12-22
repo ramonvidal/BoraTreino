@@ -4,8 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +81,7 @@ internal fun LazyListScope.routineToday(state: TodayUiState, routines: RoutineUi
 }
 
 /** The hero of a routine: date, name, progress, the switcher and the one filled button (or the edit-mode controls). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: TodayActions) {
     val resources = LocalContext.current.resources
@@ -141,10 +145,14 @@ private fun RoutineHero(state: TodayUiState, routines: RoutineUi, actions: Today
                     trailingIcon = CoreUiR.drawable.ic_add,
                 )
             }
-            // The routine switcher and "Finish training" stay one tap away, quietly.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // The routine switcher and "Finish training" stay one tap away, quietly. With a long routine name
+            // "Finish training" moves to the next line instead of being squeezed into a column of letters.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 RoutineSwitcher(routines, actions.onChooseRoutine, actions.onExtra)
-                Spacer(Modifier.weight(1f))
                 if (state.session != null && action != HeroAction.FINISH) {
                     QuietTextButton(text = stringResource(R.string.today_hero_finish), onClick = actions.onDone)
                 }

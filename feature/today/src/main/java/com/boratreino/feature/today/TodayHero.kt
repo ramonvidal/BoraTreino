@@ -147,7 +147,14 @@ internal fun RoutineSwitcher(routines: RoutineUi, onChoose: (RoutineChoice) -> U
             .padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Monolito.Muted)
+        // fill = false: a long name wraps and still leaves room for the arrow.
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = Monolito.Muted,
+            modifier = Modifier.weight(1f, fill = false),
+        )
         Spacer(Modifier.width(4.dp))
         Icon(painterResource(CoreUiR.drawable.ic_expand_more), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Muted)
     }

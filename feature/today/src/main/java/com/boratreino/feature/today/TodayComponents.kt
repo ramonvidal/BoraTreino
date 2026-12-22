@@ -137,7 +137,14 @@ internal fun QuietTextButton(
             Icon(painterResource(leadingIcon), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Monolito.Ink)
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = Monolito.Ink,
+            maxLines = 1,
+            softWrap = false,
+        )
         if (trailingIcon != null) {
             Spacer(Modifier.width(4.dp))
             Icon(painterResource(trailingIcon), contentDescription = null, Modifier.size(18.dp), tint = Monolito.Ink)
