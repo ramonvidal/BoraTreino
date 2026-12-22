@@ -2,8 +2,7 @@ package com.boratreino.feature.today
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -194,13 +193,14 @@ private fun RoutineRows(rows: List<RoutineMachineUi>, editing: Boolean, actions:
         onHold = { menuFor = it },
         modifier = Modifier.fillMaxWidth(),
         optionsLabel = stringResource(R.string.today_row_options),
-    ) { id, position ->
+    ) { id, position, rowModifier ->
         val row = byId[id] ?: return@ReorderColumn
         RowDivider()
         RoutineExerciseRow(
             row, position, rows.lastIndex, editing, actions,
             menuOpen = menuFor == id && !editing,
             onDismissMenu = { menuFor = null },
+            rowModifier = rowModifier,
         )
     }
 }
@@ -216,19 +216,19 @@ private fun AlsoRows(rows: List<SessionMachineUi>, actions: TodayActions) {
         // The extras have no row menu: a long press released in place does nothing.
         onHold = {},
         modifier = Modifier.fillMaxWidth(),
-    ) { id, _ ->
+    ) { id, _, rowModifier ->
         val item = byId[id] ?: return@ReorderColumn
         RowDivider()
         PlainExerciseRow(
             machine = item.machine,
             supporting = item.summary?.let { summaryLabel(item.machine, it) },
             onClick = { actions.onOpenMachine(item.machine.id) },
+            modifier = rowModifier,
         )
     }
 }
 
 /** One row of the routine card: number, name, target and the "n/3" count; the row menu opens from [menuOpen]. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RoutineExerciseRow(
     row: RoutineMachineUi,
@@ -238,6 +238,7 @@ private fun RoutineExerciseRow(
     actions: TodayActions,
     menuOpen: Boolean,
     onDismissMenu: () -> Unit,
+    rowModifier: Modifier = Modifier,
 ) {
     val current = row.highlighted && !editing
     // A finished exercise is dimmed, not ticked.
@@ -245,13 +246,13 @@ private fun RoutineExerciseRow(
     Box {
         Row(
             Modifier.fillMaxWidth()
-                // The long press belongs to the drag handler in ReorderColumn (it opens the menu when the finger
-                // does not move); the empty onLongClick only keeps the release from counting as a tap.
-                .combinedClickable(
+                // The long press belongs to the gesture of ReorderColumn (it opens the menu when the finger does not
+                // move and swallows the release); rowModifier carries the TalkBack actions on this same node.
+                .then(rowModifier)
+                .clickable(
                     enabled = !editing,
                     role = Role.Button,
                     onClick = { actions.onOpenMachine(row.machine.id) },
-                    onLongClick = {},
                 )
                 .heightIn(min = 64.dp)
                 .padding(vertical = 12.dp),

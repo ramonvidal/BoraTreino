@@ -3,9 +3,11 @@ package com.boratreino.feature.today
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -97,7 +99,8 @@ class TodayAddAnotherTest {
         val adding = TodaySamples.routineBNotStarted.copy(heroPrimary = HeroAction.ADD, nextExerciseId = null)
         setToday(adding)
 
-        compose.onNodeWithText("Add exercise").assertExists()
+        // The big button and the link at the end of the list both read "Add exercise"; the quiet "Add" is absent.
+        compose.onAllNodesWithText("Add exercise").assertCountEquals(2)
         compose.onNodeWithText("Add").assertDoesNotExist()
     }
 

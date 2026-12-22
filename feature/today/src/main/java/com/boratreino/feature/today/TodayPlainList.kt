@@ -155,9 +155,11 @@ internal fun PlainExerciseRow(
     machine: com.boratreino.core.model.Machine,
     supporting: String?,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
         Modifier.fillMaxWidth()
+            .then(modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(vertical = 12.dp),
